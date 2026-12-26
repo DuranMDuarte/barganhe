@@ -2,7 +2,11 @@ package com.barganhe.gametest;
 
 import com.barganhe.Barganhe;
 import com.barganhe.haggle.HaggleRules;
+import com.barganhe.haggle.GolemAlarm;
 import com.barganhe.haggle.HaggleStore;
+import com.barganhe.haggle.Intimidation;
+import com.barganhe.haggle.Weapon;
+import com.barganhe.haggle.Weapons;
 import com.barganhe.haggle.Robbery;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
@@ -10,6 +14,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.animal.IronGolem;
 import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.entity.npc.VillagerProfession;
 import net.minecraft.world.item.ItemStack;
@@ -44,11 +49,44 @@ public final class BarganheGameTests {
         ServerPlayer player = helper.makeMockServerPlayerInLevel();
         player.moveTo(villager.position());
 
-        helper.assertTrue(Robbery.handOver(villager, player) == 1, "não entregou o item");
+        helper.assertTrue(Robbery.handOver(villager, player, Intimidation.Loot.TUDO) == 1, "não entregou o item");
         helper.assertTrue(offer.getUses() == 1, "estoque não foi gasto");
-        helper.assertTrue(Robbery.handOver(villager, player) == 0, "entregou duas vezes no mesmo dia");
+        helper.assertTrue(Robbery.handOver(villager, player, Intimidation.Loot.TUDO) == 0, "entregou duas vezes no mesmo dia");
         helper.getLevel().getServer().getPlayerList().remove(player);
         helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void weaponsAreClassified(GameTestHelper helper) {
+        expect(helper, ItemStack.EMPTY, Weapon.NENHUMA);
+        expect(helper, new ItemStack(Items.BREAD), Weapon.NENHUMA);
+        expect(helper, new ItemStack(Items.IRON_PICKAXE), Weapon.NENHUMA);
+        expect(helper, new ItemStack(Items.WOODEN_SWORD), Weapon.FRACA);
+        expect(helper, new ItemStack(Items.GOLDEN_AXE), Weapon.FRACA);
+        expect(helper, new ItemStack(Items.STONE_SWORD), Weapon.NORMAL);
+        expect(helper, new ItemStack(Items.IRON_AXE), Weapon.NORMAL);
+        expect(helper, new ItemStack(Items.BOW), Weapon.NORMAL);
+        expect(helper, new ItemStack(Items.DIAMOND_SWORD), Weapon.FORTE);
+        expect(helper, new ItemStack(Items.TRIDENT), Weapon.FORTE);
+        helper.succeed();
+    }
+
+    private static void expect(GameTestHelper helper, ItemStack stack, Weapon weapon) {
+        helper.assertTrue(Weapons.classify(stack) == weapon, stack + " deveria ser " + weapon);
+    }
+
+    @SuppressWarnings("removal")
+    @GameTest(template = "empty", timeoutTicks = 400)
+    public static void villagerCallsGolem(GameTestHelper helper) {
+        Villager villager = helper.spawn(EntityType.VILLAGER, new BlockPos(1, 2, 1));
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.moveTo(villager.position());
+        IronGolem golem = GolemAlarm.start(villager, player);
+        helper.assertTrue(golem != null && !golem.isPlayerCreated(), "sem golem");
+        helper.succeedWhen(() -> {
+            helper.assertTrue(player.getUUID().equals(golem.getPersistentAngerTarget()), "golem não ficou bravo");
+            helper.getLevel().getServer().getPlayerList().remove(player);
+        });
     }
 
     @SuppressWarnings("removal")

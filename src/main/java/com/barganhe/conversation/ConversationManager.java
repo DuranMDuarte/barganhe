@@ -5,7 +5,11 @@ import com.barganhe.Config;
 import com.barganhe.ai.GeminiBrain;
 import com.barganhe.ai.NegotiationBrain;
 import com.barganhe.haggle.HaggleRules;
+import com.barganhe.haggle.GolemAlarm;
 import com.barganhe.haggle.HaggleStore;
+import com.barganhe.haggle.Intimidation;
+import com.barganhe.haggle.Weapon;
+import com.barganhe.haggle.Weapons;
 import com.barganhe.haggle.Mood;
 import com.barganhe.haggle.Robbery;
 import com.barganhe.voice.BarganheVoicePlugin;
@@ -34,6 +38,7 @@ import net.minecraft.world.inventory.MerchantMenu;
 import net.minecraft.world.item.trading.MerchantOffer;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerContainerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
@@ -73,7 +78,7 @@ public final class ConversationManager {
             end(player, "Conversa encerrada.");
             return;
         }
-        if (villager.isBaby() || villager.isSleeping()) {
+        if (villager.isBaby() || villager.isSleeping() || GolemAlarm.isFleeing(villager)) {
             tell(player, "Este villager não pode conversar agora.");
             return;
         }
@@ -105,13 +110,16 @@ public final class ConversationManager {
         conversation.lastActivity = System.currentTimeMillis();
 
         Villager villager = conversation.villager;
+        // A arma e o sorteio são decididos agora, para a fala combinar com o que o jogo fará.
+        Weapon weapon = Weapons.classify(player.getMainHandItem());
+        boolean fleeRoll = player.getRandom().nextInt(100) < Config.GOLEM_CHANCE.get();
         HaggleRules rules = Config.rules();
         HaggleRules.Deal deal = rules.current(HaggleStore.load(villager, player.getUUID()), HaggleStore.today(villager));
         NegotiationBrain brain = new GeminiBrain(Config.apiKey(), Config.CHAT_MODEL.get(), Config.TTS_MODEL.get());
         NegotiationBrain.VillagerContext context = new NegotiationBrain.VillagerContext(
                 profession(villager), Personality.trait(villager.getUUID()), trades(villager), deal.percent(),
                 rules.roundsPerDay() - deal.roundsUsed(), List.copyOf(conversation.history), Config.LANGUAGE.get(),
-                Robbery.robbedToday(villager));
+                Robbery.robbedToday(villager), Intimidation.script(weapon, fleeRoll));
 
         MinecraftServer server = player.server;
         brain.reply(context, line).whenComplete((reply, error) -> server.execute(() -> {
@@ -124,12 +132,13 @@ public final class ConversationManager {
                 return;
             }
             conversation.lastActivity = System.currentTimeMillis();
-            answer(player, conversation, line, reply, brain);
+            answer(player, conversation, line, reply, brain, weapon, fleeRoll);
         }));
     }
 
     private static void answer(ServerPlayer player, Conversation conversation, NegotiationBrain.PlayerLine line,
-                               NegotiationBrain.Reply reply, NegotiationBrain brain) {
+                               NegotiationBrain.Reply reply, NegotiationBrain brain,
+                               Weapon weapon, boolean fleeRoll) {
         Villager villager = conversation.villager;
         String heard = line.text() != null ? line.text() : reply.heard();
         // Só ruído: não responde nem gasta rodada.
@@ -140,7 +149,9 @@ public final class ConversationManager {
         HaggleRules rules = Config.rules();
         long today = HaggleStore.today(villager);
         HaggleRules.Deal before = rules.current(HaggleStore.load(villager, player.getUUID()), today);
-        HaggleRules.Deal after = rules.apply(before, reply.mood(), today);
+        boolean intimidation = reply.mood() == Mood.AMEACADO || reply.mood() == Mood.ASSALTO;
+        Intimidation outcome = Intimidation.of(reply.mood(), weapon, fleeRoll);
+        HaggleRules.Deal after = intimidation && !outcome.discount() ? before : rules.apply(before, reply.mood(), today);
         HaggleStore.save(villager, player.getUUID(), after);
 
         player.sendSystemMessage(Component.literal("Você: " + heard).withStyle(ChatFormatting.GRAY));
@@ -155,9 +166,16 @@ public final class ConversationManager {
             tell(player, (after.percent() < before.percent() ? "O preço melhorou: " : "O preço piorou: ") + total);
         }
         react(villager, reply.mood());
-        if (reply.mood() == Mood.ASSALTO && Config.ROBBERY.get()) {
-            int given = Robbery.handOver(villager, player);
-            tell(player, given > 0 ? "O villager entregou o que tinha!" : "Não sobrou nada para levar hoje.");
+        if (intimidation && !outcome.discount()) {
+            tell(player, weapon == Weapon.NENHUMA ? "Ele não se intimidou: você está sem arma."
+                    : "Ele não se intimidou com essa arma fraca.");
+        }
+        if (reply.mood() == Mood.ASSALTO && outcome.loot() != Intimidation.Loot.NADA && Config.ROBBERY.get()) {
+            int given = Robbery.handOver(villager, player, outcome.loot());
+            tell(player, given > 0 ? "O villager entregou itens!" : "Não sobrou nada para levar hoje.");
+        }
+        if (outcome.callsGolem() && GolemAlarm.start(villager, player) != null) {
+            end(player, "O villager fugiu para chamar um golem de ferro!");
         }
 
         if (Config.VOICE_REPLY.get()) {
@@ -216,6 +234,7 @@ public final class ConversationManager {
     @SubscribeEvent
     public static void onTick(ServerTickEvent.Post event) {
         BarganheVoicePlugin.flushFinished(event.getServer());
+        GolemAlarm.tick(event.getServer());
         for (Map.Entry<UUID, Conversation> entry : ACTIVE.entrySet()) {
             ServerPlayer player = event.getServer().getPlayerList().getPlayer(entry.getKey());
             Conversation c = entry.getValue();
@@ -247,6 +266,12 @@ public final class ConversationManager {
                 }))));
     }
 
+    /** Golems criados pelo mod não viram fonte de ferro. */
+    @SubscribeEvent
+    public static void onDrops(LivingDropsEvent event) {
+        if (event.getEntity().getPersistentData().getBoolean(GolemAlarm.SPAWNED_TAG)) event.setCanceled(true);
+    }
+
     @SubscribeEvent
     public static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
         drop(event.getEntity().getUUID());
@@ -255,6 +280,7 @@ public final class ConversationManager {
     @SubscribeEvent
     public static void onStopped(ServerStoppedEvent event) {
         ACTIVE.keySet().forEach(ConversationManager::drop);
+        GolemAlarm.clear();
     }
 
     private static void drop(UUID player) {

@@ -16,6 +16,7 @@ public final class Config {
     public static final ModConfigSpec.IntValue ROUNDS_PER_DAY;
     public static final ModConfigSpec.IntValue THREAT_DISCOUNT;
     public static final ModConfigSpec.BooleanValue ROBBERY;
+    public static final ModConfigSpec.IntValue GOLEM_CHANCE;
     public static final ModConfigSpec.IntValue MIC_THRESHOLD;
 
     static {
@@ -36,8 +37,10 @@ public final class Config {
                 .defineInRange("rodadas_por_dia", 5, 1, 100);
         THREAT_DISCOUNT = b.comment("Desconto quando o villager é ameaçado, em %.")
                 .defineInRange("desconto_por_ameaca", 50, 0, 90);
-        ROBBERY = b.comment("Anunciar um assalto faz o villager entregar itens de graça (1 vez por dia).")
+        ROBBERY = b.comment("Um assalto com arma comum ou forte faz o villager entregar itens (1 vez por dia).")
                 .define("permitir_assalto", true);
+        GOLEM_CHANCE = b.comment("Chance, em %, de o villager fugir para o golem quando ameaçado com arma comum.")
+                .defineInRange("chance_golem_ameaca", 35, 0, 100);
         b.pop().push("microfone");
         MIC_THRESHOLD = b.comment("Volume mínimo para contar como voz. Aumente se o villager ouve ruído;",
                 "diminua se ele não te ouve.").defineInRange("volume_minimo", 350, 0, 20000);

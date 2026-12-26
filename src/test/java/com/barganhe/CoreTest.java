@@ -7,6 +7,8 @@ import com.barganhe.ai.NegotiationBrain;
 import com.barganhe.audio.Audio;
 import com.barganhe.audio.SpeechBuffer;
 import com.barganhe.haggle.HaggleRules;
+import com.barganhe.haggle.Intimidation;
+import com.barganhe.haggle.Weapon;
 import com.barganhe.haggle.Mood;
 import java.util.Base64;
 import java.util.List;
@@ -31,6 +33,21 @@ class CoreTest {
         assertEquals(10, deal.percent());
         assertEquals(2, HaggleRules.priceDiff(20, 10));
         assertEquals(-3, HaggleRules.priceDiff(10, -30));
+    }
+
+    @Test
+    void weaponDecidesThreatsAndRobberies() {
+        assertFalse(Intimidation.of(Mood.AMEACADO, Weapon.NENHUMA, true).discount());
+        assertFalse(Intimidation.of(Mood.AMEACADO, Weapon.NENHUMA, true).callsGolem());
+        assertFalse(Intimidation.of(Mood.AMEACADO, Weapon.FRACA, false).discount());
+        assertTrue(Intimidation.of(Mood.AMEACADO, Weapon.FRACA, false).callsGolem());
+        assertTrue(Intimidation.of(Mood.AMEACADO, Weapon.NORMAL, true).callsGolem());
+        assertFalse(Intimidation.of(Mood.AMEACADO, Weapon.NORMAL, false).callsGolem());
+        assertFalse(Intimidation.of(Mood.AMEACADO, Weapon.FORTE, true).callsGolem());
+        for (Weapon weapon : Weapon.values()) assertTrue(Intimidation.of(Mood.ASSALTO, weapon, false).callsGolem());
+        assertEquals(Intimidation.Loot.METADE, Intimidation.of(Mood.ASSALTO, Weapon.NORMAL, false).loot());
+        assertEquals(Intimidation.Loot.TUDO, Intimidation.of(Mood.ASSALTO, Weapon.FORTE, false).loot());
+        assertEquals(Intimidation.Loot.NADA, Intimidation.of(Mood.ASSALTO, Weapon.FRACA, false).loot());
     }
 
     @Test
@@ -74,7 +91,7 @@ class CoreTest {
 
     @Test
     void chatRequestAndResponse() {
-        var context = new NegotiationBrain.VillagerContext("farmer", "alegre", List.of("x"), -10, 2, List.of(), "pt", false);
+        var context = new NegotiationBrain.VillagerContext("farmer", "alegre", List.of("x"), -10, 2, List.of(), "pt", false, "arma");
         String body = GeminiJson.chatRequest(context, new NegotiationBrain.PlayerLine(new byte[] {1, 2}, null)).toString();
         assertTrue(body.contains("inlineData"));
         assertTrue(body.contains("desconto de 10%"));
