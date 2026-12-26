@@ -18,6 +18,7 @@ import com.barganhe.honor.CreditStore;
 import com.barganhe.honor.Honor;
 import com.barganhe.honor.HonorService;
 import com.barganhe.honor.HonorStore;
+import com.barganhe.region.RegionalDialect;
 import com.barganhe.voice.BarganheVoicePlugin;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
@@ -131,11 +132,13 @@ public final class ConversationManager {
         HaggleRules.Deal deal = rules.current(HaggleStore.load(villager, player.getUUID()), HaggleStore.today(villager));
         NegotiationBrain brain = new GeminiBrain(Config.apiKey(), Config.CHAT_MODEL.get(), Config.TTS_MODEL.get());
         int honor = Config.HONOR_ENABLED.get() ? HonorStore.get(player) : 0;
-        boolean creditEligible = Config.HONOR_ENABLED.get() && Honor.canGetCredit(honor, Config.HONOR_CREDIT_MIN.get());
+        RegionalDialect.Region region = region(villager);
+        boolean creditEligible = Config.HONOR_ENABLED.get() && !region.hostileToOutsiders
+                && Honor.canGetCredit(honor, Config.HONOR_CREDIT_MIN.get());
         NegotiationBrain.VillagerContext context = new NegotiationBrain.VillagerContext(
                 profession(villager), Personality.trait(villager.getUUID()), trades(villager), deal.percent(),
                 rules.roundsPerDay() - deal.roundsUsed(), List.copyOf(conversation.history), Config.LANGUAGE.get(),
-                Robbery.robbedToday(villager), Intimidation.script(weapon, fleeRoll), honor, creditEligible);
+                Robbery.robbedToday(villager), Intimidation.script(weapon, fleeRoll), honor, creditEligible, region);
 
         MinecraftServer server = player.server;
         brain.reply(context, line).whenComplete((reply, error) -> server.execute(() -> {
@@ -168,8 +171,9 @@ public final class ConversationManager {
         boolean intimidation = reply.mood() == Mood.AMEACADO || reply.mood() == Mood.ASSALTO;
         Intimidation outcome = Intimidation.of(reply.mood(), weapon, fleeRoll);
         int honor = Config.HONOR_ENABLED.get() ? HonorStore.get(player) : 0;
+        RegionalDialect.Region region = region(villager);
         HaggleRules.Deal after = intimidation && !outcome.discount() ? before
-                : rules.apply(before, reply.mood(), today, honor);
+                : rules.apply(before, reply.mood(), today, honor, region.discountScale, region.offenseScale);
         HaggleStore.save(villager, player.getUUID(), after);
 
         player.sendSystemMessage(Component.literal("Você: " + heard).withStyle(ChatFormatting.GRAY));
@@ -428,6 +432,13 @@ public final class ConversationManager {
 
     private static String name(Villager villager) {
         return villager.getDisplayName().getString();
+    }
+
+    /** Região/dialeto do villager conforme o bioma onde ele está. */
+    public static RegionalDialect.Region region(Villager villager) {
+        String path = villager.level().getBiome(villager.blockPosition()).unwrapKey()
+                .map(key -> key.location().getPath()).orElse("");
+        return RegionalDialect.forBiome(path);
     }
 
     private static String profession(Villager villager) {

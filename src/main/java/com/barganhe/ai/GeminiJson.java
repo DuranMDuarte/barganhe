@@ -20,6 +20,7 @@ public final class GeminiJson {
                 Suas trocas: %s.
                 Situação atual com este jogador: %s. Falas de negociação restantes hoje: %d.%s
                 Honra do jogador: %s
+                Região e fala regional: %s
                 Responda em %s, no personagem, em no máximo duas frases curtas, sem emojis.
 
                 Classifique sua reação à fala do jogador no campo "humor":
@@ -43,7 +44,8 @@ public final class GeminiJson {
                 %s
                 """.formatted(c.profession(), c.personality(), String.join("; ", c.trades()), price, c.roundsLeft(),
                 c.robbed() ? " Você já foi assaltado hoje e não tem mais nada para entregar." : "",
-                Honor.prompt(c.honor(), c.creditEligible()), c.language(), c.weaponScript(),
+                Honor.prompt(c.honor(), c.creditEligible()),
+                c.region() == null ? "" : c.region().prompt(), c.language(), c.weaponScript(),
                 String.join("\n", c.history()));
     }
 

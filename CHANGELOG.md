@@ -1,5 +1,23 @@
 # Changelog
 
+## [0.5.0] - 2026-12-26
+
+### Adicionado
+
+- **Sotaques regionais por bioma:** cada villager fala conforme a região onde está, usando expressões típicas da vila:
+  - Vila da Selva: Arrecho, Égua, Carapanã, De bubuia, De rocha, Égua mana, Tedoidé, Marrapaz, Armaria.
+  - Vila do Deserto: Caba de peia, Oxente, Barril, Meu rei, Mangar, Arriégua, Éguas, Esparroso, Aziado, Abibolado, Oxe, Aperreado, Visse?, Botar catinga, Abestado, Eita preula, Voti.
+  - Vila da Savana: Balão, Pegar o beco, Rensga, Bão demais da conta, Carcá, Bocó de fivela, Agora quando?, Alas, Dar um pião, Goma.
+  - Vila das Planícies: Pocar, Gastura, Uai, Trem, Sô, Caô, Mermão, Já é, Mano, Rolê, Padoca.
+  - Vila da Taiga: Piá, Baita, Tchê, Bah, Capaz, Égua, Tanso.
+- **Vilas da Taiga e de neve hostis a forasteiros:** ficam mais secas, desconfiadas e duras no atendimento, dificultam descontos (×0,75), agravam ofensas (×1,25) e recusam fiado.
+
+### Alterado
+
+- Contexto da IA e regras de barganha passam a considerar o bioma do villager (Selva, Deserto, Savana, Planícies, Taiga/neve).
+- Documentação atualizada com os dialetos regionais e as regras de hostilidade.
+- Versão do mod atualizada para `0.5.0`.
+
 ## [0.4.0] - 2026-12-26
 
 ### Adicionado

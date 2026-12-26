@@ -20,6 +20,16 @@ public record HaggleRules(int maxDiscount, int maxMarkup, int step, int roundsPe
 
     /** @param honor honra do jogador; honra baixa reduz descontos e agrava ofensas. */
     public Deal apply(Deal stored, Mood mood, long today, int honor) {
+        return apply(stored, mood, today, honor, 1.0, 1.0);
+    }
+
+    /**
+     * @param honor honra do jogador; honra baixa reduz descontos e agrava ofensas.
+     * @param discountScale multiplicador regional dos descontos (ex.: 0.75 na Vila da Taiga).
+     * @param offenseScale multiplicador regional das ofensas (ex.: 1.25 na Vila da Taiga).
+     */
+    public Deal apply(Deal stored, Mood mood, long today, int honor,
+                      double discountScale, double offenseScale) {
         Deal deal = current(stored, today);
         // Medo não gasta rodadas e vale mesmo com o preço já fechado.
         if (mood == Mood.AMEACADO || mood == Mood.ASSALTO) {
@@ -28,9 +38,9 @@ public record HaggleRules(int maxDiscount, int maxMarkup, int step, int roundsPe
         if (deal.roundsUsed() >= roundsPerDay) return deal;
         double weight = mood.weight;
         if (weight < 0) {
-            weight *= Honor.discountMultiplier(honor);
+            weight *= Honor.discountMultiplier(honor) * discountScale;
         } else if (weight > 0) {
-            weight *= Honor.offenseMultiplier(honor);
+            weight *= Honor.offenseMultiplier(honor) * offenseScale;
         }
         int percent = deal.percent() + (int) Math.round(weight * step);
         // Um desconto conseguido por ameaça não encolhe por causa do limite da conversa normal.

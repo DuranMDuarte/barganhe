@@ -48,6 +48,20 @@ O menu tem abas **Geral**, **Barganha**, **Voz** e **Honra** e cobre todas as op
 | `/barganhe honra definir <valor>` | Define sua honra de -100 a 100 (somente operador). |
 | `/barganhe config` | Abre o menu de configurações. |
 
+## Sotaques regionais e hostilidade
+
+O villager escolhe o dialeto conforme o bioma onde está:
+
+| Região | Exemplos de expressões |
+|---|---|
+| Vila da Selva | Arrecho, Égua, Carapanã, De bubuia, De rocha, Égua mana, Tedoidé, Marrapaz, Armaria |
+| Vila do Deserto | Caba de peia, Oxente, Barril, Meu rei, Mangar, Arriégua, Éguas, Esparroso, Aziado, Abibolado, Oxe, Aperreado, Visse?, Botar catinga, Abestado, Eita preula, Voti |
+| Vila da Savana | Balão, Pegar o beco, Rensga, Bão demais da conta, Carcá, Bocó de fivela, Agora quando?, Alas, Dar um pião, Goma |
+| Vila das Planícies | Pocar, Gastura, Uai, Trem, Sô, Caô, Mermão, Já é, Mano, Rolê, Padoca |
+| Vila da Taiga | Piá, Baita, Tchê, Bah, Capaz, Égua, Tanso |
+
+As **vilas da Taiga e de neve** são fechadas e hostis com forasteiros: o villager fica mais seco e desconfiado, os descontos rendem menos (×0,75), as ofensas pesam mais (×1,25) e ele **nunca dá fiado**, independentemente da sua honra.
+
 ## Honra
 
 A honra vai de **-100 a 100** e aparece na tabela de níveis abaixo.
@@ -68,7 +82,7 @@ A honra vai de **-100 a 100** e aparece na tabela de níveis abaixo.
 
 ### Fiado
 
-Com honra suficiente (padrão: 40), durante uma conversa com um villager que tenha estoque:
+Com honra suficiente (padrão: 40), durante uma conversa com um villager que tenha estoque (exceto nas vilas da Taiga/neve, que não fiam para forasteiros):
 
 1. Use `/barganhe fiado`: você recebe uma troca em estoque (o estoque é gasto, como numa venda) e fica devendo o custo dela em itens, calculado com o preço negociado atual.
 2. Depois use `/barganhe pagar` perto do villager (ou em conversa). Os itens são retirados do seu inventário (inclusive da grade de crafting) e a dívida é quitada, aumentando sua honra.

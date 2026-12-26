@@ -2,6 +2,7 @@ package com.barganhe.ai;
 
 import com.barganhe.audio.Audio;
 import com.barganhe.haggle.Mood;
+import com.barganhe.region.RegionalDialect;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
@@ -13,7 +14,8 @@ public interface NegotiationBrain {
 
     record VillagerContext(String profession, String personality, List<String> trades,
                            int percent, int roundsLeft, List<String> history, String language, boolean robbed,
-                           String weaponScript, int honor, boolean creditEligible) {}
+                           String weaponScript, int honor, boolean creditEligible,
+                           RegionalDialect.Region region) {}
 
     /** Exatamente um entre wav e text vem preenchido. */
     record PlayerLine(byte[] wav, String text) {}

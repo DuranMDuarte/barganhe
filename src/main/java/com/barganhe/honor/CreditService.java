@@ -1,8 +1,10 @@
 package com.barganhe.honor;
 
 import com.barganhe.Config;
+import com.barganhe.conversation.ConversationManager;
 import com.barganhe.haggle.HaggleRules;
 import com.barganhe.haggle.HaggleStore;
+import com.barganhe.region.RegionalDialect;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.item.ItemStack;
@@ -15,6 +17,10 @@ public final class CreditService {
     public static Result take(ServerPlayer player, Villager villager) {
         if (!Config.HONOR_ENABLED.get()) {
             return new Result(false, "O sistema de honra está desativado.");
+        }
+        RegionalDialect.Region region = ConversationManager.region(villager);
+        if (region.hostileToOutsiders) {
+            return new Result(false, "Ele não fia para forasteiros (" + region.label + ").");
         }
         int honor = HonorStore.get(player);
         int minimum = Config.HONOR_CREDIT_MIN.get();

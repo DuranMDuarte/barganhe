@@ -12,6 +12,7 @@ import com.barganhe.haggle.Intimidation;
 import com.barganhe.haggle.Weapon;
 import com.barganhe.haggle.Mood;
 import com.barganhe.honor.Honor;
+import com.barganhe.region.RegionalDialect;
 import com.google.gson.JsonObject;
 import java.util.Base64;
 import java.util.List;
@@ -94,15 +95,56 @@ class CoreTest {
 
     @Test
     void chatRequestAndResponse() {
-        var context = new NegotiationBrain.VillagerContext("farmer", "alegre", List.of("x"), -10, 2, List.of(), "pt", false, "arma", 50, true);
+        var context = new NegotiationBrain.VillagerContext("farmer", "alegre", List.of("x"), -10, 2, List.of(), "pt", false, "arma", 50, true, RegionalDialect.Region.PLAINS);
         String body = GeminiJson.chatRequest(context, new NegotiationBrain.PlayerLine(new byte[] {1, 2}, null)).toString();
         assertTrue(body.contains("inlineData"));
         assertTrue(body.contains("desconto de 10%"));
         assertTrue(body.contains("fiado"));
+        assertTrue(body.contains("Vila das Planícies")); // acentos podem ser escapados no JSON
         var reply = GeminiJson.parseChat("{\"candidates\":[{\"content\":{\"parts\":[{\"text\":"
                 + "\"{\\\"ouvido\\\":\\\"oi\\\",\\\"resposta\\\":\\\"Hmm.\\\",\\\"humor\\\":\\\"IRRITADO\\\"}\"}]}}]}");
         assertEquals("Hmm.", reply.speech());
         assertEquals(Mood.IRRITADO, reply.mood());
+    }
+
+    @Test
+    void regionalDialectsAreChosenByBiome() {
+        assertEquals(RegionalDialect.Region.JUNGLE, RegionalDialect.forBiome("sparse_jungle"));
+        assertEquals(RegionalDialect.Region.JUNGLE, RegionalDialect.forBiome("bamboo_jungle"));
+        assertEquals(RegionalDialect.Region.DESERT, RegionalDialect.forBiome("desert"));
+        assertEquals(RegionalDialect.Region.DESERT, RegionalDialect.forBiome("eroded_badlands"));
+        assertEquals(RegionalDialect.Region.SAVANNA, RegionalDialect.forBiome("windswept_savanna"));
+        assertEquals(RegionalDialect.Region.PLAINS, RegionalDialect.forBiome("plains"));
+        assertEquals(RegionalDialect.Region.PLAINS, RegionalDialect.forBiome("meadow"));
+        assertEquals(RegionalDialect.Region.TAIGA, RegionalDialect.forBiome("taiga"));
+        assertEquals(RegionalDialect.Region.TAIGA, RegionalDialect.forBiome("snowy_taiga"));
+        assertEquals(RegionalDialect.Region.TAIGA, RegionalDialect.forBiome("snowy_plains"));
+        assertEquals(RegionalDialect.Region.TAIGA, RegionalDialect.forBiome("frozen_peaks"));
+        assertEquals(RegionalDialect.Region.OTHER, RegionalDialect.forBiome("mushroom_fields"));
+
+        assertTrue(RegionalDialect.Region.JUNGLE.prompt().contains("Carapanã"));
+        assertTrue(RegionalDialect.Region.DESERT.prompt().contains("Oxente"));
+        assertTrue(RegionalDialect.Region.SAVANNA.prompt().contains("Bão demais da conta"));
+        assertTrue(RegionalDialect.Region.PLAINS.prompt().contains("Padoca"));
+        assertTrue(RegionalDialect.Region.TAIGA.prompt().contains("Tchê"));
+        assertTrue(RegionalDialect.Region.TAIGA.hostileToOutsiders);
+        assertFalse(RegionalDialect.Region.PLAINS.hostileToOutsiders);
+        assertTrue(RegionalDialect.Region.OTHER.prompt().isEmpty());
+    }
+
+    @Test
+    void hostileTaigaIsHarsherOnPricesAndPrompt() {
+        assertEquals(-7, rules.apply(HaggleRules.Deal.NONE, Mood.CONVENCIDO, 1, 0,
+                RegionalDialect.Region.TAIGA.discountScale, RegionalDialect.Region.TAIGA.offenseScale).percent());
+        assertEquals(13, rules.apply(HaggleRules.Deal.NONE, Mood.OFENDIDO, 1, 0,
+                RegionalDialect.Region.TAIGA.discountScale, RegionalDialect.Region.TAIGA.offenseScale).percent());
+        var context = new NegotiationBrain.VillagerContext("farmer", "alegre", List.of("x"), 0, 5, List.of(),
+                "pt", false, "arma", 80, false, RegionalDialect.Region.TAIGA);
+        String prompt = GeminiJson.systemPrompt(context);
+        assertTrue(prompt.contains("Vila da Taiga"));
+        assertTrue(prompt.contains("forasteiro"));
+        assertTrue(prompt.contains("hostil"));
+        assertTrue(prompt.contains("nunca use insultos raciais"));
     }
 
     @Test
