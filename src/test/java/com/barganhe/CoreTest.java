@@ -317,11 +317,22 @@ class CoreTest {
         String model = System.getenv("BARGANHE_VOSK_TESTE"), audios = System.getenv("BARGANHE_FALAS_TESTE");
         org.junit.jupiter.api.Assumptions.assumeTrue(model != null && audios != null);
         assertTrue(VoiceModel.prepare(java.nio.file.Path.of(model), false).join(), "modelo não carregou");
-        for (String name : List.of("desconto", "fiado", "assalto")) {
-            Audio.Pcm pcm = Audio.decode(java.nio.file.Files.readAllBytes(java.nio.file.Path.of(audios, name + ".wav")), 22050);
-            String text = VoiceModel.transcribe(Audio.resample(pcm.samples(), pcm.rate(), 16000)).join();
-            System.out.println("VOZ-TESTE " + name + ": " + text);
-            assertFalse(text.isBlank());
+        List<String> results = List.of("bread");
+        int total = 0, right = 0;
+        for (int i = 1; java.nio.file.Files.exists(java.nio.file.Path.of(audios, i + ".wav")); i++) {
+            String said = java.nio.file.Files.readString(java.nio.file.Path.of(audios, i + ".txt")).trim();
+            Audio.Pcm pcm = Audio.decode(java.nio.file.Files.readAllBytes(java.nio.file.Path.of(audios, i + ".wav")), 22050);
+            // Mesmo caminho do jogo: 48 kHz do chat de voz e depois 16 kHz.
+            short[] mic = Audio.resample(pcm.samples(), pcm.rate(), 48000);
+            String heard = VoiceModel.transcribe(Audio.resample(mic, 48000, 16000)).join();
+            var expected = IntentClassifier.classify(said, results, false, false);
+            var got = IntentClassifier.classify(heard, results, false, false);
+            boolean same = expected.mood() == got.mood() && expected.request() == got.request();
+            total++;
+            if (same) right++;
+            System.out.println("VOZ-TESTE " + (same ? "ok   " : "erro ") + said + " => " + heard);
         }
+        System.out.println("VOZ-TESTE entendidas " + right + " de " + total);
+        assertTrue(total > 0 && right * 2 >= total, "reconhecimento fraco: " + right + " de " + total);
     }
 }

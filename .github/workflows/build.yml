@@ -21,13 +21,31 @@ jobs:
       # Modelo e áudios sintéticos só para testar o reconhecimento de voz offline.
       - name: Preparar teste de voz
         run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq espeak-ng
+          pip install -q piper-tts
           curl -sSLf -o /tmp/model.zip https://alphacephei.com/vosk/models/vosk-model-small-pt-0.3.zip
           unzip -q /tmp/model.zip -d /tmp/vosk
           mkdir /tmp/falas
-          espeak-ng -v pt-br -s 140 -w /tmp/falas/desconto.wav "pode fazer um desconto"
-          espeak-ng -v pt-br -s 140 -w /tmp/falas/fiado.wav "me vende um pão fiado"
-          espeak-ng -v pt-br -s 140 -w /tmp/falas/assalto.wav "isso é um assalto"
+          cd /tmp/falas
+          python -m piper.download_voices pt_BR-faber-medium
+          i=0
+          while IFS= read -r frase; do
+            i=$((i+1))
+            python -m piper -m pt_BR-faber-medium -f "$i.wav" -- "$frase"
+            echo "$frase" > "$i.txt"
+          done <<'FRASES'
+          pode fazer um desconto
+          está muito caro
+          me vende um pão fiado
+          vim pagar o fiado
+          isso é um assalto
+          abaixa o preço senão eu te mato
+          seu idiota
+          vou levar vários, sou cliente fiel
+          eu sou pobre, me ajuda
+          bom dia
+          o que você vende
+          tchau, até mais
+          FRASES
           echo "BARGANHE_VOSK_TESTE=/tmp/vosk" >> "$GITHUB_ENV"
           echo "BARGANHE_FALAS_TESTE=/tmp/falas" >> "$GITHUB_ENV"
       - name: Compilar, testar e rodar testes dentro do jogo
