@@ -5,6 +5,10 @@ import com.barganhe.Config;
 import com.barganhe.ai.FishAudio;
 import com.barganhe.ai.GeminiBrain;
 import com.barganhe.ai.NegotiationBrain;
+import com.barganhe.haggle.Request;
+import com.barganhe.speech.Lines;
+import com.barganhe.speech.VoiceCache;
+import net.neoforged.fml.loading.FMLPaths;
 import com.barganhe.haggle.HaggleRules;
 import com.barganhe.haggle.GolemAlarm;
 import com.barganhe.haggle.HaggleStore;
@@ -28,7 +32,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
+import java.util.function.Supplier;
 import java.util.concurrent.ConcurrentHashMap;
 import com.barganhe.audio.Audio;
 import com.barganhe.network.OpenConfigPayload;
@@ -64,6 +70,10 @@ public final class ConversationManager {
     private static final long IDLE_MILLIS = 90_000;
     private static final Map<UUID, Conversation> ACTIVE = new ConcurrentHashMap<>();
     private static volatile boolean warnedFishFallback;
+    private static final long VOICE_WARNING_COOLDOWN = 5 * 60_000L;
+    private static final Map<UUID, Long> LAST_VOICE_WARNING = new ConcurrentHashMap<>();
+    private static VoiceCache voiceCache;
+    private static int debtScan;
 
     /** Seguro para chamar de qualquer thread. */
     public static boolean isTalking(UUID player) {
@@ -119,6 +129,22 @@ public final class ConversationManager {
         boolean fishVoice = "fish".equals(Config.voiceProvider()) && !Config.fishApiKey().isEmpty();
         tell(player, "O que você falar durante a conversa é enviado ao Google (Gemini)"
                 + (fishVoice ? " e a resposta em voz ao Fish Audio." : "."));
+        greet(player, ACTIVE.get(player.getUUID()));
+    }
+
+    private static void greet(ServerPlayer player, Conversation conversation) {
+        Villager villager = conversation.villager;
+        CreditService.penalizeIfOverdue(player, villager);
+        RegionalDialect.Region region = region(villager);
+        Lines.Situation situation;
+        if (CreditService.isOverdue(player, villager)) situation = Lines.Situation.COBRANCA;
+        else if (Config.HONOR_ENABLED.get() && Honor.isLow(HonorStore.get(player))) {
+            situation = Lines.Situation.SAUDACAO_BAIXA_HONRA;
+        } else if (region.hostileToOutsiders) situation = Lines.Situation.SAUDACAO_FORASTEIRO;
+        else situation = Lines.Situation.SAUDACAO;
+        String speech = line(villager, situation);
+        conversation.remember("Villager: " + speech);
+        say(player, conversation, speech, true, brain());
     }
 
     /** Fala captada pelo microfone (já no thread do servidor). */
@@ -144,7 +170,7 @@ public final class ConversationManager {
         boolean yieldRoll = player.getRandom().nextInt(100) < Config.THREAT_YIELD_CHANCE.get();
         HaggleRules rules = Config.rules();
         HaggleRules.Deal deal = rules.current(HaggleStore.load(villager, player.getUUID()), HaggleStore.today(villager));
-        NegotiationBrain brain = new GeminiBrain(Config.apiKey(), Config.CHAT_MODEL.get(), Config.TTS_MODEL.get());
+        NegotiationBrain brain = brain();
         int honor = Config.HONOR_ENABLED.get() ? HonorStore.get(player) : 0;
         RegionalDialect.Region region = region(villager);
         boolean creditEligible = Config.HONOR_ENABLED.get() && !region.hostileToOutsiders
@@ -154,7 +180,7 @@ public final class ConversationManager {
                 profession(villager), Personality.trait(villager.getUUID()), trades(villager), deal.percent(),
                 rules.roundsPerDay() - deal.roundsUsed(), List.copyOf(conversation.history), Config.LANGUAGE.get(),
                 Robbery.robbedToday(villager), Intimidation.script(weapon, fleeRoll, yieldRoll), honor, creditEligible,
-                lowHonor, region);
+                lowHonor, region, Config.CANNED_LINES.get());
 
         MinecraftServer server = player.server;
         brain.reply(context, line).whenComplete((reply, error) -> server.execute(() -> {
@@ -177,36 +203,56 @@ public final class ConversationManager {
         Villager villager = conversation.villager;
         String heard = line.text() != null ? line.text() : reply.heard();
         // Só ruído: não responde nem gasta rodada.
-        if (heard.isBlank() || reply.speech().isBlank()) return;
+        if (heard.isBlank()) return;
         int honor = Config.HONOR_ENABLED.get() ? HonorStore.get(player) : 0;
         RegionalDialect.Region region = region(villager);
         boolean lowHonor = Config.HONOR_ENABLED.get() && (Honor.isLow(honor) || HonorHostility.isHostile(player));
-        String speech = reply.mood() == Mood.OFENDIDO || lowHonor
-                ? Insults.ensure(reply.speech(), region) : reply.speech();
-        conversation.remember("Jogador: " + heard);
-        conversation.remember("Villager: " + speech);
+        boolean intimidation = reply.mood() == Mood.AMEACADO || reply.mood() == Mood.ASSALTO;
+        // Sob ameaça não se conversa sobre fiado nem despedida.
+        Request request = intimidation ? Request.NENHUM : reply.request();
 
         HaggleRules rules = Config.rules();
         long today = HaggleStore.today(villager);
         HaggleRules.Deal before = rules.current(HaggleStore.load(villager, player.getUUID()), today);
-        boolean intimidation = reply.mood() == Mood.AMEACADO || reply.mood() == Mood.ASSALTO;
         Intimidation outcome = Intimidation.of(reply.mood(), weapon, fleeRoll, yieldRoll);
-        HaggleRules.Deal after = intimidation && !outcome.discount() ? before
+        boolean overdue = CreditService.isOverdue(player, villager);
+        boolean wantsDiscount = reply.mood() == Mood.CONVENCIDO || reply.mood() == Mood.AGRADADO;
+        // Pedidos (fiado, pagar, tchau) não mexem no preço nem gastam rodada.
+        boolean unchanged = request != Request.NENHUM || intimidation && !outcome.discount()
+                || overdue && wantsDiscount;
+        HaggleRules.Deal after = unchanged ? before
                 : rules.apply(before, reply.mood(), today, honor, region.discountScale, region.offenseScale);
         HaggleStore.save(villager, player.getUUID(), after);
 
+        CreditService.Result credit = switch (request) {
+            case FIADO -> CreditService.take(player, villager, reply.item());
+            case PAGAR -> CreditService.pay(player, villager);
+            default -> null;
+        };
+
+        // Fiado, ameaça e despedida têm resultado decidido pelo jogo: a fala pronta nunca o contradiz.
+        Lines.Situation situation = null;
+        if (credit != null) situation = credit.situation();
+        else if (request == Request.TCHAU) situation = Lines.Situation.DESPEDIDA;
+        else if (overdue && wantsDiscount) situation = Lines.Situation.COBRANCA;
+        else if (Config.CANNED_LINES.get() && intimidation) situation = situationFor(reply.mood(), outcome, before, rules);
+        else if (reply.speech().isBlank()) situation = situationFor(reply.mood(), outcome, before, rules);
+
+        boolean canned = situation != null;
+        String speech = canned ? line(villager, situation) : reply.speech();
+        if (reply.mood() == Mood.OFENDIDO || lowHonor) speech = Insults.ensure(speech, region);
+        conversation.remember("Jogador: " + heard);
+        conversation.remember("Villager: " + speech);
+
         player.sendSystemMessage(Component.literal("Você: " + heard).withStyle(ChatFormatting.GRAY));
-        Component subtitle = Component.literal("<" + name(villager) + "> ").withStyle(ChatFormatting.GREEN)
-                .append(Component.literal(speech).withStyle(ChatFormatting.WHITE));
-        for (ServerPlayer nearby : ((ServerLevel) villager.level()).players()) {
-            if (nearby == player || nearby.distanceTo(villager) <= 16) nearby.sendSystemMessage(subtitle);
-        }
+        say(player, conversation, speech, canned, brain);
+        if (credit != null) tell(player, credit.message());
         if (after.percent() != before.percent()) {
             String total = after.percent() == 0 ? "preço normal"
                     : after.percent() < 0 ? -after.percent() + "% de desconto" : after.percent() + "% mais caro";
             tell(player, (after.percent() < before.percent() ? "O preço melhorou: " : "O preço piorou: ") + total);
         }
-        react(villager, reply.mood());
+        if (request == Request.NENHUM) react(villager, reply.mood());
         if (intimidation && !outcome.discount()) {
             tell(player, weapon == Weapon.NENHUMA ? "Ele não se intimidou: você está sem arma."
                     : "Ele não se intimidou com essa arma fraca.");
@@ -224,36 +270,100 @@ public final class ConversationManager {
         }
         if (outcome.callsGolem() && GolemAlarm.start(villager, player) != null) {
             end(player, "O villager fugiu para chamar um golem de ferro!");
-        }
-
-        if (Config.VOICE_REPLY.get() && !"nenhum".equals(Config.voiceProvider())) {
-            conversation.deafUntil = System.currentTimeMillis() + 20_000; // até a voz ficar pronta
-            speak(speech, Personality.voice(villager.getUUID()), brain).whenComplete((pcm, error) -> {
-                if (error != null) Barganhe.LOG.warn("Falha na voz do villager: {}", error.getMessage());
-                player.server.execute(() -> {
-                    long duration = pcm == null ? 0 : BarganheVoicePlugin.play(villager, pcm);
-                    conversation.deafUntil = System.currentTimeMillis() + (duration == 0 ? 0 : duration + 600);
-                });
-            });
+        } else if (request == Request.TCHAU) {
+            end(player, "Conversa encerrada.");
         }
     }
 
-    /** Escolhe a voz configurada: Fish Audio, Gemini ou reserva do Gemini quando o Fish está sem chave. */
-    private static java.util.concurrent.CompletableFuture<Audio.Pcm> speak(
-            String text, String geminiVoice, NegotiationBrain brain) {
-        if ("fish".equals(Config.voiceProvider())) {
-            String key = Config.fishApiKey();
-            if (!key.isEmpty()) {
-                FishAudio fish = new FishAudio(key, Config.FISH_MODEL.get(), Config.FISH_VOICE.get(),
-                        Config.FISH_LANGUAGE.get(), Config.FISH_LATENCY.get());
-                return fish.speak(text, geminiVoice);
-            }
+    private static Lines.Situation situationFor(Mood mood, Intimidation outcome, HaggleRules.Deal before,
+                                                HaggleRules rules) {
+        boolean closed = before.roundsUsed() >= rules.roundsPerDay();
+        return switch (mood) {
+            case AMEACADO -> outcome.discount() ? Lines.Situation.AMEACA_CEDE : Lines.Situation.AMEACA_RECUSA;
+            case ASSALTO -> Lines.Situation.ASSALTO;
+            case CONVENCIDO -> closed ? Lines.Situation.FECHADO : Lines.Situation.CONVENCIDO;
+            case AGRADADO -> closed ? Lines.Situation.FECHADO : Lines.Situation.AGRADADO;
+            case IRRITADO -> closed ? Lines.Situation.FECHADO : Lines.Situation.IRRITADO;
+            case OFENDIDO -> closed ? Lines.Situation.FECHADO : Lines.Situation.OFENDIDO;
+            case NEUTRO -> Lines.Situation.NEUTRO;
+        };
+    }
+
+    private static String line(Villager villager, Lines.Situation situation) {
+        return Lines.pick(situation, region(villager), new java.util.Random());
+    }
+
+    private static NegotiationBrain brain() {
+        return new GeminiBrain(Config.apiKey(), Config.CHAT_MODEL.get(), Config.TTS_MODEL.get());
+    }
+
+    /** Legenda para quem está perto e, se ligada, a voz. */
+    private static void say(ServerPlayer player, Conversation conversation, String speech, boolean canned,
+                            NegotiationBrain brain) {
+        Villager villager = conversation.villager;
+        Component subtitle = Component.literal("<" + name(villager) + "> ").withStyle(ChatFormatting.GREEN)
+                .append(Component.literal(speech).withStyle(ChatFormatting.WHITE));
+        for (ServerPlayer nearby : ((ServerLevel) villager.level()).players()) {
+            if (nearby == player || nearby.distanceTo(villager) <= 16) nearby.sendSystemMessage(subtitle);
+        }
+        if (!Config.VOICE_REPLY.get() || "nenhum".equals(Config.voiceProvider())) return;
+        conversation.deafUntil = System.currentTimeMillis() + 20_000; // até a voz ficar pronta
+        speak(player, speech, Personality.voice(villager.getUUID()), brain, canned).whenComplete((pcm, error) -> {
+            if (error != null) Barganhe.LOG.warn("Falha na voz do villager: {}", error.getMessage());
+            player.server.execute(() -> {
+                if (error != null) warnVoice(player, "Não consegui gerar a voz; sigo só com legenda.");
+                long duration = pcm == null ? 0 : BarganheVoicePlugin.play(villager, pcm);
+                conversation.deafUntil = System.currentTimeMillis() + (duration == 0 ? 0 : duration + 600);
+            });
+        });
+    }
+
+    /** Fish Audio se configurado, com o Gemini de reserva quando falta chave ou o pedido falha. */
+    private static CompletableFuture<Audio.Pcm> speak(ServerPlayer player, String text, String geminiVoice,
+                                                      NegotiationBrain brain, boolean canned) {
+        Supplier<CompletableFuture<Audio.Pcm>> gemini = () -> cached(canned,
+                "gemini|" + Config.TTS_MODEL.get() + "|" + geminiVoice, text, () -> brain.speak(text, geminiVoice));
+        if (!"fish".equals(Config.voiceProvider())) return gemini.get();
+        String key = Config.fishApiKey();
+        if (key.isEmpty()) {
             if (!warnedFishFallback) {
                 warnedFishFallback = true;
                 Barganhe.LOG.warn("Fish Audio selecionado sem chave; usando a voz do Gemini como reserva.");
             }
+            return gemini.get();
         }
-        return brain.speak(text, geminiVoice);
+        String model = Config.FISH_MODEL.get(), voice = Config.FISH_VOICE.get(), language = Config.FISH_LANGUAGE.get();
+        FishAudio fish = new FishAudio(key, model, voice, language, Config.FISH_LATENCY.get());
+        return cached(canned, "fish|" + model + "|" + voice + "|" + language, text, () -> fish.speak(text, geminiVoice))
+                .exceptionallyCompose(error -> {
+                    Barganhe.LOG.warn("Falha no Fish Audio: {}", error.getMessage());
+                    Throwable cause = cause(error);
+                    String why = cause instanceof FishAudio.ApiException api
+                            ? (api.status == 402 ? "sem créditos ou sem acesso ao modelo (erro 402)" : "erro " + api.status)
+                            : "sem resposta";
+                    player.server.execute(() -> warnVoice(player, "Fish Audio falhou: " + why
+                            + ". Usando a voz do Gemini."));
+                    return gemini.get();
+                });
+    }
+
+    private static CompletableFuture<Audio.Pcm> cached(boolean canned, String voiceId, String text,
+                                                       Supplier<CompletableFuture<Audio.Pcm>> generate) {
+        if (!canned) return generate.get();
+        if (voiceCache == null) voiceCache = new VoiceCache(FMLPaths.CONFIGDIR.get().resolve("barganhe/falas"));
+        return voiceCache.get(voiceId, text, generate);
+    }
+
+    private static void warnVoice(ServerPlayer player, String message) {
+        long now = System.currentTimeMillis();
+        Long last = LAST_VOICE_WARNING.get(player.getUUID());
+        if (last != null && now - last < VOICE_WARNING_COOLDOWN) return;
+        LAST_VOICE_WARNING.put(player.getUUID(), now);
+        tell(player, message);
+    }
+
+    private static Throwable cause(Throwable error) {
+        return error instanceof CompletionException && error.getCause() != null ? error.getCause() : error;
     }
 
     private static void react(Villager villager, Mood mood) {
@@ -271,7 +381,7 @@ public final class ConversationManager {
     }
 
     private static String explain(Throwable error) {
-        Throwable cause = error instanceof CompletionException && error.getCause() != null ? error.getCause() : error;
+        Throwable cause = cause(error);
         if (cause instanceof GeminiBrain.ApiException api) {
             if (api.status == 429) return "Limite gratuito do Gemini atingido. Tente daqui a pouco.";
             if (api.status == 400 || api.status == 401 || api.status == 403) {
@@ -302,6 +412,7 @@ public final class ConversationManager {
         BarganheVoicePlugin.flushFinished(event.getServer());
         GolemAlarm.tick(event.getServer());
         HonorHostility.tick(event.getServer());
+        collectDebts(event.getServer());
         for (Map.Entry<UUID, Conversation> entry : ACTIVE.entrySet()) {
             ServerPlayer player = event.getServer().getPlayerList().getPlayer(entry.getKey());
             Conversation c = entry.getValue();
@@ -320,7 +431,21 @@ public final class ConversationManager {
         }
     }
 
-    /** /barganhe falar, fiado, pagar, honra e config. */
+    /** Quem passa perto de um villager com o fiado vencido é cobrado. */
+    private static void collectDebts(MinecraftServer server) {
+        if (++debtScan < 100 || !Config.HONOR_ENABLED.get()) return;
+        debtScan = 0;
+        for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+            for (Villager villager : player.level().getEntitiesOfClass(Villager.class,
+                    player.getBoundingBox().inflate(16), v -> CreditStore.hasDebt(v, player.getUUID()))) {
+                if (CreditService.penalizeIfOverdue(player, villager)) {
+                    tell(player, "O " + name(villager) + " está cobrando o fiado atrasado.");
+                }
+            }
+        }
+    }
+
+    /** /barganhe falar, honra e config. */
     @SubscribeEvent
     public static void onCommands(RegisterCommandsEvent event) {
         event.getDispatcher().register(Commands.literal("barganhe")
@@ -334,28 +459,6 @@ public final class ConversationManager {
                             submit(player, new NegotiationBrain.PlayerLine(null, StringArgumentType.getString(ctx, "texto")));
                             return 1;
                         })))
-                .then(Commands.literal("fiado").executes(ctx -> {
-                    ServerPlayer player = ctx.getSource().getPlayerOrException();
-                    Villager villager = activeVillager(player);
-                    if (villager == null) {
-                        tell(player, "Converse com um villager primeiro (Shift + clique direito) para pedir fiado.");
-                        return 0;
-                    }
-                    CreditService.Result result = CreditService.take(player, villager);
-                    tell(player, result.message());
-                    return result.ok() ? 1 : 0;
-                }))
-                .then(Commands.literal("pagar").executes(ctx -> {
-                    ServerPlayer player = ctx.getSource().getPlayerOrException();
-                    Villager villager = villagerWithDebt(player);
-                    if (villager == null) {
-                        tell(player, "Nenhum villager por perto tem fiado seu para receber.");
-                        return 0;
-                    }
-                    CreditService.Result result = CreditService.pay(player, villager);
-                    tell(player, result.message());
-                    return result.ok() ? 1 : 0;
-                }))
                 .then(Commands.literal("honra")
                         .executes(ctx -> {
                             ServerPlayer player = ctx.getSource().getPlayerOrException();
@@ -391,34 +494,6 @@ public final class ConversationManager {
                     }
                     return 1;
                 })));
-    }
-
-    private static Villager activeVillager(ServerPlayer player) {
-        Conversation conversation = ACTIVE.get(player.getUUID());
-        if (conversation == null || !conversation.villager.isAlive()) return null;
-        if (conversation.villager.distanceTo(player) > MAX_DISTANCE) return null;
-        return conversation.villager;
-    }
-
-    private static Villager villagerWithDebt(ServerPlayer player) {
-        Conversation conversation = ACTIVE.get(player.getUUID());
-        if (conversation != null && conversation.villager.isAlive()
-                && conversation.villager.distanceTo(player) <= MAX_DISTANCE
-                && CreditStore.hasDebt(conversation.villager, player.getUUID())) {
-            return conversation.villager;
-        }
-        Villager best = null;
-        double bestDistance = MAX_DISTANCE * MAX_DISTANCE;
-        for (Villager villager : player.level().getEntitiesOfClass(Villager.class,
-                player.getBoundingBox().inflate(MAX_DISTANCE),
-                v -> CreditStore.hasDebt(v, player.getUUID()))) {
-            double distance = villager.distanceToSqr(player);
-            if (distance <= bestDistance) {
-                best = villager;
-                bestDistance = distance;
-            }
-        }
-        return best;
     }
 
     /** Golems criados pelo mod não viram fonte de ferro. */
@@ -484,7 +559,9 @@ public final class ConversationManager {
     private static List<String> trades(Villager villager) {
         List<String> out = new ArrayList<>();
         for (MerchantOffer offer : villager.getOffers()) {
-            out.add("cobra " + item(offer.getBaseCostA()) + " por " + item(offer.getResult()));
+            String cost = item(offer.getBaseCostA());
+            if (!offer.getCostB().isEmpty()) cost += " e " + item(offer.getCostB());
+            out.add((out.size() + 1) + ") cobra " + cost + " por " + item(offer.getResult()));
         }
         if (out.isEmpty()) out.add("nenhuma (você não tem trabalho)");
         return out;

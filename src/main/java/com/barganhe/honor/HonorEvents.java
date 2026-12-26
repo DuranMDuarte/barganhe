@@ -37,13 +37,15 @@ public final class HonorEvents {
                 Raid raid = level.getRaidAt(killed.blockPosition());
                 if (raid != null && raid.isActive()
                         && player.distanceToSqr(Vec3.atCenterOf(raid.getCenter())) <= RAID_DEFENSE_RADIUS * RAID_DEFENSE_RADIUS) {
-                    HonorService.change(player, Config.HONOR_RAID_GAIN.get(), "Você defendeu a vila em uma raid");
+                    HonorService.changeCapped(player, "raid", Config.HONOR_RAID_GAIN.get(),
+                            Config.HONOR_RAID_CAP.get(), "Você defendeu a vila em uma raid");
                     return;
                 }
             }
         }
         if (killed instanceof Enemy && nearVillager(killed)) {
-            HonorService.change(player, Config.HONOR_MONSTER_KILL_GAIN.get(), "Você protegeu os villagers de um monstro");
+            HonorService.changeCapped(player, "monstro", Config.HONOR_MONSTER_KILL_GAIN.get(),
+                    Config.HONOR_MONSTER_CAP.get(), "Você protegeu os villagers de um monstro");
         }
     }
 
@@ -67,7 +69,8 @@ public final class HonorEvents {
     @SubscribeEvent
     public static void onTrade(TradeWithVillagerEvent event) {
         if (!Config.HONOR_ENABLED.get() || !(event.getEntity() instanceof ServerPlayer player)) return;
-        HonorService.change(player, Config.HONOR_TRADE_GAIN.get(), "Você fez uma troca");
+        HonorService.changeCapped(player, "troca", Config.HONOR_TRADE_GAIN.get(),
+                Config.HONOR_TRADE_CAP.get(), "Você fez uma troca");
     }
 
     private static boolean nearVillager(Entity monster) {
@@ -81,7 +84,7 @@ public final class HonorEvents {
     @SubscribeEvent
     public static void onClone(PlayerEvent.Clone event) {
         // Cópia em qualquer respawn (morte ou volta do End), para nunca perder a honra.
-        HonorStore.set(event.getEntity(), HonorStore.get(event.getOriginal()));
+        HonorStore.copy(event.getOriginal(), event.getEntity());
     }
 
     private HonorEvents() {}

@@ -5,43 +5,46 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.npc.Villager;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 
-/** Guarda o fiado (item e quantidade devidos) no próprio villager, por jogador. */
+/** Guarda o fiado (o que é devido e o prazo) no próprio villager, por jogador. */
 public final class CreditStore {
     private static final String ROOT = "barganhe_fiado";
 
+    /** dueDay = último dia do jogo para pagar; penalized = o atraso já custou honra. */
+    public record Debt(ItemStack first, ItemStack second, long dueDay, boolean penalized) {
+        public boolean overdue(long today) {
+            return today > dueDay;
+        }
+    }
+
     public static boolean hasDebt(Villager villager, UUID player) {
-        return !load(villager, player).isEmpty();
+        return load(villager, player) != null;
     }
 
-    public static ItemStack load(Villager villager, UUID player) {
+    /** @return null se não há dívida. */
+    public static Debt load(Villager villager, UUID player) {
         CompoundTag root = villager.getPersistentData().getCompound(ROOT);
-        if (!root.contains(player.toString())) return ItemStack.EMPTY;
+        if (!root.contains(player.toString())) return null;
         CompoundTag tag = root.getCompound(player.toString());
-        String id = tag.getString("item");
-        int count = tag.getInt("count");
-        if (id.isEmpty() || count <= 0) return ItemStack.EMPTY;
-        try {
-            Item item = BuiltInRegistries.ITEM.get(ResourceLocation.parse(id));
-            if (item == Items.AIR) return ItemStack.EMPTY;
-            return new ItemStack(item, count);
-        } catch (Exception e) {
-            return ItemStack.EMPTY;
-        }
+        ItemStack first = stack(tag.getString("item"), tag.getInt("count"));
+        if (first.isEmpty()) return null;
+        // Dívidas da 0.7.0 não tinham prazo.
+        long due = tag.contains("due") ? tag.getLong("due") : Long.MAX_VALUE;
+        return new Debt(first, stack(tag.getString("item2"), tag.getInt("count2")), due, tag.getBoolean("penalized"));
     }
 
-    public static void save(Villager villager, UUID player, ItemStack cost) {
-        if (cost.isEmpty()) {
-            clear(villager, player);
-            return;
-        }
+    public static void save(Villager villager, UUID player, Debt debt) {
         CompoundTag root = villager.getPersistentData().getCompound(ROOT);
         CompoundTag tag = new CompoundTag();
-        tag.putString("item", BuiltInRegistries.ITEM.getKey(cost.getItem()).toString());
-        tag.putInt("count", cost.getCount());
+        tag.putString("item", BuiltInRegistries.ITEM.getKey(debt.first().getItem()).toString());
+        tag.putInt("count", debt.first().getCount());
+        if (!debt.second().isEmpty()) {
+            tag.putString("item2", BuiltInRegistries.ITEM.getKey(debt.second().getItem()).toString());
+            tag.putInt("count2", debt.second().getCount());
+        }
+        tag.putLong("due", debt.dueDay());
+        tag.putBoolean("penalized", debt.penalized());
         root.put(player.toString(), tag);
         villager.getPersistentData().put(ROOT, root);
     }
@@ -50,6 +53,12 @@ public final class CreditStore {
         CompoundTag root = villager.getPersistentData().getCompound(ROOT);
         root.remove(player.toString());
         villager.getPersistentData().put(ROOT, root);
+    }
+
+    private static ItemStack stack(String id, int count) {
+        ResourceLocation location = id.isEmpty() || count <= 0 ? null : ResourceLocation.tryParse(id);
+        if (location == null) return ItemStack.EMPTY;
+        return new ItemStack(BuiltInRegistries.ITEM.get(location), count);
     }
 
     private CreditStore() {}

@@ -22,14 +22,19 @@ public final class BarganheNetwork {
         registrar.playToClient(HonorNotificationPayload.TYPE, HonorNotificationPayload.STREAM_CODEC, BarganheNetwork::onHonorNotification);
     }
 
+    /** Operadores e o dono do mundo singleplayer/LAN, mesmo sem cheats. */
+    public static boolean canEdit(ServerPlayer player) {
+        return player.hasPermissions(2) || player.server.isSingleplayerOwner(player.getGameProfile());
+    }
+
     private static void onConfigRequest(ConfigRequestPayload payload, IPayloadContext context) {
         if (!(context.player() instanceof ServerPlayer player)) return;
-        context.reply(new ConfigSyncPayload(ConfigSync.snapshot(player.hasPermissions(2)).toString()));
+        context.reply(new ConfigSyncPayload(ConfigSync.snapshot(canEdit(player)).toString()));
     }
 
     private static void onConfigUpdate(ConfigUpdatePayload payload, IPayloadContext context) {
         if (!(context.player() instanceof ServerPlayer player)) return;
-        if (!player.hasPermissions(2)) {
+        if (!canEdit(player)) {
             context.reply(new ConfigSaveResultPayload(false, "Você precisa ser operador para alterar as configurações."));
             return;
         }

@@ -201,11 +201,11 @@ public final class BarganheGameTests {
 
         int start = Config.HONOR_CREDIT_MIN.get();
         HonorStore.set(player, start);
-        CreditService.Result taken = CreditService.take(player, villager);
+        CreditService.Result taken = CreditService.take(player, villager, 0);
         helper.assertTrue(taken.ok(), "fiado recusado: " + taken.message());
         helper.assertTrue(offer.getUses() == 1, "estoque não foi gasto no fiado");
         helper.assertTrue(CreditStore.hasDebt(villager, player.getUUID()), "dívida não foi registrada");
-        helper.assertTrue(!CreditService.take(player, villager).ok(), "aceitou fiado com dívida em aberto");
+        helper.assertTrue(!CreditService.take(player, villager, 0).ok(), "aceitou fiado com dívida em aberto");
         helper.assertTrue(!CreditService.pay(player, villager).ok(), "pagou sem ter os itens");
 
         player.getInventory().add(new ItemStack(Items.EMERALD, 10));
@@ -217,7 +217,55 @@ public final class BarganheGameTests {
                 "honra " + HonorStore.get(player) + ", esperado " + expected);
 
         HonorStore.set(player, start - 1);
-        helper.assertTrue(!CreditService.take(player, villager).ok(), "deu fiado abaixo da honra mínima");
+        helper.assertTrue(!CreditService.take(player, villager, 0).ok(), "deu fiado abaixo da honra mínima");
+        helper.getLevel().getServer().getPlayerList().remove(player);
+        helper.succeed();
+    }
+
+    @SuppressWarnings("removal")
+    @GameTest(template = "empty")
+    public static void creditSkipsBuyOffersKeepsSecondCostAndExpires(GameTestHelper helper) {
+        Villager villager = helper.spawn(EntityType.VILLAGER, new BlockPos(1, 2, 1));
+        villager.setVillagerData(villager.getVillagerData().setProfession(VillagerProfession.LIBRARIAN));
+        villager.getOffers().clear();
+        MerchantOffer buys = new MerchantOffer(new ItemCost(Items.PAPER, 24), new ItemStack(Items.EMERALD), 16, 1, 0.05f);
+        MerchantOffer sells = new MerchantOffer(new ItemCost(Items.EMERALD, 10),
+                java.util.Optional.of(new ItemCost(Items.BOOK, 1)), new ItemStack(Items.BOOKSHELF), 16, 1, 0.05f);
+        villager.getOffers().add(buys);
+        villager.getOffers().add(sells);
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.moveTo(villager.position());
+        HonorStore.set(player, 80);
+
+        helper.assertTrue(!CreditService.take(player, villager, 1).ok(), "fiou uma troca de compra");
+        CreditService.Result taken = CreditService.take(player, villager, 0);
+        helper.assertTrue(taken.ok() && sells.getUses() == 1 && buys.getUses() == 0, "fiou a troca errada");
+
+        player.getInventory().add(new ItemStack(Items.EMERALD, 10));
+        helper.assertTrue(!CreditService.pay(player, villager).ok(), "quitou sem o segundo item");
+
+        CreditStore.Debt debt = CreditStore.load(villager, player.getUUID());
+        CreditStore.save(villager, player.getUUID(),
+                new CreditStore.Debt(debt.first(), debt.second(), HaggleStore.today(villager) - 1, false));
+        helper.assertTrue(CreditService.penalizeIfOverdue(player, villager), "não cobrou o atraso");
+        helper.assertTrue(!CreditService.penalizeIfOverdue(player, villager), "cobrou o atraso duas vezes");
+        helper.assertTrue(HonorStore.get(player) == 80 - Config.HONOR_DEFAULT_LOSS.get(), "honra errada no atraso");
+
+        player.getInventory().add(new ItemStack(Items.BOOK, 1));
+        helper.assertTrue(CreditService.pay(player, villager).ok(), "não quitou com tudo em mãos");
+        helper.getLevel().getServer().getPlayerList().remove(player);
+        helper.succeed();
+    }
+
+    @SuppressWarnings("removal")
+    @GameTest(template = "empty")
+    public static void tradeHonorIsCappedPerDay(GameTestHelper helper) {
+        Villager villager = helper.spawn(EntityType.VILLAGER, new BlockPos(1, 2, 1));
+        MerchantOffer offer = new MerchantOffer(new ItemCost(Items.EMERALD, 10), new ItemStack(Items.BREAD), 16, 1, 0.05f);
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        HonorStore.set(player, 0);
+        for (int i = 0; i < 20; i++) HonorEvents.onTrade(new TradeWithVillagerEvent(player, offer, villager));
+        helper.assertTrue(HonorStore.get(player) == Config.HONOR_TRADE_CAP.get(), "teto diário ignorado");
         helper.getLevel().getServer().getPlayerList().remove(player);
         helper.succeed();
     }

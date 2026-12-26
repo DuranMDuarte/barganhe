@@ -1,5 +1,24 @@
 # Changelog
 
+## [0.8.0] - 2026-12-26
+
+### Adicionado
+
+- Fiado pedido e pago por voz, com escolha da mercadoria, prazo e perda de honra por atraso.
+- Falas prontas com áudio guardado em disco; saudação e despedida faladas.
+- Teto diário para os ganhos de honra.
+- Aviso no chat quando o Fish Audio falha, com a voz do Gemini de reserva.
+
+### Corrigido
+
+- Menu editável pelo dono do mundo singleplayer mesmo sem cheats.
+- Fiado não usa mais trocas de compra e cobra os dois itens da troca.
+- Sons de honra substituídos por sons próprios.
+
+### Removido
+
+- Comandos `/barganhe fiado` e `/barganhe pagar`.
+
 ## [0.7.0] - 2026-12-26
 
 ### Adicionado

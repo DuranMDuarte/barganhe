@@ -12,6 +12,13 @@ import com.barganhe.haggle.Insults;
 import com.barganhe.haggle.Intimidation;
 import com.barganhe.haggle.Weapon;
 import com.barganhe.haggle.Mood;
+import com.barganhe.haggle.Request;
+import com.barganhe.speech.Lines;
+import com.barganhe.speech.VoiceCache;
+import java.util.Random;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.atomic.AtomicInteger;
+import org.junit.jupiter.api.io.TempDir;
 import com.barganhe.honor.Honor;
 import com.barganhe.region.RegionalDialect;
 import com.google.gson.JsonObject;
@@ -235,5 +242,32 @@ class CoreTest {
         Audio.Pcm pcm = GeminiJson.parseSpeech("{\"steps\":[{\"type\":\"model_output\",\"content\":"
                 + "[{\"type\":\"audio\",\"data\":\"" + data + "\"}]}]}");
         assertArrayEquals(new short[] {5, -5}, pcm.samples());
+    }
+
+    @Test
+    void cannedReplyMayComeWithoutSpeech() {
+        var reply = GeminiJson.parseChat("{\"candidates\":[{\"content\":{\"parts\":[{\"text\":"
+                + "\"{\\\"ouvido\\\":\\\"me vende fiado\\\",\\\"resposta\\\":\\\"\\\",\\\"humor\\\":\\\"NEUTRO\\\","
+                + "\\\"pedido\\\":\\\"FIADO\\\",\\\"item\\\":2}\"}]}}]}");
+        assertEquals("", reply.speech());
+        assertEquals(Request.FIADO, reply.request());
+        assertEquals(2, reply.item());
+        for (Lines.Situation situation : Lines.Situation.values()) {
+            assertFalse(Lines.pick(situation, RegionalDialect.Region.DESERT, new Random(1)).isBlank());
+        }
+    }
+
+    @Test
+    void cannedVoiceIsGeneratedOnlyOnce(@TempDir java.nio.file.Path folder) {
+        VoiceCache cache = new VoiceCache(folder);
+        AtomicInteger calls = new AtomicInteger();
+        for (int i = 0; i < 3; i++) {
+            Audio.Pcm pcm = cache.get("voz", "Oi", () -> {
+                calls.incrementAndGet();
+                return CompletableFuture.completedFuture(new Audio.Pcm(new short[] {1, -1}, 24000));
+            }).join();
+            assertArrayEquals(new short[] {1, -1}, pcm.samples());
+        }
+        assertEquals(1, calls.get());
     }
 }

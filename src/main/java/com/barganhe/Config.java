@@ -38,6 +38,12 @@ public final class Config {
     public static final ModConfigSpec.IntValue HONOR_THREAT_LOSS;
     public static final ModConfigSpec.IntValue HONOR_ROBBERY_LOSS;
     public static final ModConfigSpec.IntValue HONOR_VILLAGER_KILL_LOSS;
+    public static final ModConfigSpec.IntValue HONOR_TRADE_CAP;
+    public static final ModConfigSpec.IntValue HONOR_MONSTER_CAP;
+    public static final ModConfigSpec.IntValue HONOR_RAID_CAP;
+    public static final ModConfigSpec.IntValue CREDIT_DAYS;
+    public static final ModConfigSpec.IntValue HONOR_DEFAULT_LOSS;
+    public static final ModConfigSpec.BooleanValue CANNED_LINES;
 
     static {
         ModConfigSpec.Builder b = new ModConfigSpec.Builder();
@@ -72,6 +78,8 @@ public final class Config {
         b.pop().push("voz");
         VOICE_PROVIDER = b.comment("Provedor da voz do villager: fish, gemini ou nenhum.",
                 "Se fish estiver sem chave, usa o Gemini como reserva.").define("provedor", "fish");
+        CANNED_LINES = b.comment("Usa falas prontas nos momentos previsíveis e guarda o áudio delas",
+                "em config/barganhe/falas, para gastar menos IA.").define("falas_prontas", true);
         b.push("fish");
         FISH_API_KEY = b.comment("Chave da API do Fish Audio (https://fish.audio).",
                 "Se ficar vazia, o mod usa a variável de ambiente FISH_API_KEY.",
@@ -106,6 +114,16 @@ public final class Config {
                 .defineInRange("perda_assalto", 25, 0, 100);
         HONOR_VILLAGER_KILL_LOSS = b.comment("Honra perdida ao matar um villager.")
                 .defineInRange("perda_matar_villager", 40, 0, 100);
+        HONOR_TRADE_CAP = b.comment("Máximo de honra ganha com trocas por dia do jogo.")
+                .defineInRange("limite_trocas_dia", 6, 0, 100);
+        HONOR_MONSTER_CAP = b.comment("Máximo de honra ganha matando monstros por dia do jogo.")
+                .defineInRange("limite_monstros_dia", 10, 0, 100);
+        HONOR_RAID_CAP = b.comment("Máximo de honra ganha em raids por dia do jogo.")
+                .defineInRange("limite_raid_dia", 30, 0, 200);
+        CREDIT_DAYS = b.comment("Dias do jogo para pagar o fiado.")
+                .defineInRange("prazo_fiado_dias", 3, 1, 100);
+        HONOR_DEFAULT_LOSS = b.comment("Honra perdida (uma vez) ao atrasar o fiado.")
+                .defineInRange("perda_calote", 15, 0, 100);
         b.pop();
         SPEC = b.build();
     }

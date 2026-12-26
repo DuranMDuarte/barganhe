@@ -2,6 +2,7 @@ package com.barganhe.ai;
 
 import com.barganhe.audio.Audio;
 import com.barganhe.haggle.Mood;
+import com.barganhe.haggle.Request;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -42,6 +43,11 @@ public final class GeminiJson {
                 Em "ouvido", escreva exatamente o que o jogador disse.
                 Se o áudio só tiver silêncio, ruído ou fala incompreensível, deixe "ouvido" e "resposta" vazios e use NEUTRO.
                 Nunca invente uma fala que não ouviu.
+                Em "pedido": FIADO se ele quer levar agora e pagar depois (ou está respondendo qual mercadoria
+                quer fiado); PAGAR se quer quitar o que deve; TCHAU se está se despedindo; senão NENHUM.
+                Em "item": o número da troca que ele quer fiado, ou 0 se não disse qual. Quem decide se há
+                fiado é o jogo, não você.
+                %s
                 Conversa até agora:
                 %s
                 """.formatted(c.profession(), c.personality(), String.join("; ", c.trades()), price, c.roundsLeft(),
@@ -49,6 +55,11 @@ public final class GeminiJson {
                 Honor.prompt(c.honor(), c.creditEligible()),
                 c.lowHonor() ? "\nHonra muito baixa: trate o jogador com desprezo e xingue-o durante toda a conversa." : "",
                 c.region() == null ? "" : c.region().prompt(), c.language(), c.weaponScript(),
+                c.cannedLines() ? """
+                Para economizar, o jogo tem falas prontas. Deixe "resposta" vazia quando a fala do jogador for
+                corriqueira: cumprimento, pedido simples de desconto, elogio curto, insistência, insulto, ameaça,
+                assalto, fiado, pagamento ou despedida. Escreva "resposta" só quando ele fizer uma pergunta,
+                contar uma história ou der um argumento específico que mereça réplica.""" : "",
                 String.join("\n", c.history()));
     }
 
@@ -77,12 +88,21 @@ public final class GeminiJson {
         mood.add("enum", moods);
         properties.add("humor", mood);
 
+        JsonObject request = object("type", "STRING");
+        JsonArray requests = new JsonArray();
+        for (Request r : Request.values()) requests.add(r.name());
+        request.add("enum", requests);
+        properties.add("pedido", request);
+        properties.add("item", object("type", "INTEGER"));
+
         JsonObject schema = object("type", "OBJECT");
         schema.add("properties", properties);
         JsonArray required = new JsonArray();
         required.add("ouvido");
         required.add("resposta");
         required.add("humor");
+        required.add("pedido");
+        required.add("item");
         schema.add("required", required);
 
         JsonObject generation = object("responseMimeType", "application/json");
@@ -107,8 +127,9 @@ public final class GeminiJson {
         JsonObject json = JsonParser.parseString(text.toString()).getAsJsonObject();
         String speech = string(json, "resposta");
         String heard = string(json, "ouvido");
-        if (speech.isBlank() && !heard.isBlank()) throw new IllegalStateException("resposta vazia");
-        return new NegotiationBrain.Reply(heard, speech, Mood.parse(string(json, "humor")));
+        int item = json.has("item") && !json.get("item").isJsonNull() ? json.get("item").getAsInt() : 0;
+        return new NegotiationBrain.Reply(heard, speech, Mood.parse(string(json, "humor")),
+                Request.parse(string(json, "pedido")), item);
     }
 
     public static JsonObject speechRequest(String model, String text, String voice) {

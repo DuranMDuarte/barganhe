@@ -42,8 +42,6 @@ O menu tem abas **Geral**, **Barganha**, **Voz** e **Honra** e cobre todas as op
 | Comando | O que faz |
 |---|---|
 | `/barganhe falar <texto>` | Fala com o villager em conversa ativa, sem microfone. |
-| `/barganhe fiado` | Pede uma troca fiada durante a conversa ativa (precisa de honra mínima). |
-| `/barganhe pagar` | Paga o fiado com um villager próximo (ou em conversa). |
 | `/barganhe honra` | Mostra sua honra e seu nível. |
 | `/barganhe honra definir <valor>` | Define sua honra de -100 a 100 (somente operador). |
 | `/barganhe config` | Abre o menu de configurações. |
@@ -78,21 +76,27 @@ A honra vai de **-100 a 100** e aparece na tabela de níveis abaixo.
 - **Ganha honra:** fazer trocas normais com villagers (+2), pagar um fiado (+10), matar monstros a até 16 blocos de um villager (+2), matar invasores durante uma raid ativa perto da vila (+5).
 - **Perde honra:** bater em um villager sem matá-lo (-5), ameaçar um villager (-8), assaltar (-25), matar um villager (-40).
 - **Honra muito baixa** (padrão: -60 ou menos): os villagers próximos entram em pânico e fogem de você, alertam os golems de ferro (que passam a te atacar), xingam você e recusam trocas e conversas.
+- Os ganhos têm teto por dia do jogo: trocas +6, monstros +10, raids +30 e um fiado pago.
 - A honra fica salva no jogador e é mantida ao morrer e ao voltar do End.
 - Tudo isso pode ser ajustado no config (parte na aba **Honra** e na aba **Barganha**, no menu do mod).
 
 ### Fiado
 
-Com honra suficiente (padrão: 40), durante uma conversa com um villager que tenha estoque (exceto nas vilas da Taiga/neve, que não fiam para forasteiros):
+O fiado é pedido e pago **por voz**, na conversa (exige honra 40+; as vilas da Taiga/neve não fiam para forasteiros):
 
-1. Use `/barganhe fiado`: você recebe uma troca em estoque (o estoque é gasto, como numa venda) e fica devendo o custo dela em itens, calculado com o preço negociado atual.
-2. Depois use `/barganhe pagar` perto do villager (ou em conversa). Os itens são retirados do seu inventário (inclusive da grade de crafting) e a dívida é quitada, aumentando sua honra.
+1. Diga algo como "me vende um pão fiado?". Se não disser o item e houver mais de um, ele pergunta qual. Só entram mercadorias que ele vende.
+2. Você fica devendo o custo da troca (os dois itens, quando houver), com o preço negociado, e tem 3 dias do jogo para pagar.
+3. Volte com os itens e diga "vim pagar o fiado".
 
-Só existe uma dívida por villager, e ela fica guardada no próprio villager (sobrevive a salvar e carregar o mundo).
+Atrasar custa 15 de honra, uma vez, cobrada quando você passa perto ou conversa com o villager, e ele não dá desconto até receber. Só existe uma dívida por villager.
+
+### Falas prontas
+
+Nas situações previsíveis (cumprimento, pedido simples, ameaça, assalto, fiado, pagamento, despedida) o villager usa falas prontas. O áudio de cada uma é gerado uma vez e guardado em `config/barganhe/falas`, o que economiza voz. O Gemini ainda é chamado a cada fala sua, para ouvir e entender. Para desligar: `voz.falas_prontas = false`.
 
 ### Notificações na tela
 
-Cada mudança de honra mostra um aviso no canto superior direito no estilo GTA/RDR2: painel deslizante com ícone de **estrela dourada** (`+`) para ganho ou **caveira vermelha** (`-`) para perda, o motivo e a honra/nível atual. Quando você muda de nível, o aviso destaca o novo nível. Ganhos tocam o som `high_honor.ogg` e perdas tocam `low_honor.ogg` (os arquivos `high-honor-rdr2.ogg` e `low-honor-rdr2.ogg` empacotados no mod).
+Cada mudança de honra mostra um aviso no canto superior direito no estilo GTA/RDR2: painel deslizante com ícone de **estrela dourada** (`+`) para ganho ou **caveira vermelha** (`-`) para perda, o motivo e a honra/nível atual. Quando você muda de nível, o aviso destaca o novo nível. Ganhos tocam o som `high_honor.ogg` e perdas tocam `low_honor.ogg` (sons próprios do mod).
 
 ## Regras da barganha (ajustáveis no config/menu)
 

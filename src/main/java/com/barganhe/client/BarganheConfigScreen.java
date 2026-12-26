@@ -66,6 +66,7 @@ public final class BarganheConfigScreen extends Screen {
                     FieldDef.integer("barganha.chance_fuga_ataque", "Fugir após ataque (%)", 0, 100)
             )),
             new Tab("Voz", List.of(
+                    FieldDef.bool("voz.falas_prontas", "Falas prontas (economiza)"),
                     FieldDef.text("gemini.modelo_voz", "Modelo de voz Gemini"),
                     FieldDef.integer("microfone.volume_minimo", "Volume mínimo do microfone", 0, 20000),
                     FieldDef.secret("voz.fish.chave", "Chave do Fish Audio"),
@@ -84,6 +85,13 @@ public final class BarganheConfigScreen extends Screen {
                     FieldDef.integer("honra.perda_ameaca", "Perda ao ameaçar", 0, 50),
                     FieldDef.integer("honra.perda_assalto", "Perda ao assaltar", 0, 100),
                     FieldDef.integer("honra.perda_matar_villager", "Perda ao matar villager", 0, 100)
+            )),
+            new Tab("Limites", List.of(
+                    FieldDef.integer("honra.limite_trocas_dia", "Teto diário: trocas", 0, 100),
+                    FieldDef.integer("honra.limite_monstros_dia", "Teto diário: monstros", 0, 100),
+                    FieldDef.integer("honra.limite_raid_dia", "Teto diário: raids", 0, 200),
+                    FieldDef.integer("honra.prazo_fiado_dias", "Prazo do fiado (dias)", 1, 100),
+                    FieldDef.integer("honra.perda_calote", "Perda por atraso", 0, 100)
             ))
     );
 

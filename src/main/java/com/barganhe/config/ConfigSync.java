@@ -54,6 +54,12 @@ public final class ConfigSync {
         o.addProperty("honra.perda_ameaca", Config.HONOR_THREAT_LOSS.get());
         o.addProperty("honra.perda_assalto", Config.HONOR_ROBBERY_LOSS.get());
         o.addProperty("honra.perda_matar_villager", Config.HONOR_VILLAGER_KILL_LOSS.get());
+        o.addProperty("voz.falas_prontas", Config.CANNED_LINES.get());
+        o.addProperty("honra.limite_trocas_dia", Config.HONOR_TRADE_CAP.get());
+        o.addProperty("honra.limite_monstros_dia", Config.HONOR_MONSTER_CAP.get());
+        o.addProperty("honra.limite_raid_dia", Config.HONOR_RAID_CAP.get());
+        o.addProperty("honra.prazo_fiado_dias", Config.CREDIT_DAYS.get());
+        o.addProperty("honra.perda_calote", Config.HONOR_DEFAULT_LOSS.get());
         return o;
     }
 
@@ -95,6 +101,13 @@ public final class ConfigSync {
         intVal(o, "honra.perda_ameaca", 0, 50, Config.HONOR_THREAT_LOSS);
         intVal(o, "honra.perda_assalto", 0, 100, Config.HONOR_ROBBERY_LOSS);
         intVal(o, "honra.perda_matar_villager", 0, 100, Config.HONOR_VILLAGER_KILL_LOSS);
+
+        applyBool(o, "voz.falas_prontas", Config.CANNED_LINES);
+        intVal(o, "honra.limite_trocas_dia", 0, 100, Config.HONOR_TRADE_CAP);
+        intVal(o, "honra.limite_monstros_dia", 0, 100, Config.HONOR_MONSTER_CAP);
+        intVal(o, "honra.limite_raid_dia", 0, 200, Config.HONOR_RAID_CAP);
+        intVal(o, "honra.prazo_fiado_dias", 1, 100, Config.CREDIT_DAYS);
+        intVal(o, "honra.perda_calote", 0, 100, Config.HONOR_DEFAULT_LOSS);
 
         Config.SPEC.save();
         return new Result(true, "Configurações salvas.");

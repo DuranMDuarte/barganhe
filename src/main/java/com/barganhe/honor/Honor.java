@@ -71,7 +71,7 @@ public final class Honor {
             case HERO -> "Seja muito amigável, elogie o jogador como pessoa de confiança e seja generoso no tom.";
         };
         String credit = creditEligible
-                ? " Você confia nele e pode oferecer fiado (ele usa /barganhe fiado para pegar e /barganhe pagar para quitar)."
+                ? " Você confia nele e pode vender fiado, se ele pedir na conversa."
                 : " Você não oferece fiado.";
         return tone + credit + " Honra do jogador: " + honor + " de " + MIN + " a " + MAX + " (" + t.label + ").";
     }

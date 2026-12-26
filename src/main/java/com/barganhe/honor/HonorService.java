@@ -22,6 +22,13 @@ public final class HonorService {
         return now;
     }
 
+    /** Ganho com teto diário (dia do jogo) por categoria, para a honra não ser fácil de acumular. */
+    public static void changeCapped(ServerPlayer player, String category, int amount, int dailyCap, String reason) {
+        if (!Config.HONOR_ENABLED.get() || amount <= 0 || HonorStore.get(player) >= Honor.MAX) return;
+        long today = player.server.overworld().getDayTime() / 24000L;
+        change(player, HonorStore.takeAllowance(player, category, amount, dailyCap, today), reason);
+    }
+
     public static void notifyPlayer(ServerPlayer player, int delta, int newHonor, String reason, int oldHonor) {
         String tier = Honor.tier(newHonor).label;
         boolean tierChanged = Honor.tier(oldHonor) != Honor.tier(newHonor);
