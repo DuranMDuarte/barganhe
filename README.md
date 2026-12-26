@@ -119,14 +119,15 @@ Cada mudança de honra mostra um aviso no canto superior direito no estilo GTA/R
 
 - Desconto máximo de 30% e aumento máximo de 50%.
 - Cada fala muda o preço em no máximo 10% (modificado pelos multiplicadores de honra).
-- Ameaças e assaltos dependem do que está na sua mão:
+- **Ameaça:** o villager peita. Nunca dá desconto, não importa a arma.
+- **Assalto:** nunca dá desconto. O villager corre até um golem de ferro, que passa a te atacar. Antes de correr, ele pode entregar tudo, conforme a sua arma:
 
-| Na mão | Ameaça | Assalto |
+| Na mão | Chance de entregar tudo e correr | Senão |
 |---|---|---|
-| Sem arma | 65% de chance de ceder (50% de desconto); se recusar, não chama o golem | recusa e chama o golem |
-| Fraca (madeira, ouro) | 65% de chance de ceder (50% de desconto); se recusar, chama o golem | recusa e chama o golem |
-| Comum (pedra, ferro, arco, besta) | sempre cede (50% de desconto), 50% de chance de chamar o golem | 50% de desconto, entrega metade e chama o golem |
-| Forte (diamante, netherite, tridente, maça) | sempre cede (50% de desconto) | 50% de desconto, entrega tudo e chama o golem |
+| Sem arma | 0% | só corre |
+| Fraca (madeira, ouro) | 25% | só corre |
+| Comum (pedra, ferro, arco, besta) | 60% | só corre |
+| Forte (diamante, netherite, tridente, maça) | 90% | só corre |
 
 Ao ser atacado por um jogador, o villager tem 80% de chance de entrar em pânico e correr para longe, e a conversa ou troca em andamento é encerrada. Os itens do assalto são um de cada troca em estoque, uma vez por dia. Sem golem por perto, um é criado (ele não larga ferro). Golems não atacam no criativo nem no modo pacífico.
 
@@ -140,8 +141,6 @@ Além das opções antigas de `gemini.*`, `barganha.*` e `microfone.*`:
 
 ```toml
 [barganha]
-chance_golem_ameaca = 50
-chance_ceder_ameaca = 65
 chance_fuga_ataque = 80
 
 [voz]

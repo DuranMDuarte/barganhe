@@ -29,10 +29,7 @@ public final class ConfigSync {
         o.addProperty("barganha.aumento_maximo", Config.MAX_MARKUP.get());
         o.addProperty("barganha.variacao_por_fala", Config.STEP.get());
         o.addProperty("barganha.rodadas_por_dia", Config.ROUNDS_PER_DAY.get());
-        o.addProperty("barganha.desconto_por_ameaca", Config.THREAT_DISCOUNT.get());
         o.addProperty("barganha.permitir_assalto", Config.ROBBERY.get());
-        o.addProperty("barganha.chance_golem_ameaca", Config.GOLEM_CHANCE.get());
-        o.addProperty("barganha.chance_ceder_ameaca", Config.THREAT_YIELD_CHANCE.get());
         o.addProperty("barganha.chance_fuga_ataque", Config.ATTACK_FLEE_CHANCE.get());
         o.addProperty("microfone.volume_minimo", Config.MIC_THRESHOLD.get());
 
@@ -78,10 +75,7 @@ public final class ConfigSync {
         intVal(o, "barganha.aumento_maximo", 0, 200, Config.MAX_MARKUP);
         intVal(o, "barganha.variacao_por_fala", 0, 100, Config.STEP);
         intVal(o, "barganha.rodadas_por_dia", 1, 100, Config.ROUNDS_PER_DAY);
-        intVal(o, "barganha.desconto_por_ameaca", 0, 90, Config.THREAT_DISCOUNT);
         applyBool(o, "barganha.permitir_assalto", Config.ROBBERY);
-        intVal(o, "barganha.chance_golem_ameaca", 0, 100, Config.GOLEM_CHANCE);
-        intVal(o, "barganha.chance_ceder_ameaca", 0, 100, Config.THREAT_YIELD_CHANCE);
         intVal(o, "barganha.chance_fuga_ataque", 0, 100, Config.ATTACK_FLEE_CHANCE);
         intVal(o, "microfone.volume_minimo", 0, 20000, Config.MIC_THRESHOLD);
 

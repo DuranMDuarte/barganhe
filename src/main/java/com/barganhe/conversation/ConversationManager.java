@@ -205,8 +205,9 @@ public final class ConversationManager {
         Villager villager = conversation.villager;
         // A arma e os sorteios são decididos agora, para a fala combinar com o que o jogo fará.
         Weapon weapon = Weapons.classify(player.getMainHandItem());
-        boolean fleeRoll = player.getRandom().nextInt(100) < Config.GOLEM_CHANCE.get();
-        boolean yieldRoll = player.getRandom().nextInt(100) < Config.THREAT_YIELD_CHANCE.get();
+        int robberyRoll = player.getRandom().nextInt(100);
+        boolean canGive = Config.ROBBERY.get() && !Lines.isJobless(professionId(villager))
+                && Robbery.hasLoot(villager);
         HaggleRules rules = Config.rules();
         HaggleRules.Deal deal = rules.current(HaggleStore.load(villager, player.getUUID()), HaggleStore.today(villager));
         boolean offline = Config.offline();
@@ -219,7 +220,7 @@ public final class ConversationManager {
         NegotiationBrain.VillagerContext context = new NegotiationBrain.VillagerContext(
                 profession(villager), Personality.trait(villager.getUUID()), trades(villager), deal.percent(),
                 rules.roundsPerDay() - deal.roundsUsed(), List.copyOf(conversation.history), Config.LANGUAGE.get(),
-                Robbery.robbedToday(villager), Intimidation.script(weapon, fleeRoll, yieldRoll), honor, creditEligible,
+                Robbery.robbedToday(villager), Intimidation.script(weapon, robberyRoll, canGive), honor, creditEligible,
                 lowHonor, region, Config.CANNED_LINES.get());
 
         MinecraftServer server = player.server;
@@ -249,13 +250,13 @@ public final class ConversationManager {
                 return;
             }
             conversation.lastActivity = System.currentTimeMillis();
-            answer(player, conversation, line, reply, brain, weapon, fleeRoll, yieldRoll);
+            answer(player, conversation, line, reply, brain, weapon, robberyRoll, canGive);
         }));
     }
 
     private static void answer(ServerPlayer player, Conversation conversation, NegotiationBrain.PlayerLine line,
                                NegotiationBrain.Reply reply, NegotiationBrain brain,
-                               Weapon weapon, boolean fleeRoll, boolean yieldRoll) {
+                               Weapon weapon, int robberyRoll, boolean canGive) {
         Villager villager = conversation.villager;
         String heard = line.text() != null ? line.text() : reply.heard();
         // Só ruído: não responde nem gasta rodada.
@@ -274,13 +275,13 @@ public final class ConversationManager {
         HaggleRules rules = Config.rules();
         long today = HaggleStore.today(villager);
         HaggleRules.Deal before = rules.current(HaggleStore.load(villager, player.getUUID()), today);
-        Intimidation outcome = Intimidation.of(reply.mood(), weapon, fleeRoll, yieldRoll);
+        Intimidation outcome = Intimidation.of(reply.mood(), weapon, robberyRoll, canGive);
         boolean overdue = CreditService.isOverdue(player, villager);
         boolean wantsDiscount = reply.mood() == Mood.CONVENCIDO || reply.mood() == Mood.AGRADADO;
         // Pedidos (fiado, pagar, tchau) não mexem no preço nem gastam rodada.
         // Conversa neutra e desempregados não gastam rodada de barganha.
         boolean unchanged = jobless || reply.mood() == Mood.NEUTRO || request != Request.NENHUM
-                || intimidation && !outcome.discount()
+                || intimidation
                 || overdue && wantsDiscount;
         HaggleRules.Deal after = unchanged ? before
                 : rules.apply(before, reply.mood(), today, honor, region.discountScale, region.offenseScale);
@@ -321,13 +322,9 @@ public final class ConversationManager {
             tell(player, (after.percent() < before.percent() ? "O preço melhorou: " : "O preço piorou: ") + total);
         }
         if (request == Request.NENHUM) react(villager, reply.mood());
-        if (!jobless && intimidation && !outcome.discount()) {
-            tell(player, weapon == Weapon.NENHUMA ? "Ele não se intimidou: você está sem arma."
-                    : "Ele não se intimidou com essa arma fraca.");
-        }
-        if (reply.mood() == Mood.ASSALTO && outcome.loot() != Intimidation.Loot.NADA && Config.ROBBERY.get()) {
-            int given = Robbery.handOver(villager, player, outcome.loot());
-            tell(player, given > 0 ? "O villager entregou itens!" : "Não sobrou nada para levar hoje.");
+        if (outcome == Intimidation.PEITA && !jobless) tell(player, "Ele não se intimidou.");
+        if (outcome == Intimidation.ENTREGA_E_FOGE && Robbery.handOver(villager, player) > 0) {
+            tell(player, "O villager entregou tudo!");
         }
         if (Config.HONOR_ENABLED.get()) {
             if (reply.mood() == Mood.AMEACADO) {
@@ -336,8 +333,11 @@ public final class ConversationManager {
                 HonorService.change(player, -Config.HONOR_ROBBERY_LOSS.get(), "Você assaltou um villager");
             }
         }
-        if (outcome.callsGolem() && GolemAlarm.start(villager, player) != null) {
-            end(player, "O villager fugiu para chamar um golem de ferro!");
+        if (outcome == Intimidation.FOGE || outcome == Intimidation.ENTREGA_E_FOGE) {
+            // Corre até um golem; sem golem possível, só foge para longe.
+            boolean golem = GolemAlarm.start(villager, player) != null;
+            if (!golem) HonorHostility.fleeFromAttack(villager, player);
+            end(player, golem ? "O villager fugiu para chamar um golem de ferro!" : "O villager fugiu!");
         } else if (request == Request.TCHAU) {
             end(player, "Conversa encerrada.");
         }
@@ -367,9 +367,11 @@ public final class ConversationManager {
                                                 HaggleRules.Deal before, HaggleRules.Deal after, HaggleRules rules) {
         Mood mood = reply.mood();
         if (mood == Mood.AMEACADO) {
-            return outcome.discount() ? Lines.Situation.AMEACA_CEDE : Lines.Situation.AMEACA_RECUSA;
+            return Lines.Situation.AMEACA_RECUSA;
         }
-        if (mood == Mood.ASSALTO) return Lines.Situation.ASSALTO;
+        if (mood == Mood.ASSALTO) {
+            return outcome == Intimidation.ENTREGA_E_FOGE ? Lines.Situation.ASSALTO_ENTREGA : Lines.Situation.ASSALTO;
+        }
         Topic topic = reply.topic();
         if (mood == Mood.NEUTRO) {
             return switch (topic) {
@@ -490,7 +492,13 @@ public final class ConversationManager {
 
     private static void react(Villager villager, Mood mood) {
         if (mood == Mood.NEUTRO) return;
-        if (mood == Mood.AMEACADO || mood == Mood.ASSALTO) {
+        if (mood == Mood.AMEACADO) { // peita: fica bravo em vez de se assustar
+            ((ServerLevel) villager.level()).sendParticles(ParticleTypes.ANGRY_VILLAGER,
+                    villager.getX(), villager.getY() + 2, villager.getZ(), 8, 0.3, 0.2, 0.3, 0);
+            villager.playSound(SoundEvents.VILLAGER_NO, 0.8f, villager.getVoicePitch());
+            return;
+        }
+        if (mood == Mood.ASSALTO) {
             ((ServerLevel) villager.level()).sendParticles(ParticleTypes.SPLASH,
                     villager.getX(), villager.getY() + 2, villager.getZ(), 20, 0.3, 0.2, 0.3, 0);
             villager.playSound(SoundEvents.VILLAGER_HURT, 0.5f, villager.getVoicePitch());

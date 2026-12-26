@@ -3,7 +3,7 @@ package com.barganhe.haggle;
 import com.barganhe.honor.Honor;
 
 /** Regras de preço, sem dependência do Minecraft. percent negativo = desconto. */
-public record HaggleRules(int maxDiscount, int maxMarkup, int step, int roundsPerDay, int threatDiscount) {
+public record HaggleRules(int maxDiscount, int maxMarkup, int step, int roundsPerDay) {
 
     public record Deal(int percent, int roundsUsed, long day) {
         public static final Deal NONE = new Deal(0, 0, Long.MIN_VALUE);
@@ -31,10 +31,8 @@ public record HaggleRules(int maxDiscount, int maxMarkup, int step, int roundsPe
     public Deal apply(Deal stored, Mood mood, long today, int honor,
                       double discountScale, double offenseScale) {
         Deal deal = current(stored, today);
-        // Medo não gasta rodadas e vale mesmo com o preço já fechado.
-        if (mood == Mood.AMEACADO || mood == Mood.ASSALTO) {
-            return new Deal(Math.min(deal.percent(), -threatDiscount), deal.roundsUsed(), today);
-        }
+        // Ameaça e assalto nunca mudam o preço.
+        if (mood == Mood.AMEACADO || mood == Mood.ASSALTO) return deal;
         if (deal.roundsUsed() >= roundsPerDay) return deal;
         double weight = mood.weight;
         if (weight < 0) {
@@ -43,7 +41,7 @@ public record HaggleRules(int maxDiscount, int maxMarkup, int step, int roundsPe
             weight *= Honor.offenseMultiplier(honor) * offenseScale;
         }
         int percent = deal.percent() + (int) Math.round(weight * step);
-        // Um desconto conseguido por ameaça não encolhe por causa do limite da conversa normal.
+        // Um desconto já concedido não encolhe se o limite for reduzido no meio do dia.
         int floor = Math.min(-maxDiscount, deal.percent());
         percent = Math.max(floor, Math.min(maxMarkup, percent));
         return new Deal(percent, deal.roundsUsed() + 1, today);

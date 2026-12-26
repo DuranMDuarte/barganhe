@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.10.0] - 2026-12-26
+
+### Mudado
+
+- Ameaça: o villager peita o jogador, nunca dá desconto e não chama o golem.
+- Assalto: nunca dá desconto. O villager corre, ou entrega tudo e corre (a arma define a chance).
+
+### Removido
+
+- Opções `desconto_por_ameaca`, `chance_golem_ameaca` e `chance_ceder_ameaca`.
+
 ## [0.9.2] - 2026-12-26
 
 ### Adicionado

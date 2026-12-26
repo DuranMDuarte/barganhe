@@ -15,10 +15,7 @@ public final class Config {
     public static final ModConfigSpec.IntValue MAX_MARKUP;
     public static final ModConfigSpec.IntValue STEP;
     public static final ModConfigSpec.IntValue ROUNDS_PER_DAY;
-    public static final ModConfigSpec.IntValue THREAT_DISCOUNT;
     public static final ModConfigSpec.BooleanValue ROBBERY;
-    public static final ModConfigSpec.IntValue GOLEM_CHANCE;
-    public static final ModConfigSpec.IntValue THREAT_YIELD_CHANCE;
     public static final ModConfigSpec.IntValue ATTACK_FLEE_CHANCE;
     public static final ModConfigSpec.IntValue MIC_THRESHOLD;
     public static final ModConfigSpec.ConfigValue<String> VOICE_PROVIDER;
@@ -74,15 +71,8 @@ public final class Config {
         STEP = b.comment("Variação máxima por fala, em %.").defineInRange("variacao_por_fala", 10, 0, 100);
         ROUNDS_PER_DAY = b.comment("Falas que podem mudar o preço, por jogador, por villager, por dia do jogo.")
                 .defineInRange("rodadas_por_dia", 5, 1, 100);
-        THREAT_DISCOUNT = b.comment("Desconto quando o villager é ameaçado, em %.")
-                .defineInRange("desconto_por_ameaca", 50, 0, 90);
-        ROBBERY = b.comment("Um assalto com arma comum ou forte faz o villager entregar itens (1 vez por dia).")
+        ROBBERY = b.comment("Num assalto armado o villager pode entregar tudo antes de fugir (1 vez por dia).")
                 .define("permitir_assalto", true);
-        GOLEM_CHANCE = b.comment("Chance, em %, de o villager fugir para o golem quando ameaçado com arma comum.")
-                .defineInRange("chance_golem_ameaca", 50, 0, 100);
-        THREAT_YIELD_CHANCE = b.comment("Chance, em %, de o villager ceder à ameaça com arma fraca ou sem arma.",
-                "Armas comuns e fortes sempre fazem o villager ceder.")
-                .defineInRange("chance_ceder_ameaca", 65, 0, 100);
         ATTACK_FLEE_CHANCE = b.comment("Chance, em %, de o villager entrar em pânico e fugir depois de ser atacado por um jogador.")
                 .defineInRange("chance_fuga_ataque", 80, 0, 100);
         b.pop().push("microfone");
@@ -165,7 +155,7 @@ public final class Config {
     }
 
     public static HaggleRules rules() {
-        return new HaggleRules(MAX_DISCOUNT.get(), MAX_MARKUP.get(), STEP.get(), ROUNDS_PER_DAY.get(), THREAT_DISCOUNT.get());
+        return new HaggleRules(MAX_DISCOUNT.get(), MAX_MARKUP.get(), STEP.get(), ROUNDS_PER_DAY.get());
     }
 
     private Config() {}

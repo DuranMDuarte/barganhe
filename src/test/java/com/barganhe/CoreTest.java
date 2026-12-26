@@ -31,7 +31,7 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 
 class CoreTest {
-    private final HaggleRules rules = new HaggleRules(30, 50, 10, 5, 50);
+    private final HaggleRules rules = new HaggleRules(30, 50, 10, 5);
 
     @Test
     void discountIsLimitedAndRoundsRunOut() {
@@ -52,31 +52,19 @@ class CoreTest {
     }
 
     @Test
-    void weaponDecidesThreatsAndRobberies() {
-        assertFalse(Intimidation.of(Mood.AMEACADO, Weapon.NENHUMA, true).discount());
-        assertFalse(Intimidation.of(Mood.AMEACADO, Weapon.NENHUMA, true).callsGolem());
-        assertFalse(Intimidation.of(Mood.AMEACADO, Weapon.FRACA, false).discount());
-        assertTrue(Intimidation.of(Mood.AMEACADO, Weapon.FRACA, false).callsGolem());
-        assertTrue(Intimidation.of(Mood.AMEACADO, Weapon.NORMAL, true).callsGolem());
-        assertFalse(Intimidation.of(Mood.AMEACADO, Weapon.NORMAL, false).callsGolem());
-        assertFalse(Intimidation.of(Mood.AMEACADO, Weapon.FORTE, true).callsGolem());
-        for (Weapon weapon : Weapon.values()) assertTrue(Intimidation.of(Mood.ASSALTO, weapon, false).callsGolem());
-        assertEquals(Intimidation.Loot.METADE, Intimidation.of(Mood.ASSALTO, Weapon.NORMAL, false).loot());
-        assertEquals(Intimidation.Loot.TUDO, Intimidation.of(Mood.ASSALTO, Weapon.FORTE, false).loot());
-        assertEquals(Intimidation.Loot.NADA, Intimidation.of(Mood.ASSALTO, Weapon.FRACA, false).loot());
-        // Rendição por sorteio: armas fracas e sem arma também podem fazer o villager ceder.
-        var weakYield = Intimidation.of(Mood.AMEACADO, Weapon.FRACA, false, true);
-        assertTrue(weakYield.discount());
-        assertFalse(weakYield.callsGolem());
-        var weakRefuse = Intimidation.of(Mood.AMEACADO, Weapon.FRACA, false, false);
-        assertFalse(weakRefuse.discount());
-        assertTrue(weakRefuse.callsGolem());
-        var unarmedYield = Intimidation.of(Mood.AMEACADO, Weapon.NENHUMA, false, true);
-        assertTrue(unarmedYield.discount());
-        assertFalse(unarmedYield.callsGolem());
-        var unarmedRefuse = Intimidation.of(Mood.AMEACADO, Weapon.NENHUMA, false, false);
-        assertFalse(unarmedRefuse.discount());
-        assertFalse(unarmedRefuse.callsGolem());
+    void threatsAreConfrontedAndRobberiesMakeTheVillagerRun() {
+        for (Weapon weapon : Weapon.values()) {
+            assertEquals(Intimidation.PEITA, Intimidation.of(Mood.AMEACADO, weapon, 0, true));
+            // Sorteio alto ou nada para entregar: só corre.
+            assertEquals(Intimidation.FOGE, Intimidation.of(Mood.ASSALTO, weapon, 99, true));
+            assertEquals(Intimidation.FOGE, Intimidation.of(Mood.ASSALTO, weapon, 0, false));
+        }
+        assertEquals(Intimidation.FOGE, Intimidation.of(Mood.ASSALTO, Weapon.NENHUMA, 0, true));
+        assertEquals(Intimidation.ENTREGA_E_FOGE, Intimidation.of(Mood.ASSALTO, Weapon.FRACA, 24, true));
+        assertEquals(Intimidation.FOGE, Intimidation.of(Mood.ASSALTO, Weapon.FRACA, 25, true));
+        assertEquals(Intimidation.ENTREGA_E_FOGE, Intimidation.of(Mood.ASSALTO, Weapon.NORMAL, 59, true));
+        assertEquals(Intimidation.ENTREGA_E_FOGE, Intimidation.of(Mood.ASSALTO, Weapon.FORTE, 89, true));
+        assertEquals(Intimidation.NENHUMA, Intimidation.of(Mood.AGRADADO, Weapon.FORTE, 0, true));
     }
 
     @Test
@@ -86,11 +74,10 @@ class CoreTest {
     }
 
     @Test
-    void threatsIgnoreRoundLimit() {
-        var closed = new HaggleRules.Deal(-30, 5, 1);
-        var threatened = rules.apply(closed, Mood.AMEACADO, 1);
-        assertEquals(-50, threatened.percent());
-        assertEquals(-50, rules.apply(new HaggleRules.Deal(-50, 1, 1), Mood.AGRADADO, 1).percent());
+    void threatsNeverChangeThePrice() {
+        var open = new HaggleRules.Deal(10, 1, 1);
+        assertEquals(open, rules.apply(open, Mood.AMEACADO, 1));
+        assertEquals(open, rules.apply(open, Mood.ASSALTO, 1));
     }
 
     @Test
@@ -221,8 +208,8 @@ class CoreTest {
         assertEquals(10, normal.percent());
         // A sobrecarga sem honra continua igual ao jogador neutro.
         assertEquals(normal.percent(), rules.apply(HaggleRules.Deal.NONE, Mood.OFENDIDO, 1).percent());
-        // Ameaça continua igual para qualquer honra.
-        assertEquals(-50, rules.apply(HaggleRules.Deal.NONE, Mood.AMEACADO, 1, -100).percent());
+        // Ameaça não muda o preço, qualquer que seja a honra.
+        assertEquals(0, rules.apply(HaggleRules.Deal.NONE, Mood.AMEACADO, 1, -100).percent());
     }
 
     @Test

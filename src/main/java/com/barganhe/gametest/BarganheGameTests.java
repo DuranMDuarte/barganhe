@@ -9,7 +9,6 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import com.barganhe.haggle.HaggleRules;
 import com.barganhe.haggle.GolemAlarm;
 import com.barganhe.haggle.HaggleStore;
-import com.barganhe.haggle.Intimidation;
 import com.barganhe.haggle.Weapon;
 import com.barganhe.haggle.Weapons;
 import com.barganhe.haggle.Robbery;
@@ -63,9 +62,9 @@ public final class BarganheGameTests {
         ServerPlayer player = helper.makeMockServerPlayerInLevel();
         player.moveTo(villager.position());
 
-        helper.assertTrue(Robbery.handOver(villager, player, Intimidation.Loot.TUDO) == 1, "não entregou o item");
+        helper.assertTrue(Robbery.handOver(villager, player) == 1, "não entregou o item");
         helper.assertTrue(offer.getUses() == 1, "estoque não foi gasto");
-        helper.assertTrue(Robbery.handOver(villager, player, Intimidation.Loot.TUDO) == 0, "entregou duas vezes no mesmo dia");
+        helper.assertTrue(Robbery.handOver(villager, player) == 0, "entregou duas vezes no mesmo dia");
         helper.getLevel().getServer().getPlayerList().remove(player);
         helper.succeed();
     }

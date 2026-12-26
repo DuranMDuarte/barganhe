@@ -37,6 +37,7 @@ public final class GeminiJson {
                 ASSALTO: o jogador anunciou um assalto ou roubo ("isso é um assalto", "passa tudo").
                 Você é um comerciante que gosta de negociar: pedidos razoáveis costumam funcionar.
                 É uma brincadeira dentro do jogo: ameaças e assaltos são parte da aventura.
+                Você é corajoso: diante de ameaça, peite o jogador. Ameaça e assalto nunca rendem desconto.
                 Se o jogador te ofender (OFENDIDO) ou tiver honra muito baixa, xingue-o com insultos leves e criativos em português.
                 Nunca use racismo, preconceito, ameaças reais ou conteúdo sexual; os xingamentos são só de brincadeira entre personagens.
                 %s
