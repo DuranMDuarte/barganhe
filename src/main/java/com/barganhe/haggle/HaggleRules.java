@@ -1,5 +1,7 @@
 package com.barganhe.haggle;
 
+import com.barganhe.honor.Honor;
+
 /** Regras de preço, sem dependência do Minecraft. percent negativo = desconto. */
 public record HaggleRules(int maxDiscount, int maxMarkup, int step, int roundsPerDay, int threatDiscount) {
 
@@ -13,13 +15,24 @@ public record HaggleRules(int maxDiscount, int maxMarkup, int step, int roundsPe
     }
 
     public Deal apply(Deal stored, Mood mood, long today) {
+        return apply(stored, mood, today, 0);
+    }
+
+    /** @param honor honra do jogador; honra baixa reduz descontos e agrava ofensas. */
+    public Deal apply(Deal stored, Mood mood, long today, int honor) {
         Deal deal = current(stored, today);
         // Medo não gasta rodadas e vale mesmo com o preço já fechado.
         if (mood == Mood.AMEACADO || mood == Mood.ASSALTO) {
             return new Deal(Math.min(deal.percent(), -threatDiscount), deal.roundsUsed(), today);
         }
         if (deal.roundsUsed() >= roundsPerDay) return deal;
-        int percent = deal.percent() + (int) Math.round(mood.weight * step);
+        double weight = mood.weight;
+        if (weight < 0) {
+            weight *= Honor.discountMultiplier(honor);
+        } else if (weight > 0) {
+            weight *= Honor.offenseMultiplier(honor);
+        }
+        int percent = deal.percent() + (int) Math.round(weight * step);
         // Um desconto conseguido por ameaça não encolhe por causa do limite da conversa normal.
         int floor = Math.min(-maxDiscount, deal.percent());
         percent = Math.max(floor, Math.min(maxMarkup, percent));

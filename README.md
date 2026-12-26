@@ -1,31 +1,89 @@
 # Barganhe
 
-Mod para **Minecraft 1.21.1 (NeoForge)**: converse por voz com os villagers e barganhe os preços. Argumente bem e o preço cai; irrite o villager e ele sobe.
+Mod para **Minecraft 1.21.1 (NeoForge)**: converse por voz com os villagers e barganhe os preços. Argumente bem e o preço cai; irrite o villager e ele sobe. Seu comportamento também mexe na sua **honra**: villagers de bem oferecem fiado e tratam você bem, enquanto fora da lei pagam caro e desconfiam de tudo.
+
+Veja as novidades da versão em [CHANGELOG.md](CHANGELOG.md).
 
 ## Instalação
 
 1. Instale o NeoForge 21.1.x.
 2. Coloque na pasta `mods` o [Simple Voice Chat](https://modrinth.com/plugin/simple-voice-chat) (versão NeoForge 1.21.1) e o `.jar` do Barganhe. O `.jar` pronto fica no branch [`build`](../../tree/build).
 3. Abra o jogo uma vez e feche.
-4. Crie uma chave gratuita em <https://aistudio.google.com/apikey> e cole em `config/barganhe-common.toml`, no campo `chave`. Em servidor, só o servidor precisa da chave.
+4. Configure as chaves (veja abaixo). Em servidor, só o servidor precisa delas.
 
 Em servidor, o Simple Voice Chat usa a porta UDP 24454, que precisa estar liberada.
+
+### Chaves de API
+
+- **Gemini (obrigatória para conversar):** crie uma chave gratuita em <https://aistudio.google.com/apikey>. Ela ouve e responde pelo villager. Pode ir em `gemini.chave` no `config/barganhe-common.toml` ou na variável de ambiente `GEMINI_API_KEY`.
+- **Fish Audio (voz, padrão):** crie uma chave em <https://fish.audio>. Pode ir em `voz.fish.chave` ou na variável de ambiente `FISH_API_KEY`. O padrão já usa o modelo `s2.1-pro` e a voz `f187d692f3084983b2ba767e5eecaecd`; se a chave do Fish faltar, o mod usa a voz do Gemini como reserva.
+
+As chaves nunca são enviadas aos clientes nem aparecem no menu in-game; ficam somente no servidor (ou no seu próprio arquivo de configuração). Não compartilhe o `barganhe-common.toml`.
+
+## Menu de configurações no jogo
+
+Abra de qualquer uma destas formas:
+
+- Botão de configuração do Barganhe na **lista de mods** do NeoForge.
+- Tecla **K** (pode ser trocada em Controles; padrão `K`).
+- Comando `/barganhe config` (abre o menu em quem executou, se estiver conectado a um servidor com o mod).
+
+O menu tem abas **Geral**, **Barganha**, **Voz** e **Honra** e cobre todas as opções do mod. Só **operadores** (permissão nível 2, ou o jogador no singleplayer) podem alterar e salvar; os demais veem os valores em modo somente leitura. Editar o menu altera o `barganhe-common.toml` do servidor na hora.
 
 ## Como jogar
 
 1. Com a mão vazia, **Shift + clique direito** em um villager.
-2. Fale no microfone (botão de falar do Simple Voice Chat).
+2. Fale no microfone (botão de falar do Simple Voice Chat) ou use `/barganhe falar <texto>`.
 3. O villager responde com voz e legenda.
 4. Clique direito normal para abrir as trocas com o preço negociado.
 
-Sem microfone: `/barganhe falar <texto>`.
+### Comandos
 
-## Regras (ajustáveis no config)
+| Comando | O que faz |
+|---|---|
+| `/barganhe falar <texto>` | Fala com o villager em conversa ativa, sem microfone. |
+| `/barganhe fiado` | Pede uma troca fiada durante a conversa ativa (precisa de honra mínima). |
+| `/barganhe pagar` | Paga o fiado com um villager próximo (ou em conversa). |
+| `/barganhe honra` | Mostra sua honra e seu nível. |
+| `/barganhe honra definir <valor>` | Define sua honra de -100 a 100 (somente operador). |
+| `/barganhe config` | Abre o menu de configurações. |
+
+## Honra
+
+A honra vai de **-100 a 100** e aparece na tabela de níveis abaixo.
+
+| Honra | Nível | Descontos por fala | Ofensas/irritação | Pode pedir fiado |
+|---|---|---|---|---|
+| -100 a -60 | Fora da lei | ×0,5 | ×1,5 | não |
+| -59 a -20 | Desonrado | ×0,7 | ×1,25 | não |
+| -19 a 19 | Neutro | ×1,0 | ×1,0 | não |
+| 20 a 59 | Respeitado | ×1,0 | ×0,75 | sim (padrão: 40+) |
+| 60 a 100 | Herói | ×1,0 | ×0,5 | sim |
+
+- Honra baixa deixa o villager mais grosso no tom das respostas, dificulta descontos e agrava ofensas. Honra alta deixa o villager simpático, tolerante e disposto a fiar.
+- **Ganha honra:** pagar um fiado (+10), matar invasores durante uma raid ativa perto da vila (+5).
+- **Perde honra:** ameaçar um villager (-8), assaltar (-25), matar um villager (-40).
+- A honra fica salva no jogador e é mantida ao morrer e ao voltar do End.
+- Tudo isso pode ser ajustado na aba **Honra** (ou ativar/desativar o sistema).
+
+### Fiado
+
+Com honra suficiente (padrão: 40), durante uma conversa com um villager que tenha estoque:
+
+1. Use `/barganhe fiado`: você recebe uma troca em estoque (o estoque é gasto, como numa venda) e fica devendo o custo dela em itens, calculado com o preço negociado atual.
+2. Depois use `/barganhe pagar` perto do villager (ou em conversa). Os itens são retirados do seu inventário (inclusive da grade de crafting) e a dívida é quitada, aumentando sua honra.
+
+Só existe uma dívida por villager, e ela fica guardada no próprio villager (sobrevive a salvar e carregar o mundo).
+
+### Notificações na tela
+
+Cada mudança de honra mostra um aviso no canto superior direito no estilo GTA/RDR2: painel deslizante com ícone de **estrela dourada** (`+`) para ganho ou **caveira vermelha** (`-`) para perda, o motivo e a honra/nível atual. Quando você muda de nível, o aviso destaca o novo nível.
+
+## Regras da barganha (ajustáveis no config/menu)
 
 - Desconto máximo de 30% e aumento máximo de 50%.
-- Cada fala muda o preço em no máximo 10%.
-
-### Ameaças e assaltos (depende do que está na sua mão)
+- Cada fala muda o preço em no máximo 10% (modificado pelos multiplicadores de honra).
+- Ameaças e assaltos dependem do que está na sua mão:
 
 | Na mão | Ameaça | Assalto |
 |---|---|---|
@@ -40,9 +98,34 @@ Os itens do assalto são um de cada troca em estoque, uma vez por dia. Sem golem
 - 5 falas por dia do jogo, por jogador e por villager. O acordo vale até o dia virar.
 - O preço é o da primeira moeda da troca; trocas que custam 1 item não têm como baratear.
 
+## Configuração (novas opções)
+
+Além das opções antigas de `gemini.*`, `barganha.*` e `microfone.*`:
+
+```toml
+[voz]
+provedor = "fish"          # fish, gemini ou nenhum
+
+[voz.fish]
+chave = ""                 # ou variável FISH_API_KEY
+modelo = "s2.1-pro"
+voz = "f187d692f3084983b2ba767e5eecaecd"
+idioma = "pt"
+latencia = "balanced"      # low, balanced ou normal
+
+[honra]
+ativada = true
+minima_fiado = 40
+ganho_raid = 5
+ganho_pagar_fiado = 10
+perda_ameaca = 8
+perda_assalto = 25
+perda_matar_villager = 40
+```
+
 ## Privacidade e limites
 
-Durante uma conversa, sua voz é enviada ao Google (Gemini). No plano gratuito, o Google pode usar esse conteúdo para melhorar os produtos dele, e há limite de uso por minuto e por dia. Cada fala gasta até 2 pedidos (resposta e voz).
+Durante uma conversa, sua voz é enviada ao Google (Gemini). A resposta escrita do villager é enviada ao Google (Gemini) para gerar voz e, quando o provedor é `fish`, também ao Fish Audio para gerar a voz. No plano gratuito do Gemini, o Google pode usar esse conteúdo para melhorar os produtos dele, e há limite de uso por minuto e por dia.
 
 ## Próximos passos
 

@@ -1,6 +1,7 @@
 package com.barganhe;
 
 import com.barganhe.haggle.HaggleRules;
+import java.util.Locale;
 import net.neoforged.neoforge.common.ModConfigSpec;
 
 public final class Config {
@@ -18,6 +19,19 @@ public final class Config {
     public static final ModConfigSpec.BooleanValue ROBBERY;
     public static final ModConfigSpec.IntValue GOLEM_CHANCE;
     public static final ModConfigSpec.IntValue MIC_THRESHOLD;
+    public static final ModConfigSpec.ConfigValue<String> VOICE_PROVIDER;
+    public static final ModConfigSpec.ConfigValue<String> FISH_API_KEY;
+    public static final ModConfigSpec.ConfigValue<String> FISH_MODEL;
+    public static final ModConfigSpec.ConfigValue<String> FISH_VOICE;
+    public static final ModConfigSpec.ConfigValue<String> FISH_LANGUAGE;
+    public static final ModConfigSpec.ConfigValue<String> FISH_LATENCY;
+    public static final ModConfigSpec.BooleanValue HONOR_ENABLED;
+    public static final ModConfigSpec.IntValue HONOR_CREDIT_MIN;
+    public static final ModConfigSpec.IntValue HONOR_RAID_GAIN;
+    public static final ModConfigSpec.IntValue HONOR_PAY_DEBT_GAIN;
+    public static final ModConfigSpec.IntValue HONOR_THREAT_LOSS;
+    public static final ModConfigSpec.IntValue HONOR_ROBBERY_LOSS;
+    public static final ModConfigSpec.IntValue HONOR_VILLAGER_KILL_LOSS;
 
     static {
         ModConfigSpec.Builder b = new ModConfigSpec.Builder();
@@ -26,9 +40,9 @@ public final class Config {
                 "Se ficar vazia, o mod usa a variável de ambiente GEMINI_API_KEY.",
                 "Não compartilhe este arquivo.").define("chave", "");
         CHAT_MODEL = b.comment("Modelo que ouve e responde.").define("modelo", "gemini-3.5-flash-lite");
-        TTS_MODEL = b.comment("Modelo que gera a voz.").define("modelo_voz", "gemini-3.8-flash-lite-tts");
+        TTS_MODEL = b.comment("Modelo que gera a voz (quando o provedor é gemini).").define("modelo_voz", "gemini-3.8-flash-lite-tts");
         LANGUAGE = b.comment("Idioma das respostas.").define("idioma", "português do Brasil");
-        VOICE_REPLY = b.comment("false = só legenda (gasta menos do limite gratuito).").define("resposta_em_voz", true);
+        VOICE_REPLY = b.comment("false = só legenda (gasta menos o limite gratuito).").define("resposta_em_voz", true);
         b.pop().push("barganha");
         MAX_DISCOUNT = b.comment("Desconto máximo, em %.").defineInRange("desconto_maximo", 30, 0, 90);
         MAX_MARKUP = b.comment("Aumento máximo, em %.").defineInRange("aumento_maximo", 50, 0, 200);
@@ -44,6 +58,35 @@ public final class Config {
         b.pop().push("microfone");
         MIC_THRESHOLD = b.comment("Volume mínimo para contar como voz. Aumente se o villager ouve ruído;",
                 "diminua se ele não te ouve.").defineInRange("volume_minimo", 350, 0, 20000);
+        b.pop().push("voz");
+        VOICE_PROVIDER = b.comment("Provedor da voz do villager: fish, gemini ou nenhum.",
+                "Se fish estiver sem chave, usa o Gemini como reserva.").define("provedor", "fish");
+        b.push("fish");
+        FISH_API_KEY = b.comment("Chave da API do Fish Audio (https://fish.audio).",
+                "Se ficar vazia, o mod usa a variável de ambiente FISH_API_KEY.",
+                "Não compartilhe este arquivo.").define("chave", "");
+        FISH_MODEL = b.comment("Modelo do Fish Audio.").define("modelo", "s2.1-pro");
+        FISH_VOICE = b.comment("ID da voz (reference_id) do Fish Audio.")
+                .define("voz", "f187d692f3084983b2ba767e5eecaecd");
+        FISH_LANGUAGE = b.comment("Idioma para normalização do Fish Audio (ex.: pt). Vazio = automático.")
+                .define("idioma", "pt");
+        FISH_LATENCY = b.comment("Latência do Fish Audio: low, balanced ou normal.")
+                .define("latencia", "balanced");
+        b.pop().pop().push("honra");
+        HONOR_ENABLED = b.comment("Ativa o sistema de honra (preços, fiado e notificações).")
+                .define("ativada", true);
+        HONOR_CREDIT_MIN = b.comment("Honra mínima para o villager oferecer fiado.")
+                .defineInRange("minima_fiado", 40, -100, 100);
+        HONOR_RAID_GAIN = b.comment("Honra ganha ao matar um invasor durante uma raid na vila.")
+                .defineInRange("ganho_raid", 5, 1, 50);
+        HONOR_PAY_DEBT_GAIN = b.comment("Honra ganha ao pagar um fiado.")
+                .defineInRange("ganho_pagar_fiado", 10, 1, 50);
+        HONOR_THREAT_LOSS = b.comment("Honra perdida ao ameaçar um villager.")
+                .defineInRange("perda_ameaca", 8, 0, 50);
+        HONOR_ROBBERY_LOSS = b.comment("Honra perdida ao assaltar um villager.")
+                .defineInRange("perda_assalto", 25, 0, 100);
+        HONOR_VILLAGER_KILL_LOSS = b.comment("Honra perdida ao matar um villager.")
+                .defineInRange("perda_matar_villager", 40, 0, 100);
         b.pop();
         SPEC = b.build();
     }
@@ -53,6 +96,17 @@ public final class Config {
         if (!key.isEmpty()) return key;
         String env = System.getenv("GEMINI_API_KEY");
         return env == null ? "" : env.trim();
+    }
+
+    public static String fishApiKey() {
+        String key = FISH_API_KEY.get().trim();
+        if (!key.isEmpty()) return key;
+        String env = System.getenv("FISH_API_KEY");
+        return env == null ? "" : env.trim();
+    }
+
+    public static String voiceProvider() {
+        return VOICE_PROVIDER.get().trim().toLowerCase(Locale.ROOT);
     }
 
     public static HaggleRules rules() {

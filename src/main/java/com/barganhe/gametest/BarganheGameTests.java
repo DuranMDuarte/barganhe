@@ -1,6 +1,7 @@
 package com.barganhe.gametest;
 
 import com.barganhe.Barganhe;
+import com.barganhe.Config;
 import com.barganhe.haggle.HaggleRules;
 import com.barganhe.haggle.GolemAlarm;
 import com.barganhe.haggle.HaggleStore;
@@ -8,6 +9,10 @@ import com.barganhe.haggle.Intimidation;
 import com.barganhe.haggle.Weapon;
 import com.barganhe.haggle.Weapons;
 import com.barganhe.haggle.Robbery;
+import com.barganhe.honor.CreditService;
+import com.barganhe.honor.CreditStore;
+import com.barganhe.honor.Honor;
+import com.barganhe.honor.HonorStore;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -87,6 +92,40 @@ public final class BarganheGameTests {
             helper.assertTrue(player.getUUID().equals(golem.getPersistentAngerTarget()), "golem não ficou bravo");
             helper.getLevel().getServer().getPlayerList().remove(player);
         });
+    }
+
+    @SuppressWarnings("removal")
+    @GameTest(template = "empty")
+    public static void creditAndHonorWork(GameTestHelper helper) {
+        Villager villager = helper.spawn(EntityType.VILLAGER, new BlockPos(1, 2, 1));
+        villager.setVillagerData(villager.getVillagerData().setProfession(VillagerProfession.FARMER));
+        villager.getOffers().clear();
+        MerchantOffer offer = new MerchantOffer(new ItemCost(Items.EMERALD, 10), new ItemStack(Items.BREAD), 16, 1, 0.05f);
+        villager.getOffers().add(offer);
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.moveTo(villager.position());
+
+        int start = Config.HONOR_CREDIT_MIN.get();
+        HonorStore.set(player, start);
+        CreditService.Result taken = CreditService.take(player, villager);
+        helper.assertTrue(taken.ok(), "fiado recusado: " + taken.message());
+        helper.assertTrue(offer.getUses() == 1, "estoque não foi gasto no fiado");
+        helper.assertTrue(CreditStore.hasDebt(villager, player.getUUID()), "dívida não foi registrada");
+        helper.assertTrue(!CreditService.take(player, villager).ok(), "aceitou fiado com dívida em aberto");
+        helper.assertTrue(!CreditService.pay(player, villager).ok(), "pagou sem ter os itens");
+
+        player.getInventory().add(new ItemStack(Items.EMERALD, 10));
+        CreditService.Result paid = CreditService.pay(player, villager);
+        helper.assertTrue(paid.ok(), "não pagou: " + paid.message());
+        helper.assertTrue(!CreditStore.hasDebt(villager, player.getUUID()), "dívida não foi limpa");
+        int expected = Math.min(Honor.MAX, start + Config.HONOR_PAY_DEBT_GAIN.get());
+        helper.assertTrue(HonorStore.get(player) == expected,
+                "honra " + HonorStore.get(player) + ", esperado " + expected);
+
+        HonorStore.set(player, start - 1);
+        helper.assertTrue(!CreditService.take(player, villager).ok(), "deu fiado abaixo da honra mínima");
+        helper.getLevel().getServer().getPlayerList().remove(player);
+        helper.succeed();
     }
 
     @SuppressWarnings("removal")

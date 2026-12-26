@@ -6,6 +6,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.barganhe.honor.Honor;
 import java.util.Base64;
 
 /** Montagem e leitura do JSON da API, separado para poder ser testado sem internet. */
@@ -18,6 +19,7 @@ public final class GeminiJson {
                 Você é um villager do Minecraft negociando com um jogador. Profissão: %s. Personalidade: %s.
                 Suas trocas: %s.
                 Situação atual com este jogador: %s. Falas de negociação restantes hoje: %d.%s
+                Honra do jogador: %s
                 Responda em %s, no personagem, em no máximo duas frases curtas, sem emojis.
 
                 Classifique sua reação à fala do jogador no campo "humor":
@@ -41,7 +43,8 @@ public final class GeminiJson {
                 %s
                 """.formatted(c.profession(), c.personality(), String.join("; ", c.trades()), price, c.roundsLeft(),
                 c.robbed() ? " Você já foi assaltado hoje e não tem mais nada para entregar." : "",
-                c.language(), c.weaponScript(), String.join("\n", c.history()));
+                Honor.prompt(c.honor(), c.creditEligible()), c.language(), c.weaponScript(),
+                String.join("\n", c.history()));
     }
 
     public static JsonObject chatRequest(NegotiationBrain.VillagerContext context, NegotiationBrain.PlayerLine line) {

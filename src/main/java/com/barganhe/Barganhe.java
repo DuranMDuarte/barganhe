@@ -1,10 +1,15 @@
 package com.barganhe;
 
+import com.barganhe.client.BarganheClient;
 import com.barganhe.conversation.ConversationManager;
+import com.barganhe.honor.HonorEvents;
+import com.barganhe.network.BarganheNetwork;
+import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
+import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.neoforge.common.NeoForge;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -17,6 +22,11 @@ public final class Barganhe {
     public Barganhe(IEventBus modBus, ModContainer container) {
         // COMMON (e não SERVER): configs SERVER são enviadas aos clientes, o que vazaria a chave.
         container.registerConfig(ModConfig.Type.COMMON, Config.SPEC);
+        modBus.addListener(BarganheNetwork::register);
         NeoForge.EVENT_BUS.register(ConversationManager.class);
+        NeoForge.EVENT_BUS.register(HonorEvents.class);
+        if (FMLEnvironment.dist == Dist.CLIENT) {
+            BarganheClient.init(modBus, container);
+        }
     }
 }

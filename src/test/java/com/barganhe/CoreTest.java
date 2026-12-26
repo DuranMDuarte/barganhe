@@ -2,6 +2,7 @@ package com.barganhe;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import com.barganhe.ai.FishAudio;
 import com.barganhe.ai.GeminiJson;
 import com.barganhe.ai.NegotiationBrain;
 import com.barganhe.audio.Audio;
@@ -10,6 +11,8 @@ import com.barganhe.haggle.HaggleRules;
 import com.barganhe.haggle.Intimidation;
 import com.barganhe.haggle.Weapon;
 import com.barganhe.haggle.Mood;
+import com.barganhe.honor.Honor;
+import com.google.gson.JsonObject;
 import java.util.Base64;
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -91,14 +94,59 @@ class CoreTest {
 
     @Test
     void chatRequestAndResponse() {
-        var context = new NegotiationBrain.VillagerContext("farmer", "alegre", List.of("x"), -10, 2, List.of(), "pt", false, "arma");
+        var context = new NegotiationBrain.VillagerContext("farmer", "alegre", List.of("x"), -10, 2, List.of(), "pt", false, "arma", 50, true);
         String body = GeminiJson.chatRequest(context, new NegotiationBrain.PlayerLine(new byte[] {1, 2}, null)).toString();
         assertTrue(body.contains("inlineData"));
         assertTrue(body.contains("desconto de 10%"));
+        assertTrue(body.contains("fiado"));
         var reply = GeminiJson.parseChat("{\"candidates\":[{\"content\":{\"parts\":[{\"text\":"
                 + "\"{\\\"ouvido\\\":\\\"oi\\\",\\\"resposta\\\":\\\"Hmm.\\\",\\\"humor\\\":\\\"IRRITADO\\\"}\"}]}}]}");
         assertEquals("Hmm.", reply.speech());
         assertEquals(Mood.IRRITADO, reply.mood());
+    }
+
+    @Test
+    void honorTiersAndMultipliers() {
+        assertEquals(Honor.Tier.OUTLAW, Honor.tier(-100));
+        assertEquals(Honor.Tier.DISHONORED, Honor.tier(-20));
+        assertEquals(Honor.Tier.NEUTRAL, Honor.tier(0));
+        assertEquals(Honor.Tier.RESPECTED, Honor.tier(20));
+        assertEquals(Honor.Tier.HERO, Honor.tier(60));
+        assertEquals(100, Honor.clamp(250));
+        assertEquals(-100, Honor.clamp(-250));
+        assertTrue(Honor.canGetCredit(40, 40));
+        assertFalse(Honor.canGetCredit(39, 40));
+        assertTrue(Honor.prompt(70, true).contains("fiado"));
+        assertFalse(Honor.prompt(-80, false).contains("pode oferecer fiado"));
+    }
+
+    @Test
+    void honorChangesHaggleRates() {
+        var low = rules.apply(HaggleRules.Deal.NONE, Mood.CONVENCIDO, 1, -80);
+        assertEquals(-5, low.percent()); // Fora da lei: metade do desconto normal
+        var high = rules.apply(HaggleRules.Deal.NONE, Mood.OFENDIDO, 1, 80);
+        assertEquals(5, high.percent()); // Herói: ofensa pesa menos
+        var normal = rules.apply(HaggleRules.Deal.NONE, Mood.OFENDIDO, 1, 0);
+        assertEquals(10, normal.percent());
+        // A sobrecarga sem honra continua igual ao jogador neutro.
+        assertEquals(normal.percent(), rules.apply(HaggleRules.Deal.NONE, Mood.OFENDIDO, 1).percent());
+        // Ameaça continua igual para qualquer honra.
+        assertEquals(-50, rules.apply(HaggleRules.Deal.NONE, Mood.AMEACADO, 1, -100).percent());
+    }
+
+    @Test
+    void fishRequestAndWavDecoder() {
+        JsonObject body = FishAudio.requestBody("Olá", "voz123", "pt", "balanced");
+        assertEquals("Olá", body.get("text").getAsString());
+        assertEquals("voz123", body.get("reference_id").getAsString());
+        assertEquals("wav", body.get("format").getAsString());
+        assertEquals(24000, body.get("sample_rate").getAsInt());
+        assertEquals("pt", body.get("language").getAsString());
+        assertEquals("balanced", body.get("latency").getAsString());
+        short[] pcm = {100, -100, 200, -200};
+        Audio.Pcm decoded = FishAudio.parse(Audio.toWav(pcm, 24000));
+        assertEquals(24000, decoded.rate());
+        assertArrayEquals(pcm, decoded.samples());
     }
 
     @Test
