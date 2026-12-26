@@ -83,9 +83,14 @@ public final class VoiceModel {
     private static Path find(Path folder) throws IOException {
         if (!Files.isDirectory(folder)) return null;
         try (Stream<Path> paths = Files.walk(folder, 2)) {
-            return paths.filter(p -> Files.isDirectory(p.resolve("am")) && Files.isDirectory(p.resolve("conf")))
+            return paths.filter(VoiceModel::isModel)
                     .findFirst().orElse(null);
         }
+    }
+
+    /** Os modelos grandes têm am/ e conf/; os pequenos, como o de português, têm os arquivos soltos. */
+    static boolean isModel(Path folder) {
+        return Files.isRegularFile(folder.resolve("am/final.mdl")) || Files.isRegularFile(folder.resolve("final.mdl"));
     }
 
     private static void download(Path folder) throws IOException, InterruptedException {
