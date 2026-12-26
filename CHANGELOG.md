@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.9.0] - 2026-12-26
+
+### Adicionado
+
+- Modo offline: reconhecimento de voz no computador e interpretação por palavras, sem IA.
+- Modo `auto`, que passa para o offline se a IA falhar.
+- Muito mais falas prontas, com novos assuntos e cumprimentos por profissão; a IA também as usa.
+
+### Alterado
+
+- Nomes das mercadorias do fiado aparecem no idioma do jogador.
+
 ## [0.8.0] - 2026-12-26
 
 ### Adicionado

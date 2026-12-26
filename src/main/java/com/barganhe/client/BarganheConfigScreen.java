@@ -48,6 +48,7 @@ public final class BarganheConfigScreen extends Screen {
 
     private static final List<Tab> TABS = List.of(
             new Tab("Geral", List.of(
+                    FieldDef.cycle("geral.modo", "Modo", List.of("auto", "ia", "offline")),
                     FieldDef.secret("gemini.chave", "Chave do Gemini"),
                     FieldDef.text("gemini.modelo", "Modelo do chat"),
                     FieldDef.text("gemini.idioma", "Idioma"),
@@ -67,6 +68,7 @@ public final class BarganheConfigScreen extends Screen {
             )),
             new Tab("Voz", List.of(
                     FieldDef.bool("voz.falas_prontas", "Falas prontas (economiza)"),
+                    FieldDef.bool("offline.gerar_voz", "Offline: gerar voz nova"),
                     FieldDef.text("gemini.modelo_voz", "Modelo de voz Gemini"),
                     FieldDef.integer("microfone.volume_minimo", "Volume mínimo do microfone", 0, 20000),
                     FieldDef.secret("voz.fish.chave", "Chave do Fish Audio"),

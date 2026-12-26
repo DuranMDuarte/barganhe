@@ -1,0 +1,158 @@
+package com.barganhe.offline;
+
+import com.barganhe.haggle.Mood;
+import com.barganhe.haggle.Request;
+import com.barganhe.speech.Topic;
+import java.text.Normalizer;
+import java.util.List;
+import java.util.Locale;
+import java.util.regex.Pattern;
+
+/** Entende a fala sem IA, por palavras e expressões. Sem dependência do Minecraft. */
+public final class IntentClassifier {
+    public record Intent(Mood mood, Request request, int item, Topic topic) {}
+
+    private static final Pattern ROBBERY = words("assalto", "passa tudo", "passe tudo", "maos ao alto",
+            "me da tudo", "me de tudo", "isso e um roubo de verdade", "vou te roubar", "vou roubar", "perdeu perdeu",
+            "a bolsa ou a vida", "entrega tudo", "entregue tudo");
+    private static final Pattern NOT_ROBBERY = words("nao e um assalto", "nao e assalto", "nao vou te roubar");
+    private static final Pattern THREAT = words("vou te matar", "te mato", "vou te bater", "vou bater em voce",
+            "vou te quebrar", "te arrebento", "vai apanhar", "vai se arrepender", "ou voce abaixa", "ou eu",
+            "se nao abaixar", "senao eu", "vou queimar", "vou destruir", "quer morrer", "cuidado comigo",
+            "olha a espada", "vai sobrar pra voce");
+    private static final Pattern PAY = words("vim pagar", "quero pagar", "pagar o fiado", "pagar fiado",
+            "pagar a divida", "pagar minha divida", "pagar o que devo", "quitar", "acertar a conta",
+            "aqui esta o pagamento", "vou pagar o que devo", "toma o que te devo");
+    private static final Pattern CREDIT = words("fiado", "pago depois", "depois eu pago", "eu pago depois",
+            "pagar depois", "no caderninho", "me fia", "pendura", "pagar amanha", "pago amanha");
+    private static final Pattern BYE = words("tchau", "ate mais", "ate logo", "ate a proxima", "adeus",
+            "vou embora", "vou indo", "falou valeu", "fui nessa");
+    private static final Pattern INSULT = words("idiota", "burro", "burra", "imbecil", "otario", "otaria",
+            "lixo", "inutil", "feio", "feia", "trouxa", "babaca", "safado", "ladrao", "pilantra", "vagabundo",
+            "merda", "bosta", "narigudo", "estupido", "palhaco", "desgracado", "nojento");
+    private static final Pattern IRRITATING = words("abaixa logo", "anda logo", "agora mesmo", "deixa de ser",
+            "pao duro", "mao de vaca", "so um centavo", "de graca", "nao vale nada");
+    private static final Pattern BULK = words("vou levar muito", "vou levar varios", "vou levar bastante",
+            "compro muito", "compro varios", "compro bastante", "comprar muito", "comprar varios",
+            "comprar bastante", "levar tudo que", "sempre compro", "sou cliente", "cliente fiel", "compro mais",
+            "levo mais", "volto sempre", "em quantidade");
+    private static final Pattern STORY = words("sou pobre", "estou pobre", "sem dinheiro", "pouco dinheiro",
+            "minha familia", "meus filhos", "passando fome", "estou com fome", "perdi tudo", "preciso muito",
+            "me ajuda", "me ajude", "dificuldade", "um creeper explodiu");
+    private static final Pattern DISCOUNT = words("desconto", "mais barato", "abaixa", "abaixar", "faz por menos",
+            "faz um preco", "preco melhor", "melhora o preco", "negociar", "camarada", "uma forca",
+            "diminui o preco", "quebra essa");
+    private static final Pattern EXPENSIVE = words("caro", "cara demais", "carissimo", "que roubo", "um roubo",
+            "absurdo");
+    private static final Pattern PRAISE = words("bonito", "bonita", "lindo", "linda", "o melhor", "a melhor",
+            "gostei", "parabens", "excelente", "otimo", "otima", "maravilha", "incrivel", "gente boa",
+            "simpatico", "simpatica", "adoro sua", "adorei", "belo trabalho");
+    private static final Pattern THANKS = words("obrigado", "obrigada", "valeu", "agradeco");
+    private static final Pattern GREETING = words("oi", "ola", "bom dia", "boa tarde", "boa noite", "eai",
+            "e ai", "salve", "opa");
+    private static final Pattern HOW = words("tudo bem", "tudo bom", "como vai", "como voce esta", "como esta");
+    private static final Pattern WHO = words("quem e voce", "quem voce e", "seu nome", "como voce se chama");
+    private static final Pattern STOCK = words("o que voce vende", "o que vende", "o que tem", "tem o que",
+            "quais produtos", "o que voce tem", "mostra as coisas");
+    private static final Pattern PRICE = words("quanto custa", "quanto e", "qual o preco", "quanto que e",
+            "quanto ta", "quanto sai");
+
+    /** Mercadoria em português e o trecho do nome interno que ela procura. */
+    private static final String[][] ITEMS = {
+            {"pao", "bread"}, {"torta", "pumpkin_pie"}, {"biscoito", "cookie"}, {"maca", "apple"}, {"bolo", "cake"},
+            {"cenoura", "golden_carrot"}, {"melancia", "glistering_melon"}, {"bacalhau", "cod"}, {"peixe", "cod"},
+            {"salmao", "salmon"}, {"flecha", "arrow"}, {"arco", "=bow"}, {"besta", "crossbow"}, {"espada", "_sword"},
+            {"machado", "_axe"}, {"picareta", "_pickaxe"}, {"enxada", "_hoe"}, {"pa", "_shovel"},
+            {"capacete", "_helmet"}, {"peitoral", "_chestplate"}, {"armadura", "_chestplate"},
+            {"calca", "_leggings"}, {"perneira", "_leggings"}, {"bota", "_boots"}, {"escudo", "shield"},
+            {"sino", "bell"}, {"livro", "book"}, {"estante", "bookshelf"}, {"vidro", "glass"},
+            {"lanterna", "lantern"}, {"tinta", "_dye"}, {"corante", "_dye"}, {"la", "_wool"}, {"tapete", "carpet"},
+            {"cama", "_bed"}, {"quadro", "painting"}, {"pintura", "painting"}, {"bandeira", "banner"},
+            {"mapa", "map"}, {"bussola", "compass"}, {"relogio", "clock"}, {"etiqueta", "name_tag"},
+            {"perola", "ender_pearl"}, {"redstone", "redstone"}, {"lapis", "lapis"}, {"luminosa", "glowstone"},
+            {"experiencia", "experience_bottle"}, {"sela", "saddle"}, {"couro", "leather"}, {"tijolo", "brick"},
+            {"quartzo", "quartz"}, {"terracota", "terracotta"}, {"porco", "porkchop"}, {"frango", "chicken"},
+            {"ensopado", "stew"}, {"vara", "fishing_rod"}, {"tesoura", "shears"}, {"fogueira", "campfire"},
+            {"balde", "bucket"}};
+
+    private static final String[][] MATERIALS = {
+            {"ferro", "iron"}, {"diamante", "diamond"}, {"pedra", "stone"}, {"ouro", "gold"}, {"couro", "leather"},
+            {"malha", "chainmail"}, {"encantado", "enchanted"}};
+
+    /**
+     * @param results nomes internos das mercadorias, na ordem das trocas.
+     * @param askedWhichItem o villager acabou de perguntar qual mercadoria fiar.
+     * @param repeated o jogador repetiu a fala anterior.
+     */
+    public static Intent classify(String speech, List<String> results, boolean askedWhichItem, boolean repeated) {
+        String text = normalize(speech);
+        if (text.isEmpty()) return intent(Mood.NEUTRO, Topic.NAO_ENTENDI);
+        if (has(ROBBERY, text) && !has(NOT_ROBBERY, text)) return intent(Mood.ASSALTO, Topic.NENHUM);
+        if (has(THREAT, text)) return intent(Mood.AMEACADO, Topic.NENHUM);
+        if (has(PAY, text)) return new Intent(Mood.NEUTRO, Request.PAGAR, 0, Topic.NENHUM);
+        int item = item(text, results);
+        if (has(CREDIT, text) || askedWhichItem && item > 0) {
+            return new Intent(Mood.NEUTRO, Request.FIADO, item, Topic.NENHUM);
+        }
+        if (has(INSULT, text)) return intent(Mood.OFENDIDO, Topic.NENHUM);
+        if (has(BYE, text)) return new Intent(Mood.NEUTRO, Request.TCHAU, 0, Topic.NENHUM);
+        if (repeated) return intent(Mood.NEUTRO, Topic.REPETIDO);
+        if (has(IRRITATING, text)) return intent(Mood.IRRITADO, Topic.NENHUM);
+        if (has(BULK, text)) return intent(Mood.CONVENCIDO, Topic.COMPRA_GRANDE);
+        if (has(STORY, text)) return intent(Mood.AGRADADO, Topic.HISTORIA);
+        if (has(DISCOUNT, text)) return intent(Mood.AGRADADO, Topic.PEDIDO_DESCONTO);
+        if (has(EXPENSIVE, text)) return intent(Mood.NEUTRO, Topic.RECLAMACAO);
+        if (has(STOCK, text)) return intent(Mood.NEUTRO, Topic.ESTOQUE);
+        if (has(PRICE, text)) return intent(Mood.NEUTRO, Topic.PRECO);
+        if (has(PRAISE, text)) return intent(Mood.AGRADADO, Topic.ELOGIO);
+        if (has(WHO, text)) return intent(Mood.NEUTRO, Topic.QUEM_E);
+        if (has(HOW, text)) return intent(Mood.NEUTRO, Topic.COMO_VAI);
+        if (has(THANKS, text)) return intent(Mood.NEUTRO, Topic.AGRADECIMENTO);
+        if (has(GREETING, text)) return intent(Mood.NEUTRO, Topic.CUMPRIMENTO);
+        return intent(Mood.NEUTRO, Topic.NENHUM);
+    }
+
+    /** Número (1 em diante) da troca cuja mercadoria o jogador citou, ou 0. */
+    static int item(String text, List<String> results) {
+        int best = 0, bestScore = 0;
+        for (String[] entry : ITEMS) {
+            if (!Pattern.compile("\\b" + entry[0] + "(s|es)?\\b").matcher(text).find()) continue;
+            for (int i = 0; i < results.size(); i++) {
+                String path = results.get(i);
+                String key = entry[1];
+                boolean match = key.startsWith("=") ? path.equals(key.substring(1)) : ("_" + path).contains(key)
+                        || path.contains(key.startsWith("_") ? key : "_" + key) || path.startsWith(key);
+                if (!match) continue;
+                int score = 1;
+                for (String[] material : MATERIALS) {
+                    if (text.contains(material[0]) && path.contains(material[1])) score++;
+                }
+                if (score > bestScore) {
+                    best = i + 1;
+                    bestScore = score;
+                }
+            }
+        }
+        return best;
+    }
+
+    static String normalize(String text) {
+        if (text == null) return "";
+        return Normalizer.normalize(text.toLowerCase(Locale.ROOT), Normalizer.Form.NFD)
+                .replaceAll("\\p{M}", "").replaceAll("[^a-z0-9]+", " ").trim();
+    }
+
+    private static Intent intent(Mood mood, Topic topic) {
+        return new Intent(mood, Request.NENHUM, 0, topic);
+    }
+
+    private static boolean has(Pattern pattern, String text) {
+        return pattern.matcher(text).find();
+    }
+
+    private static Pattern words(String... expressions) {
+        return Pattern.compile("\\b(" + String.join("|", expressions) + ")\\b");
+    }
+
+    private IntentClassifier() {}
+}

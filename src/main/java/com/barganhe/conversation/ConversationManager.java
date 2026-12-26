@@ -8,6 +8,9 @@ import com.barganhe.ai.NegotiationBrain;
 import com.barganhe.haggle.Request;
 import com.barganhe.speech.Lines;
 import com.barganhe.speech.VoiceCache;
+import com.barganhe.speech.Topic;
+import com.barganhe.offline.OfflineBrain;
+import com.barganhe.offline.VoiceModel;
 import net.neoforged.fml.loading.FMLPaths;
 import com.barganhe.haggle.HaggleRules;
 import com.barganhe.haggle.GolemAlarm;
@@ -118,8 +121,8 @@ public final class ConversationManager {
             tell(player, "Este villager não pode conversar agora.");
             return;
         }
-        if (Config.apiKey().isEmpty()) {
-            tell(player, "Falta a chave do Gemini em config/barganhe-common.toml (no servidor).");
+        if (!Config.offline() && Config.apiKey().isEmpty()) {
+            tell(player, "Falta a chave do Gemini. Coloque a chave ou mude o modo para offline no menu (tecla K).");
             return;
         }
         BarganheVoicePlugin.reset(player.getUUID());
@@ -127,9 +130,27 @@ public final class ConversationManager {
         tell(player, "Conversando com o " + name(villager) + ". Fale no microfone do chat de voz. "
                 + "Shift + clique direito de novo para encerrar.");
         boolean fishVoice = "fish".equals(Config.voiceProvider()) && !Config.fishApiKey().isEmpty();
-        tell(player, "O que você falar durante a conversa é enviado ao Google (Gemini)"
-                + (fishVoice ? " e a resposta em voz ao Fish Audio." : "."));
+        if (Config.offline()) {
+            tell(player, "Modo offline: o que você fala é entendido no computador do servidor.");
+            prepareVoiceModel(player);
+        } else {
+            tell(player, "O que você falar durante a conversa é enviado ao Google (Gemini)"
+                    + (fishVoice ? " e a resposta em voz ao Fish Audio." : "."));
+        }
         greet(player, ACTIVE.get(player.getUUID()));
+    }
+
+    private static void prepareVoiceModel(ServerPlayer player) {
+        if (VoiceModel.state() == VoiceModel.State.PRONTO) return;
+        tell(player, "Preparando o reconhecimento de voz (na primeira vez baixa cerca de 31 MB)...");
+        MinecraftServer server = player.server;
+        VoiceModel.prepare(voiceModelFolder(), Config.MODEL_DOWNLOAD.get()).thenAccept(ok -> server.execute(() ->
+                tell(player, ok ? "Reconhecimento de voz pronto. Pode falar."
+                        : "Não consegui preparar o reconhecimento de voz (veja o log). Use /barganhe falar <texto>.")));
+    }
+
+    private static java.nio.file.Path voiceModelFolder() {
+        return FMLPaths.CONFIGDIR.get().resolve("barganhe/vosk");
     }
 
     private static void greet(ServerPlayer player, Conversation conversation) {
@@ -142,7 +163,9 @@ public final class ConversationManager {
             situation = Lines.Situation.SAUDACAO_BAIXA_HONRA;
         } else if (region.hostileToOutsiders) situation = Lines.Situation.SAUDACAO_FORASTEIRO;
         else situation = Lines.Situation.SAUDACAO;
-        String speech = line(villager, situation);
+        String speech = situation == Lines.Situation.SAUDACAO
+                ? Lines.greeting(professionId(villager), region, new java.util.Random())
+                : line(villager, situation);
         conversation.remember("Villager: " + speech);
         say(player, conversation, speech, true, brain());
     }
@@ -170,7 +193,8 @@ public final class ConversationManager {
         boolean yieldRoll = player.getRandom().nextInt(100) < Config.THREAT_YIELD_CHANCE.get();
         HaggleRules rules = Config.rules();
         HaggleRules.Deal deal = rules.current(HaggleStore.load(villager, player.getUUID()), HaggleStore.today(villager));
-        NegotiationBrain brain = brain();
+        boolean offline = Config.offline();
+        NegotiationBrain brain = offline ? new OfflineBrain() : brain();
         int honor = Config.HONOR_ENABLED.get() ? HonorStore.get(player) : 0;
         RegionalDialect.Region region = region(villager);
         boolean creditEligible = Config.HONOR_ENABLED.get() && !region.hostileToOutsiders
@@ -183,13 +207,27 @@ public final class ConversationManager {
                 lowHonor, region, Config.CANNED_LINES.get());
 
         MinecraftServer server = player.server;
-        brain.reply(context, line).whenComplete((reply, error) -> server.execute(() -> {
+        CompletableFuture<NegotiationBrain.Reply> answering = brain.reply(context, line);
+        // No modo auto, se a IA falhar (limite ou sem internet) o modo offline assume.
+        if (!offline && "auto".equalsIgnoreCase(Config.MODE.get().trim())) {
+            answering = answering.exceptionallyCompose(error -> {
+                Barganhe.LOG.warn("Gemini falhou, respondendo offline: {}", cause(error).getMessage());
+                if (line.text() == null && VoiceModel.state() != VoiceModel.State.PRONTO) {
+                    VoiceModel.prepare(voiceModelFolder(), Config.MODEL_DOWNLOAD.get());
+                    return CompletableFuture.failedFuture(cause(error));
+                }
+                server.execute(() -> warnVoice(player, "A IA falhou; respondendo no modo offline."));
+                return new OfflineBrain().reply(context, line);
+            });
+        }
+        answering.whenComplete((reply, error) -> server.execute(() -> {
             conversation.thinking = false;
             // A conversa pode ter acabado enquanto a IA respondia.
             if (ACTIVE.get(player.getUUID()) != conversation || !villager.isAlive()) return;
             if (error != null) {
-                Barganhe.LOG.warn("Falha ao falar com o Gemini: {}", error.getMessage());
-                tell(player, explain(error));
+                Barganhe.LOG.warn("Falha ao responder: {}", error.getMessage());
+                tell(player, offline ? "Não entendi sua voz agora; o reconhecimento ainda não está pronto."
+                        : explain(error));
                 return;
             }
             conversation.lastActivity = System.currentTimeMillis();
@@ -203,7 +241,7 @@ public final class ConversationManager {
         Villager villager = conversation.villager;
         String heard = line.text() != null ? line.text() : reply.heard();
         // Só ruído: não responde nem gasta rodada.
-        if (heard.isBlank()) return;
+        if (heard.isBlank()) return; // inclui ruído que o reconhecimento offline não transformou em texto
         int honor = Config.HONOR_ENABLED.get() ? HonorStore.get(player) : 0;
         RegionalDialect.Region region = region(villager);
         boolean lowHonor = Config.HONOR_ENABLED.get() && (Honor.isLow(honor) || HonorHostility.isHostile(player));
@@ -235,8 +273,8 @@ public final class ConversationManager {
         if (credit != null) situation = credit.situation();
         else if (request == Request.TCHAU) situation = Lines.Situation.DESPEDIDA;
         else if (overdue && wantsDiscount) situation = Lines.Situation.COBRANCA;
-        else if (Config.CANNED_LINES.get() && intimidation) situation = situationFor(reply.mood(), outcome, before, rules);
-        else if (reply.speech().isBlank()) situation = situationFor(reply.mood(), outcome, before, rules);
+        else if (Config.CANNED_LINES.get() && intimidation) situation = situationFor(reply, outcome, before, after, rules);
+        else if (reply.speech().isBlank()) situation = situationFor(reply, outcome, before, after, rules);
 
         boolean canned = situation != null;
         String speech = canned ? line(villager, situation) : reply.speech();
@@ -275,17 +313,38 @@ public final class ConversationManager {
         }
     }
 
-    private static Lines.Situation situationFor(Mood mood, Intimidation outcome, HaggleRules.Deal before,
-                                                HaggleRules rules) {
-        boolean closed = before.roundsUsed() >= rules.roundsPerDay();
-        return switch (mood) {
-            case AMEACADO -> outcome.discount() ? Lines.Situation.AMEACA_CEDE : Lines.Situation.AMEACA_RECUSA;
-            case ASSALTO -> Lines.Situation.ASSALTO;
-            case CONVENCIDO -> closed ? Lines.Situation.FECHADO : Lines.Situation.CONVENCIDO;
-            case AGRADADO -> closed ? Lines.Situation.FECHADO : Lines.Situation.AGRADADO;
-            case IRRITADO -> closed ? Lines.Situation.FECHADO : Lines.Situation.IRRITADO;
-            case OFENDIDO -> closed ? Lines.Situation.FECHADO : Lines.Situation.OFENDIDO;
-            case NEUTRO -> Lines.Situation.NEUTRO;
+    private static Lines.Situation situationFor(NegotiationBrain.Reply reply, Intimidation outcome,
+                                                HaggleRules.Deal before, HaggleRules.Deal after, HaggleRules rules) {
+        Mood mood = reply.mood();
+        if (mood == Mood.AMEACADO) {
+            return outcome.discount() ? Lines.Situation.AMEACA_CEDE : Lines.Situation.AMEACA_RECUSA;
+        }
+        if (mood == Mood.ASSALTO) return Lines.Situation.ASSALTO;
+        Topic topic = reply.topic();
+        if (mood == Mood.NEUTRO) {
+            return switch (topic) {
+                case CUMPRIMENTO -> Lines.Situation.CUMPRIMENTO;
+                case COMO_VAI -> Lines.Situation.COMO_VAI;
+                case QUEM_E -> Lines.Situation.QUEM_E;
+                case ESTOQUE -> Lines.Situation.ESTOQUE;
+                case PRECO -> Lines.Situation.PRECO;
+                case AGRADECIMENTO -> Lines.Situation.AGRADECIMENTO;
+                case RECLAMACAO -> Lines.Situation.RECLAMACAO;
+                case REPETIDO -> Lines.Situation.REPETIDO;
+                case NAO_ENTENDI -> Lines.Situation.NAO_ENTENDI;
+                default -> Lines.Situation.NEUTRO;
+            };
+        }
+        if (before.roundsUsed() >= rules.roundsPerDay()) return Lines.Situation.FECHADO;
+        if (mood == Mood.IRRITADO) return Lines.Situation.IRRITADO;
+        if (mood == Mood.OFENDIDO) return Lines.Situation.OFENDIDO;
+        // Só promete desconto se o preço realmente caiu.
+        if (after.percent() >= before.percent()) return Lines.Situation.NO_LIMITE;
+        return switch (topic) {
+            case ELOGIO -> Lines.Situation.ELOGIO;
+            case COMPRA_GRANDE -> Lines.Situation.COMPRA_GRANDE;
+            case HISTORIA -> Lines.Situation.HISTORIA;
+            default -> mood == Mood.CONVENCIDO ? Lines.Situation.CONVENCIDO : Lines.Situation.AGRADADO;
         };
     }
 
@@ -313,6 +372,9 @@ public final class ConversationManager {
             player.server.execute(() -> {
                 if (error != null) warnVoice(player, "Não consegui gerar a voz; sigo só com legenda.");
                 long duration = pcm == null ? 0 : BarganheVoicePlugin.play(villager, pcm);
+                if (pcm == null && villager.isAlive()) {
+                    villager.playSound(SoundEvents.VILLAGER_AMBIENT, 0.6f, villager.getVoicePitch());
+                }
                 conversation.deafUntil = System.currentTimeMillis() + (duration == 0 ? 0 : duration + 600);
             });
         });
@@ -321,8 +383,12 @@ public final class ConversationManager {
     /** Fish Audio se configurado, com o Gemini de reserva quando falta chave ou o pedido falha. */
     private static CompletableFuture<Audio.Pcm> speak(ServerPlayer player, String text, String geminiVoice,
                                                       NegotiationBrain brain, boolean canned) {
+        // Offline sem permissão para gerar: só toca o que já está guardado.
+        boolean mayGenerate = !Config.offline() || Config.OFFLINE_MAKE_VOICE.get();
         Supplier<CompletableFuture<Audio.Pcm>> gemini = () -> cached(canned,
-                "gemini|" + Config.TTS_MODEL.get() + "|" + geminiVoice, text, () -> brain.speak(text, geminiVoice));
+                "gemini|" + Config.TTS_MODEL.get() + "|" + geminiVoice, text,
+                () -> mayGenerate && !Config.apiKey().isEmpty() ? brain.speak(text, geminiVoice)
+                        : CompletableFuture.completedFuture(null));
         if (!"fish".equals(Config.voiceProvider())) return gemini.get();
         String key = Config.fishApiKey();
         if (key.isEmpty()) {
@@ -334,7 +400,8 @@ public final class ConversationManager {
         }
         String model = Config.FISH_MODEL.get(), voice = Config.FISH_VOICE.get(), language = Config.FISH_LANGUAGE.get();
         FishAudio fish = new FishAudio(key, model, voice, language, Config.FISH_LATENCY.get());
-        return cached(canned, "fish|" + model + "|" + voice + "|" + language, text, () -> fish.speak(text, geminiVoice))
+        return cached(canned, "fish|" + model + "|" + voice + "|" + language, text,
+                () -> mayGenerate ? fish.speak(text, geminiVoice) : CompletableFuture.completedFuture(null))
                 .exceptionallyCompose(error -> {
                     Barganhe.LOG.warn("Falha no Fish Audio: {}", error.getMessage());
                     Throwable cause = cause(error);
@@ -342,7 +409,7 @@ public final class ConversationManager {
                             ? (api.status == 402 ? "sem créditos ou sem acesso ao modelo (erro 402)" : "erro " + api.status)
                             : "sem resposta";
                     player.server.execute(() -> warnVoice(player, "Fish Audio falhou: " + why
-                            + ". Usando a voz do Gemini."));
+                            + "."));
                     return gemini.get();
                 });
     }
@@ -536,6 +603,10 @@ public final class ConversationManager {
         tell(player, message);
     }
 
+    private static void tell(ServerPlayer player, Component message) {
+        player.sendSystemMessage(Component.literal("[Barganhe] ").append(message).withStyle(ChatFormatting.YELLOW));
+    }
+
     private static void tell(ServerPlayer player, String message) {
         player.sendSystemMessage(Component.literal("[Barganhe] " + message).withStyle(ChatFormatting.YELLOW));
     }
@@ -549,6 +620,10 @@ public final class ConversationManager {
         String path = villager.level().getBiome(villager.blockPosition()).unwrapKey()
                 .map(key -> key.location().getPath()).orElse("");
         return RegionalDialect.forBiome(path);
+    }
+
+    private static String professionId(Villager villager) {
+        return BuiltInRegistries.VILLAGER_PROFESSION.getKey(villager.getVillagerData().getProfession()).getPath();
     }
 
     private static String profession(Villager villager) {

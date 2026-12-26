@@ -14,6 +14,10 @@ import com.barganhe.haggle.Weapon;
 import com.barganhe.haggle.Mood;
 import com.barganhe.haggle.Request;
 import com.barganhe.speech.Lines;
+import com.barganhe.speech.Topic;
+import com.barganhe.offline.IntentClassifier;
+import com.barganhe.offline.OfflineBrain;
+import com.barganhe.offline.VoiceModel;
 import com.barganhe.speech.VoiceCache;
 import java.util.Random;
 import java.util.concurrent.CompletableFuture;
@@ -269,5 +273,55 @@ class CoreTest {
             assertArrayEquals(new short[] {1, -1}, pcm.samples());
         }
         assertEquals(1, calls.get());
+    }
+
+    private static IntentClassifier.Intent understand(String text) {
+        return IntentClassifier.classify(text, List.of("bread", "iron_sword", "diamond_sword", "enchanted_book"), false, false);
+    }
+
+    @Test
+    void offlineUnderstandsCommonSpeech() {
+        assertEquals(Mood.ASSALTO, understand("Isso é um assalto!").mood());
+        assertEquals(Mood.AMEACADO, understand("abaixa o preço senão eu te mato").mood());
+        assertEquals(Mood.OFENDIDO, understand("seu idiota").mood());
+        assertEquals(Mood.AGRADADO, understand("faz um desconto pra mim").mood());
+        assertEquals(Mood.CONVENCIDO, understand("vou levar vários, sou cliente fiel").mood());
+        assertEquals(Topic.RECLAMACAO, understand("que roubo, muito caro").topic());
+        assertEquals(Topic.CUMPRIMENTO, understand("bom dia").topic());
+        assertEquals(Request.PAGAR, understand("vim pagar o fiado").request());
+        assertEquals(Request.TCHAU, understand("tchau, até mais").request());
+        IntentClassifier.Intent bread = understand("me vende um pão fiado");
+        assertEquals(Request.FIADO, bread.request());
+        assertEquals(1, bread.item());
+        assertEquals(3, understand("quero a espada de diamante fiado").item());
+        assertEquals(2, IntentClassifier.classify("a de ferro, a espada",
+                List.of("bread", "iron_sword"), true, false).item());
+        assertEquals(Mood.NEUTRO, IntentClassifier.classify("faz um desconto", List.of(), false, true).mood());
+    }
+
+    @Test
+    void offlineBrainReadsTradesFromContext() {
+        var context = new NegotiationBrain.VillagerContext("farmer", "alegre",
+                List.of("1) cobra 20 wheat por 1 emerald", "2) cobra 1 emerald por 6 bread"), 0, 5,
+                List.of("Villager: " + Lines.Situation.FIADO_QUAL.variants.get(0)), "pt", false, "arma", 50, true,
+                false, RegionalDialect.Region.PLAINS);
+        var reply = OfflineBrain.understand(context, "o pão");
+        assertEquals(Request.FIADO, reply.request());
+        assertEquals(2, reply.item());
+        assertEquals("", reply.speech());
+    }
+
+    /** Roda só onde o modelo foi baixado (GitHub Actions); os áudios são de voz sintética. */
+    @Test
+    void offlineSpeechRecognitionRuns() throws Exception {
+        String model = System.getenv("BARGANHE_VOSK_TESTE"), audios = System.getenv("BARGANHE_FALAS_TESTE");
+        org.junit.jupiter.api.Assumptions.assumeTrue(model != null && audios != null);
+        assertTrue(VoiceModel.prepare(java.nio.file.Path.of(model), false).join(), "modelo não carregou");
+        for (String name : List.of("desconto", "fiado", "assalto")) {
+            Audio.Pcm pcm = Audio.decode(java.nio.file.Files.readAllBytes(java.nio.file.Path.of(audios, name + ".wav")), 22050);
+            String text = VoiceModel.transcribe(Audio.resample(pcm.samples(), pcm.rate(), 16000)).join();
+            System.out.println("VOZ-TESTE " + name + ": " + text);
+            assertFalse(text.isBlank());
+        }
     }
 }

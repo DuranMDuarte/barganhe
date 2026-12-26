@@ -3,6 +3,7 @@ package com.barganhe.ai;
 import com.barganhe.audio.Audio;
 import com.barganhe.haggle.Mood;
 import com.barganhe.haggle.Request;
+import com.barganhe.speech.Topic;
 import com.barganhe.region.RegionalDialect;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
@@ -30,7 +31,7 @@ public interface NegotiationBrain {
     record PlayerLine(byte[] wav, String text) {}
 
     /** speech vazia = o jogo usa uma fala pronta. item = número da troca pedida fiado (0 = não disse). */
-    record Reply(String heard, String speech, Mood mood, Request request, int item) {}
+    record Reply(String heard, String speech, Mood mood, Request request, int item, Topic topic) {}
 
     CompletableFuture<Reply> reply(VillagerContext context, PlayerLine line);
 

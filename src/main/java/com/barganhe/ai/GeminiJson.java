@@ -3,6 +3,7 @@ package com.barganhe.ai;
 import com.barganhe.audio.Audio;
 import com.barganhe.haggle.Mood;
 import com.barganhe.haggle.Request;
+import com.barganhe.speech.Topic;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -45,6 +46,7 @@ public final class GeminiJson {
                 Nunca invente uma fala que não ouviu.
                 Em "pedido": FIADO se ele quer levar agora e pagar depois (ou está respondendo qual mercadoria
                 quer fiado); PAGAR se quer quitar o que deve; TCHAU se está se despedindo; senão NENHUM.
+                Em "assunto": o que melhor descreve a fala, para o jogo escolher uma resposta pronta.
                 Em "item": o número da troca que ele quer fiado, ou 0 se não disse qual. Quem decide se há
                 fiado é o jogo, não você.
                 %s
@@ -94,6 +96,11 @@ public final class GeminiJson {
         request.add("enum", requests);
         properties.add("pedido", request);
         properties.add("item", object("type", "INTEGER"));
+        JsonObject topic = object("type", "STRING");
+        JsonArray topics = new JsonArray();
+        for (Topic t : Topic.values()) topics.add(t.name());
+        topic.add("enum", topics);
+        properties.add("assunto", topic);
 
         JsonObject schema = object("type", "OBJECT");
         schema.add("properties", properties);
@@ -103,6 +110,7 @@ public final class GeminiJson {
         required.add("humor");
         required.add("pedido");
         required.add("item");
+        required.add("assunto");
         schema.add("required", required);
 
         JsonObject generation = object("responseMimeType", "application/json");
@@ -129,7 +137,8 @@ public final class GeminiJson {
         String heard = string(json, "ouvido");
         int item = json.has("item") && !json.get("item").isJsonNull() ? json.get("item").getAsInt() : 0;
         return new NegotiationBrain.Reply(heard, speech, Mood.parse(string(json, "humor")),
-                Request.parse(string(json, "pedido")), item);
+                Request.parse(string(json, "pedido")), item,
+                Topic.parse(string(json, "assunto")));
     }
 
     public static JsonObject speechRequest(String model, String text, String voice) {

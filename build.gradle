@@ -9,6 +9,7 @@ base { archivesName = "barganhe-neoforge-${minecraft_version}" }
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 
 repositories {
+    mavenCentral()
     maven { url = 'https://maven.maxhenkel.de/repository/public' }
     exclusiveContent {
         forRepository { maven { url = 'https://api.modrinth.com/maven' } }
@@ -33,6 +34,13 @@ neoForge {
 }
 
 dependencies {
+    // Reconhecimento de voz offline, embutido no .jar. O JNA já vem com o Minecraft.
+    def vosk = implementation('com.alphacephei:vosk') {
+        version { strictly '[0.3.45,0.4)'; prefer '0.3.45' }
+        transitive = false
+    }
+    jarJar vosk
+    additionalRuntimeClasspath('com.alphacephei:vosk:0.3.45') { transitive = false }
     compileOnly "de.maxhenkel.voicechat:voicechat-api:${voicechat_api_version}"
     runtimeOnly "maven.modrinth:simple-voice-chat:${voicechat_mod_version}"
     testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
@@ -40,4 +48,7 @@ dependencies {
 }
 
 tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
-test { useJUnitPlatform() }
+test {
+    useJUnitPlatform()
+    testLogging { showStandardStreams = true }
+}

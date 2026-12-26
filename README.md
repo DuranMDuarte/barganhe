@@ -20,6 +20,15 @@ Em servidor, o Simple Voice Chat usa a porta UDP 24454, que precisa estar libera
 
 As chaves nunca são enviadas aos clientes nem aparecem no menu in-game; ficam somente no servidor (ou no seu próprio arquivo de configuração). Não compartilhe o `barganhe-common.toml`.
 
+## Modo offline
+
+O villager funciona **sem IA**: entende sua voz no próprio computador (reconhecimento Vosk em português) e responde com falas prontas.
+
+- Em `geral.modo` (menu, aba Geral): `auto` (padrão) usa a IA se houver chave do Gemini e, se ela falhar, responde offline; `offline` nunca chama a IA; `ia` só IA.
+- No primeiro uso o mod baixa o modelo de voz (cerca de 31 MB) de alphacephei.com para `config/barganhe/vosk`.
+- Offline ele entende pedidos de desconto, elogios, argumento de quantidade, histórias tristes, reclamação de preço, insultos, ameaças, assaltos, fiado, pagamento, cumprimentos e despedidas. Conversa livre só com a IA.
+- Voz: se houver chave do Fish Audio ou do Gemini, o áudio de cada fala pronta é gerado uma vez e guardado. Com `offline.gerar_voz = false`, ou sem chave, só toca o que já está guardado; o resto sai como legenda.
+
 ## Menu de configurações no jogo
 
 Abra de qualquer uma destas formas:
@@ -157,4 +166,4 @@ Durante uma conversa, sua voz é enviada ao Google (Gemini). A resposta escrita 
 
 ## Próximos passos
 
-- Modo offline com respostas pré-definidas.
+- Melhorar o que o modo offline entende.

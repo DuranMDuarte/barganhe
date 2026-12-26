@@ -7,6 +7,8 @@ import com.barganhe.haggle.HaggleStore;
 import com.barganhe.speech.Lines;
 import java.util.ArrayList;
 import java.util.List;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.item.ItemStack;
@@ -16,10 +18,10 @@ import net.minecraft.world.item.trading.MerchantOffer;
 /** Fiado: jogador de honra alta leva uma mercadoria e paga depois. Tudo é pedido na conversa. */
 public final class CreditService {
     /** situation = fala pronta do villager; message = detalhes para o chat. */
-    public record Result(boolean ok, Lines.Situation situation, String message) {}
+    public record Result(boolean ok, Lines.Situation situation, Component message) {}
 
     private static Result no(Lines.Situation situation, String message) {
-        return new Result(false, situation, message);
+        return new Result(false, situation, Component.literal(message));
     }
 
     /** @param item número da troca (1 em diante); 0 = o jogador não disse qual. */
@@ -29,7 +31,8 @@ public final class CreditService {
         }
         CreditStore.Debt existing = CreditStore.load(villager, player.getUUID());
         if (existing != null) {
-            return no(Lines.Situation.FIADO_DIVIDA_ABERTA, "Você já deve " + describe(existing) + " a este villager.");
+            return new Result(false, Lines.Situation.FIADO_DIVIDA_ABERTA,
+                    text("Você já deve ").append(describe(existing)).append(" a este villager."));
         }
         if (ConversationManager.region(villager).hostileToOutsiders) {
             return no(Lines.Situation.FIADO_FORASTEIRO, "Esta vila não vende fiado para forasteiros.");
@@ -47,9 +50,12 @@ public final class CreditService {
             List<MerchantOffer> options = villager.getOffers().stream().filter(CreditService::sellable).toList();
             if (options.size() == 1) chosen = options.get(0);
             if (options.size() > 1) {
-                List<String> names = new ArrayList<>();
-                for (MerchantOffer offer : options) names.add(offer.getResult().getHoverName().getString());
-                return no(Lines.Situation.FIADO_QUAL, "Fiado disponível: " + String.join(", ", names) + ".");
+                MutableComponent names = text("Fiado disponível: ");
+                for (int i = 0; i < options.size(); i++) {
+                    if (i > 0) names.append(", ");
+                    names.append(options.get(i).getResult().getHoverName());
+                }
+                return new Result(false, Lines.Situation.FIADO_QUAL, names);
             }
         }
         if (chosen == null) return no(Lines.Situation.FIADO_SEM_ESTOQUE, "Isso não está disponível para fiado agora.");
@@ -60,15 +66,16 @@ public final class CreditService {
         first = first.copyWithCount(Math.max(1, first.getCount() + HaggleRules.priceDiff(first.getCount(), percent)));
         ItemStack second = chosen.getCostB().copy();
         ItemStack result = chosen.assemble();
-        String bought = describe(result);
+        Component bought = describe(result);
 
         long due = HaggleStore.today(villager) + Config.CREDIT_DAYS.get();
         CreditStore.Debt debt = new CreditStore.Debt(first, second, due, false);
         chosen.increaseUses();
         CreditStore.save(villager, player.getUUID(), debt);
         if (!player.getInventory().add(result)) player.drop(result, false);
-        return new Result(true, Lines.Situation.FIADO_DADO, "Você levou " + bought + " fiado e deve "
-                + describe(debt) + ". Prazo: " + Config.CREDIT_DAYS.get() + " dia(s) do jogo.");
+        return new Result(true, Lines.Situation.FIADO_DADO, text("Você levou ").append(bought)
+                .append(" fiado e deve ").append(describe(debt))
+                .append(". Prazo: " + Config.CREDIT_DAYS.get() + " dia(s) do jogo."));
     }
 
     public static Result pay(ServerPlayer player, Villager villager) {
@@ -86,8 +93,8 @@ public final class CreditService {
         for (ItemStack cost : owed) {
             int have = inventory.clearOrCountMatchingItems(s -> s.is(cost.getItem()), 0, craft);
             if (have < cost.getCount()) {
-                return no(Lines.Situation.PAGAR_SEM_ITENS,
-                        "Para quitar você precisa de " + describe(debt) + " (falta " + cost.getHoverName().getString() + ").");
+                return new Result(false, Lines.Situation.PAGAR_SEM_ITENS, text("Para quitar você precisa de ")
+                        .append(describe(debt)).append(" (falta ").append(cost.getHoverName()).append(")."));
             }
         }
         for (ItemStack cost : owed) {
@@ -97,7 +104,7 @@ public final class CreditService {
         // Limitado por dia, senão pegar e pagar em sequência encheria a honra.
         int gain = Config.HONOR_PAY_DEBT_GAIN.get();
         HonorService.changeCapped(player, "fiado", gain, gain, "Você pagou o fiado");
-        return new Result(true, Lines.Situation.PAGO, "Fiado pago (" + describe(debt) + ").");
+        return new Result(true, Lines.Situation.PAGO, text("Fiado pago (").append(describe(debt)).append(")."));
     }
 
     /** Cobra a honra uma única vez quando o prazo estoura. @return true se cobrou agora. */
@@ -121,13 +128,17 @@ public final class CreditService {
                 && !offer.getBaseCostA().isEmpty();
     }
 
-    private static String describe(CreditStore.Debt debt) {
-        String text = describe(debt.first());
-        return debt.second().isEmpty() ? text : text + " e " + describe(debt.second());
+    private static MutableComponent text(String value) {
+        return Component.literal(value);
     }
 
-    private static String describe(ItemStack stack) {
-        return stack.getCount() + " " + stack.getHoverName().getString();
+    private static Component describe(CreditStore.Debt debt) {
+        MutableComponent out = text("").append(describe(debt.first()));
+        return debt.second().isEmpty() ? out : out.append(" e ").append(describe(debt.second()));
+    }
+
+    private static Component describe(ItemStack stack) {
+        return text(stack.getCount() + " ").append(stack.getHoverName());
     }
 
     private CreditService() {}

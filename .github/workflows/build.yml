@@ -18,6 +18,18 @@ jobs:
         with: { distribution: temurin, java-version: '21' }
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: '8.14.3' }
+      # Modelo e áudios sintéticos só para testar o reconhecimento de voz offline.
+      - name: Preparar teste de voz
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq espeak-ng
+          curl -sSLf -o /tmp/model.zip https://alphacephei.com/vosk/models/vosk-model-small-pt-0.3.zip
+          unzip -q /tmp/model.zip -d /tmp/vosk
+          mkdir /tmp/falas
+          espeak-ng -v pt-br -s 140 -w /tmp/falas/desconto.wav "pode fazer um desconto"
+          espeak-ng -v pt-br -s 140 -w /tmp/falas/fiado.wav "me vende um pão fiado"
+          espeak-ng -v pt-br -s 140 -w /tmp/falas/assalto.wav "isso é um assalto"
+          echo "BARGANHE_VOSK_TESTE=/tmp/vosk" >> "$GITHUB_ENV"
+          echo "BARGANHE_FALAS_TESTE=/tmp/falas" >> "$GITHUB_ENV"
       - name: Compilar, testar e rodar testes dentro do jogo
         run: |
           set -o pipefail
@@ -31,6 +43,9 @@ jobs:
         run: |
           mkdir out
           tail -n 400 build.log > out/build.log
+          grep -E "VOZ-TESTE" build.log > out/voz.log || true
+          unzip -l build/libs/*.jar > out/jar.txt || true
+          unzip -p build/libs/*.jar 'META-INF/jarjar/vosk*.jar' > /tmp/v.jar 2>/dev/null && unzip -l /tmp/v.jar >> out/jar.txt || true
           echo "${{ job.status }} ${{ github.sha }}" > out/status.txt
           cp build/libs/*.jar out/ 2>/dev/null || true
           cd out

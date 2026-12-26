@@ -44,10 +44,20 @@ public final class Config {
     public static final ModConfigSpec.IntValue CREDIT_DAYS;
     public static final ModConfigSpec.IntValue HONOR_DEFAULT_LOSS;
     public static final ModConfigSpec.BooleanValue CANNED_LINES;
+    public static final ModConfigSpec.ConfigValue<String> MODE;
+    public static final ModConfigSpec.BooleanValue MODEL_DOWNLOAD;
+    public static final ModConfigSpec.BooleanValue OFFLINE_MAKE_VOICE;
 
     static {
         ModConfigSpec.Builder b = new ModConfigSpec.Builder();
-        b.push("gemini");
+        b.push("geral");
+        MODE = b.comment("auto = usa a IA se houver chave do Gemini, senão offline; ia; offline.").define("modo", "auto");
+        b.pop().push("offline");
+        MODEL_DOWNLOAD = b.comment("Baixa o modelo de reconhecimento de voz (cerca de 31 MB) no primeiro uso.",
+                "Para instalar à mão, extraia o modelo em config/barganhe/vosk.").define("baixar_modelo", true);
+        OFFLINE_MAKE_VOICE = b.comment("No modo offline, gera uma vez o áudio das falas que faltam (se houver chave",
+                "de voz). false = só usa o que já está guardado.").define("gerar_voz", true);
+        b.pop().push("gemini");
         API_KEY = b.comment("Chave gratuita criada em https://aistudio.google.com/apikey",
                 "Se ficar vazia, o mod usa a variável de ambiente GEMINI_API_KEY.",
                 "Não compartilhe este arquivo.").define("chave", "");
@@ -133,6 +143,11 @@ public final class Config {
         if (!key.isEmpty()) return key;
         String env = System.getenv("GEMINI_API_KEY");
         return env == null ? "" : env.trim();
+    }
+
+    public static boolean offline() {
+        String mode = MODE.get().trim().toLowerCase(Locale.ROOT);
+        return mode.equals("offline") || !mode.equals("ia") && apiKey().isEmpty();
     }
 
     public static String fishApiKey() {
