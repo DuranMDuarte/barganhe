@@ -288,6 +288,7 @@ public final class BarganheGameTests {
         Config.MODE.set("offline");
         Villager villager = helper.spawn(EntityType.VILLAGER, new BlockPos(1, 2, 1));
         villager.setVillagerData(villager.getVillagerData().setProfession(VillagerProfession.FARMER));
+        villager.setNoAi(true); // sem posto de trabalho ele perderia a profissão enquanto o áudio é reconhecido
         villager.getOffers().clear();
         villager.getOffers().add(new MerchantOffer(new ItemCost(Items.EMERALD, 10), new ItemStack(Items.BREAD), 16, 1, 0.05f));
         ServerPlayer player = helper.makeMockServerPlayerInLevel();
@@ -301,7 +302,8 @@ public final class BarganheGameTests {
         ConversationManager.onVoice(player, wav);
         helper.succeedWhen(() -> {
             int percent = HaggleStore.load(villager, player.getUUID()).percent();
-            helper.assertTrue(percent < 0, "o villager não respondeu ao pedido de desconto (conversando="
+            helper.assertTrue(percent < 0, "o villager não respondeu ao pedido de desconto (profissão=" + villager.getVillagerData().getProfession()
+                    + ", conversando="
                     + ConversationManager.isTalking(player.getUUID()) + ", ouvido="
                     + ConversationManager.lastHeard(player.getUUID()) + ")");
             Config.MODE.set(mode);
