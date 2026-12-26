@@ -59,7 +59,7 @@ public final class VoiceModel {
                 state = State.PRONTO;
                 return true;
             } catch (Throwable e) { // inclui falta da biblioteca nativa no sistema
-                LOG.warn("Reconhecimento de voz offline indisponível: {}", e.toString());
+                LOG.warn("Reconhecimento de voz offline indisponível", e);
                 state = State.FALHOU;
                 return false;
             }

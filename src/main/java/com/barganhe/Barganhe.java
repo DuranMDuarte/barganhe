@@ -27,6 +27,7 @@ public final class Barganhe {
         BarganheSounds.register(modBus);
         NeoForge.EVENT_BUS.register(ConversationManager.class);
         NeoForge.EVENT_BUS.register(HonorEvents.class);
+        NeoForge.EVENT_BUS.register(com.barganhe.offline.Autoteste.class);
         if (FMLEnvironment.dist == Dist.CLIENT) {
             BarganheClient.init(modBus, container);
         }

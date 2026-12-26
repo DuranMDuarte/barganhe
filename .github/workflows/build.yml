@@ -55,6 +55,9 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: success()
         with: { name: barganhe, path: build/libs/*.jar }
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with: { name: falas, path: /tmp/falas }
       # Publica o .jar e o log no branch "build", para baixar sem precisar compilar.
       - name: Publicar no branch build
         if: always() && github.event_name != 'pull_request'
@@ -72,3 +75,51 @@ jobs:
           git config user.email github-actions@users.noreply.github.com
           git add . && git commit -qm "build ${{ github.sha }}"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" build
+
+  # Instala um servidor NeoForge de verdade, coloca o .jar e reconhece os áudios dentro dele.
+  servidor:
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { nome: linux, os: ubuntu-latest, pasta: srv }
+          - { nome: windows, os: windows-latest, pasta: srv }
+          - { nome: windows-acento, os: windows-latest, pasta: "João da Silva" }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '21' }
+      - uses: actions/download-artifact@v4
+        with: { name: barganhe, path: jar }
+      - uses: actions/download-artifact@v4
+        with: { name: falas, path: falas }
+      - name: Rodar no servidor
+        shell: bash
+        run: |
+          S="${{ matrix.pasta }}"
+          mkdir -p "$S/mods"
+          curl -sSLf -o installer.jar https://maven.neoforged.net/releases/net/neoforged/neoforge/21.1.268/neoforge-21.1.268-installer.jar
+          java -jar installer.jar --installServer "$S" > install.log
+          cp jar/*.jar "$S/mods/"
+          curl -sSLf -o "$S/mods/voicechat.jar" https://api.modrinth.com/maven/maven/modrinth/simple-voice-chat/neoforge-1.21.1-2.6.20/simple-voice-chat-neoforge-1.21.1-2.6.20.jar
+          echo eula=true > "$S/eula.txt"
+          export BARGANHE_AUTOTESTE="$PWD/falas"
+          if [ "$RUNNER_OS" = Windows ]; then A=win_args.txt; export BARGANHE_AUTOTESTE="$(cygpath -w "$PWD/falas")"; else A=unix_args.txt; fi
+          cd "$S"
+          timeout 420 java @libraries/net/neoforged/neoforge/21.1.268/$A nogui > ../servidor.log 2>&1 || echo "saiu com $?" >> ../servidor.log
+          cd ..
+          grep -E "AUTOTESTE|barganhe|vosk|Exception|Error|Caused by|^\s+at " servidor.log | head -150 > resumo.log || true
+          cat resumo.log
+      - name: Publicar o resultado
+        if: always()
+        shell: bash
+        run: |
+          mkdir out && cp resumo.log out/ 2>/dev/null || tail -n 200 servidor.log > out/resumo.log
+          cd out
+          git init -q -b diag
+          git config user.name github-actions
+          git config user.email github-actions@users.noreply.github.com
+          git add . && git commit -qm "diag ${{ github.sha }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" diag:diag-${{ matrix.nome }}
