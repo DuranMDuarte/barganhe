@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.9.2] - 2026-12-26
+
+### Adicionado
+
+- Falas próprias para villagers desempregados e bobos, sem assunto de vendas.
+- Comando `/barganhe diagnostico`.
+
+### Corrigido
+
+- Com o chat limpo e sem voz, a resposta aparece num balão sobre o villager (antes não aparecia).
+- Áudio sem palavras reconhecidas agora recebe um "não entendi".
+- O microfone não fica mais ignorado por até 20 s enquanto a voz é gerada.
+- Conversa neutra não gasta mais as falas de barganha do dia.
+- Versão mostrada na lista de mods.
+
 ## [0.9.1] - 2026-12-26
 
 ### Adicionado

@@ -4,6 +4,7 @@ import com.barganhe.audio.Audio;
 import com.barganhe.haggle.Mood;
 import com.barganhe.haggle.Request;
 import com.barganhe.speech.Topic;
+import com.barganhe.speech.Lines;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -25,6 +26,7 @@ public final class GeminiJson {
                 Região e fala regional: %s
                 Responda em %s, no personagem, em no máximo duas frases curtas, sem emojis.
 
+                %s
                 Classifique sua reação à fala do jogador no campo "humor":
                 CONVENCIDO: bom argumento, proposta de compra em quantidade, história convincente ou elogio caprichado.
                 AGRADADO: pediu desconto com educação, deu qualquer motivo, elogiou ou foi simpático.
@@ -56,13 +58,21 @@ public final class GeminiJson {
                 c.robbed() ? " Você já foi assaltado hoje e não tem mais nada para entregar." : "",
                 Honor.prompt(c.honor(), c.creditEligible()),
                 c.lowHonor() ? "\nHonra muito baixa: trate o jogador com desprezo e xingue-o durante toda a conversa." : "",
-                c.region() == null ? "" : c.region().prompt(), c.language(), c.weaponScript(),
+                c.region() == null ? "" : c.region().prompt(), c.language(), jobless(c), c.weaponScript(),
                 c.cannedLines() ? """
                 Para economizar, o jogo tem falas prontas. Deixe "resposta" vazia quando a fala do jogador for
                 corriqueira: cumprimento, pedido simples de desconto, elogio curto, insistência, insulto, ameaça,
                 assalto, fiado, pagamento ou despedida. Escreva "resposta" só quando ele fizer uma pergunta,
                 contar uma história ou der um argumento específico que mereça réplica.""" : "",
                 String.join("\n", c.history()));
+    }
+
+    private static String jobless(NegotiationBrain.VillagerContext c) {
+        String profession = c.profession().split(",")[0];
+        return Lines.isJobless(profession)
+                ? "Você está desempregado e não vende nada. NUNCA fale de vendas, compras, preços, descontos, "
+                        + "trocas, mercadorias ou fiado; só converse sobre a vida na vila."
+                : "";
     }
 
     public static JsonObject chatRequest(NegotiationBrain.VillagerContext context, NegotiationBrain.PlayerLine line) {

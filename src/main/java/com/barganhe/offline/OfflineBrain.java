@@ -2,6 +2,9 @@ package com.barganhe.offline;
 
 import com.barganhe.ai.NegotiationBrain;
 import com.barganhe.audio.Audio;
+import com.barganhe.haggle.Mood;
+import com.barganhe.haggle.Request;
+import com.barganhe.speech.Topic;
 import com.barganhe.speech.Lines;
 import java.util.ArrayList;
 import java.util.List;
@@ -18,7 +21,9 @@ public final class OfflineBrain implements NegotiationBrain {
         CompletableFuture<String> heard = line.text() != null
                 ? CompletableFuture.completedFuture(line.text())
                 : VoiceModel.transcribe(Audio.decode(line.wav(), 16000).samples());
-        return heard.thenApply(text -> understand(context, text));
+        // Houve voz (o filtro de volume já passou) mas nenhuma palavra: o villager avisa em vez de ignorar.
+        return heard.thenApply(text -> text.isBlank() ? new Reply("...", "", Mood.NEUTRO, Request.NENHUM, 0,
+                Topic.NAO_ENTENDI) : understand(context, text));
     }
 
     public static Reply understand(VillagerContext context, String text) {

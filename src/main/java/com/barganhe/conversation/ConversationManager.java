@@ -61,6 +61,7 @@ import net.minecraft.world.inventory.MerchantMenu;
 import net.minecraft.world.item.trading.MerchantOffer;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
+import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerContainerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
@@ -77,6 +78,9 @@ public final class ConversationManager {
     private static final Map<UUID, Long> LAST_VOICE_WARNING = new ConcurrentHashMap<>();
     private static VoiceCache voiceCache;
     private static int debtScan;
+    /** Para o /barganhe diagnostico: até onde a última fala de cada jogador chegou. */
+    private static final Map<UUID, String> LAST_HEARD = new ConcurrentHashMap<>();
+    private static final Map<UUID, Long> LAST_AUDIO = new ConcurrentHashMap<>();
 
     /** Seguro para chamar de qualquer thread. */
     public static boolean isTalking(UUID player) {
@@ -134,6 +138,9 @@ public final class ConversationManager {
         if (Config.offline()) {
             tell(player, "Modo offline: o que você fala é entendido no computador do servidor.");
             prepareVoiceModel(player);
+            if (Config.CLEAN_CHAT.get() && VoiceModel.state() != VoiceModel.State.PRONTO) {
+                SpeechBubbles.show(villager, "(preparando o reconhecimento de voz...)");
+            }
         } else {
             tell(player, "O que você falar durante a conversa é enviado ao Google (Gemini)"
                     + (fishVoice ? " e a resposta em voz ao Fish Audio." : "."));
@@ -159,7 +166,10 @@ public final class ConversationManager {
         CreditService.penalizeIfOverdue(player, villager);
         RegionalDialect.Region region = region(villager);
         Lines.Situation situation;
-        if (CreditService.isOverdue(player, villager)) situation = Lines.Situation.COBRANCA;
+        if (Lines.isJobless(professionId(villager))) {
+            situation = Config.HONOR_ENABLED.get() && Honor.isLow(HonorStore.get(player))
+                    ? Lines.Situation.SEM_OFICIO_DESCONFIADO : Lines.Situation.SEM_OFICIO_SAUDACAO;
+        } else if (CreditService.isOverdue(player, villager)) situation = Lines.Situation.COBRANCA;
         else if (Config.HONOR_ENABLED.get() && Honor.isLow(HonorStore.get(player))) {
             situation = Lines.Situation.SAUDACAO_BAIXA_HONRA;
         } else if (region.hostileToOutsiders) situation = Lines.Situation.SAUDACAO_FORASTEIRO;
@@ -173,6 +183,7 @@ public final class ConversationManager {
 
     /** Fala captada pelo microfone (já no thread do servidor). */
     public static void onVoice(ServerPlayer player, byte[] wav) {
+        LAST_AUDIO.put(player.getUUID(), System.currentTimeMillis());
         submit(player, new NegotiationBrain.PlayerLine(wav, null));
     }
 
@@ -227,8 +238,10 @@ public final class ConversationManager {
             if (ACTIVE.get(player.getUUID()) != conversation || !villager.isAlive()) return;
             if (error != null) {
                 Barganhe.LOG.warn("Falha ao responder: {}", error.getMessage());
-                tell(player, offline ? "Não entendi sua voz agora; o reconhecimento ainda não está pronto."
-                        : explain(error));
+                String why = offline ? "Não entendi sua voz agora; o reconhecimento ainda não está pronto."
+                        : explain(error);
+                tell(player, why);
+                if (Config.CLEAN_CHAT.get()) SpeechBubbles.show(villager, "(" + why + ")");
                 return;
             }
             conversation.lastActivity = System.currentTimeMillis();
@@ -242,13 +255,16 @@ public final class ConversationManager {
         Villager villager = conversation.villager;
         String heard = line.text() != null ? line.text() : reply.heard();
         // Só ruído: não responde nem gasta rodada.
-        if (heard.isBlank()) return; // inclui ruído que o reconhecimento offline não transformou em texto
+        if (heard.isBlank()) return;
+        LAST_HEARD.put(player.getUUID(), heard);
+        boolean jobless = Lines.isJobless(professionId(villager));
         int honor = Config.HONOR_ENABLED.get() ? HonorStore.get(player) : 0;
         RegionalDialect.Region region = region(villager);
         boolean lowHonor = Config.HONOR_ENABLED.get() && (Honor.isLow(honor) || HonorHostility.isHostile(player));
         boolean intimidation = reply.mood() == Mood.AMEACADO || reply.mood() == Mood.ASSALTO;
         // Sob ameaça não se conversa sobre fiado nem despedida.
-        Request request = intimidation ? Request.NENHUM : reply.request();
+        Request request = intimidation || jobless && reply.request() != Request.TCHAU
+                ? Request.NENHUM : reply.request();
 
         HaggleRules rules = Config.rules();
         long today = HaggleStore.today(villager);
@@ -257,7 +273,9 @@ public final class ConversationManager {
         boolean overdue = CreditService.isOverdue(player, villager);
         boolean wantsDiscount = reply.mood() == Mood.CONVENCIDO || reply.mood() == Mood.AGRADADO;
         // Pedidos (fiado, pagar, tchau) não mexem no preço nem gastam rodada.
-        boolean unchanged = request != Request.NENHUM || intimidation && !outcome.discount()
+        // Conversa neutra e desempregados não gastam rodada de barganha.
+        boolean unchanged = jobless || reply.mood() == Mood.NEUTRO || request != Request.NENHUM
+                || intimidation && !outcome.discount()
                 || overdue && wantsDiscount;
         HaggleRules.Deal after = unchanged ? before
                 : rules.apply(before, reply.mood(), today, honor, region.discountScale, region.offenseScale);
@@ -271,7 +289,11 @@ public final class ConversationManager {
 
         // Fiado, ameaça e despedida têm resultado decidido pelo jogo: a fala pronta nunca o contradiz.
         Lines.Situation situation = null;
-        if (credit != null) situation = credit.situation();
+        if (jobless) {
+            if (reply.speech().isBlank() || Config.CANNED_LINES.get() && intimidation) {
+                situation = joblessSituation(reply);
+            }
+        } else if (credit != null) situation = credit.situation();
         else if (request == Request.TCHAU) situation = Lines.Situation.DESPEDIDA;
         else if (overdue && wantsDiscount) situation = Lines.Situation.COBRANCA;
         else if (Config.CANNED_LINES.get() && intimidation) situation = situationFor(reply, outcome, before, after, rules);
@@ -294,7 +316,7 @@ public final class ConversationManager {
             tell(player, (after.percent() < before.percent() ? "O preço melhorou: " : "O preço piorou: ") + total);
         }
         if (request == Request.NENHUM) react(villager, reply.mood());
-        if (intimidation && !outcome.discount()) {
+        if (!jobless && intimidation && !outcome.discount()) {
             tell(player, weapon == Weapon.NENHUMA ? "Ele não se intimidou: você está sem arma."
                     : "Ele não se intimidou com essa arma fraca.");
         }
@@ -314,6 +336,26 @@ public final class ConversationManager {
         } else if (request == Request.TCHAU) {
             end(player, "Conversa encerrada.");
         }
+    }
+
+    private static Lines.Situation joblessSituation(NegotiationBrain.Reply reply) {
+        if (reply.mood() == Mood.AMEACADO) return Lines.Situation.SEM_OFICIO_AMEACA;
+        if (reply.mood() == Mood.ASSALTO) return Lines.Situation.SEM_OFICIO_ASSALTO;
+        if (reply.mood() == Mood.OFENDIDO) return Lines.Situation.SEM_OFICIO_OFENDIDO;
+        if (reply.mood() == Mood.IRRITADO) return Lines.Situation.SEM_OFICIO_IRRITADO;
+        if (reply.request() == Request.TCHAU) return Lines.Situation.SEM_OFICIO_DESPEDIDA;
+        if (reply.request() != Request.NENHUM) return Lines.Situation.SEM_OFICIO_PEDIDO;
+        return switch (reply.topic()) {
+            case COMO_VAI -> Lines.Situation.SEM_OFICIO_COMO_VAI;
+            case QUEM_E -> Lines.Situation.SEM_OFICIO_QUEM;
+            case ELOGIO -> Lines.Situation.SEM_OFICIO_ELOGIO;
+            case AGRADECIMENTO -> Lines.Situation.SEM_OFICIO_OBRIGADO;
+            case ESTOQUE, PRECO, PEDIDO_DESCONTO, COMPRA_GRANDE, RECLAMACAO -> Lines.Situation.SEM_OFICIO_PEDIDO;
+            case CUMPRIMENTO -> Lines.Situation.SEM_OFICIO_SAUDACAO;
+            case NAO_ENTENDI -> Lines.Situation.SEM_OFICIO_NAO_ENTENDI;
+            case REPETIDO -> Lines.Situation.SEM_OFICIO_REPETIDO;
+            default -> Lines.Situation.SEM_OFICIO_PAPO;
+        };
     }
 
     private static Lines.Situation situationFor(NegotiationBrain.Reply reply, Intimidation outcome,
@@ -369,13 +411,17 @@ public final class ConversationManager {
             if (Config.CLEAN_CHAT.get()) break;
             if (nearby == player || nearby.distanceTo(villager) <= 16) nearby.sendSystemMessage(subtitle);
         }
-        if (!Config.VOICE_REPLY.get() || "nenhum".equals(Config.voiceProvider())) return;
-        conversation.deafUntil = System.currentTimeMillis() + 20_000; // até a voz ficar pronta
+        if (!Config.VOICE_REPLY.get() || "nenhum".equals(Config.voiceProvider())) {
+            if (Config.CLEAN_CHAT.get()) SpeechBubbles.show(villager, speech);
+            return;
+        }
+        conversation.deafUntil = System.currentTimeMillis() + 4_000; // enquanto a voz fica pronta
         speak(player, speech, Personality.voice(villager.getUUID()), brain, canned).whenComplete((pcm, error) -> {
             if (error != null) Barganhe.LOG.warn("Falha na voz do villager: {}", error.getMessage());
             player.server.execute(() -> {
                 if (error != null) warnVoice(player, "Não consegui gerar a voz; sigo só com legenda.");
                 long duration = pcm == null ? 0 : BarganheVoicePlugin.play(villager, pcm);
+                if (duration == 0 && Config.CLEAN_CHAT.get()) SpeechBubbles.show(villager, speech);
                 if (pcm == null && villager.isAlive()) {
                     villager.playSound(SoundEvents.VILLAGER_AMBIENT, 0.6f, villager.getVoicePitch());
                 }
@@ -484,6 +530,7 @@ public final class ConversationManager {
         GolemAlarm.tick(event.getServer());
         HonorHostility.tick(event.getServer());
         collectDebts(event.getServer());
+        SpeechBubbles.tick();
         for (Map.Entry<UUID, Conversation> entry : ACTIVE.entrySet()) {
             ServerPlayer player = event.getServer().getPlayerList().getPlayer(entry.getKey());
             Conversation c = entry.getValue();
@@ -530,6 +577,10 @@ public final class ConversationManager {
                             submit(player, new NegotiationBrain.PlayerLine(null, StringArgumentType.getString(ctx, "texto")));
                             return 1;
                         })))
+                .then(Commands.literal("diagnostico").executes(ctx -> {
+                    diagnose(ctx.getSource().getPlayerOrException());
+                    return 1;
+                }))
                 .then(Commands.literal("honra")
                         .executes(ctx -> {
                             ServerPlayer player = ctx.getSource().getPlayerOrException();
@@ -567,6 +618,29 @@ public final class ConversationManager {
                 })));
     }
 
+    private static void diagnose(ServerPlayer player) {
+        boolean offline = Config.offline();
+        reply(player, "Versão " + net.neoforged.fml.ModList.get().getModContainerById(Barganhe.ID)
+                .map(mod -> mod.getModInfo().getVersion().toString()).orElse("?")
+                + " | modo " + Config.MODE.get() + " (agora: " + (offline ? "offline" : "IA") + ")");
+        reply(player, "Reconhecimento offline: " + VoiceModel.state().name().toLowerCase(java.util.Locale.ROOT));
+        Long audio = LAST_AUDIO.get(player.getUUID());
+        reply(player, audio == null ? "Microfone: nenhuma frase chegou ainda (converse com um villager e fale)."
+                : "Microfone: última frase há " + (System.currentTimeMillis() - audio) / 1000 + " s.");
+        reply(player, "Última fala entendida: " + LAST_HEARD.getOrDefault(player.getUUID(), "nenhuma"));
+        reply(player, "Voz: " + Config.voiceProvider() + " | chave Fish: " + (Config.fishApiKey().isEmpty() ? "não" : "sim")
+                + " | chave Gemini: " + (Config.apiKey().isEmpty() ? "não" : "sim"));
+        if (offline) prepareVoiceModel(player);
+    }
+
+    /** Balão salvo junto do mundo (o jogo fechou no meio de uma fala) não volta. */
+    @SubscribeEvent
+    public static void onEntityJoin(EntityJoinLevelEvent event) {
+        if (event.loadedFromDisk() && event.getEntity().getTags().contains(SpeechBubbles.TAG)) {
+            event.setCanceled(true);
+        }
+    }
+
     /** Golems criados pelo mod não viram fonte de ferro. */
     @SubscribeEvent
     public static void onDrops(LivingDropsEvent event) {
@@ -595,6 +669,7 @@ public final class ConversationManager {
         ACTIVE.keySet().forEach(ConversationManager::drop);
         GolemAlarm.clear();
         HonorHostility.clear();
+        SpeechBubbles.clear();
     }
 
     private static void drop(UUID player) {

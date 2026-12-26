@@ -2,6 +2,10 @@ package com.barganhe.gametest;
 
 import com.barganhe.Barganhe;
 import com.barganhe.Config;
+import com.barganhe.audio.Audio;
+import com.barganhe.conversation.ConversationManager;
+import com.barganhe.offline.VoiceModel;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import com.barganhe.haggle.HaggleRules;
 import com.barganhe.haggle.GolemAlarm;
 import com.barganhe.haggle.HaggleStore;
@@ -268,6 +272,39 @@ public final class BarganheGameTests {
         helper.assertTrue(HonorStore.get(player) == Config.HONOR_TRADE_CAP.get(), "teto diário ignorado");
         helper.getLevel().getServer().getPlayerList().remove(player);
         helper.succeed();
+    }
+
+    /** Áudio gravado, reconhecimento offline, intenção e preço. Só onde há modelo e áudios (CI). */
+    @SuppressWarnings("removal")
+    @GameTest(template = "empty", timeoutTicks = 1200, batch = "offline")
+    public static void offlineConversationFromAudio(GameTestHelper helper) throws Exception {
+        String model = System.getenv("BARGANHE_VOSK_TESTE"), audios = System.getenv("BARGANHE_FALAS_TESTE");
+        if (model == null || audios == null) {
+            helper.succeed();
+            return;
+        }
+        helper.assertTrue(VoiceModel.prepare(java.nio.file.Path.of(model), false).join(), "modelo não carregou");
+        String mode = Config.MODE.get();
+        Config.MODE.set("offline");
+        Villager villager = helper.spawn(EntityType.VILLAGER, new BlockPos(1, 2, 1));
+        villager.setVillagerData(villager.getVillagerData().setProfession(VillagerProfession.FARMER));
+        villager.getOffers().clear();
+        villager.getOffers().add(new MerchantOffer(new ItemCost(Items.EMERALD, 10), new ItemStack(Items.BREAD), 16, 1, 0.05f));
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.moveTo(villager.position());
+        player.setShiftKeyDown(true);
+        ConversationManager.onInteract(new PlayerInteractEvent.EntityInteract(player, InteractionHand.MAIN_HAND, villager));
+        helper.assertTrue(ConversationManager.isTalking(player.getUUID()), "a conversa não começou");
+
+        Audio.Pcm pcm = Audio.decode(java.nio.file.Files.readAllBytes(java.nio.file.Path.of(audios, "1.wav")), 22050);
+        byte[] wav = Audio.toWav(Audio.resample(pcm.samples(), pcm.rate(), 16000), 16000); // "pode fazer um desconto"
+        ConversationManager.onVoice(player, wav);
+        helper.succeedWhen(() -> {
+            int percent = HaggleStore.load(villager, player.getUUID()).percent();
+            helper.assertTrue(percent < 0, "o villager não respondeu ao pedido de desconto");
+            Config.MODE.set(mode);
+            helper.getLevel().getServer().getPlayerList().remove(player);
+        });
     }
 
     @SuppressWarnings("removal")

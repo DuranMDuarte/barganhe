@@ -47,6 +47,12 @@ dependencies {
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 
+processResources {
+    def expansion = [version: project.version]
+    inputs.properties(expansion)
+    filesMatching('META-INF/neoforge.mods.toml') { expand(expansion) }
+}
+
 tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
 test {
     useJUnitPlatform()

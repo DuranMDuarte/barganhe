@@ -12,6 +12,64 @@ import java.util.Random;
 public final class Lines {
 
     public enum Situation {
+        SEM_OFICIO_SAUDACAO("Ah, oi. Estava só olhando as nuvens.",
+                "Olá! Hoje não tenho nada para fazer, pode falar.",
+                "Opa. Veio puxar conversa?",
+                "Oi, vizinho. Que dia comprido, hein?",
+                "E aí? Eu estava contando as galinhas.",
+                "Olá. Se procura alguém ocupado, não sou eu."),
+        SEM_OFICIO_DESCONFIADO("Ih, é você. Não quero confusão.",
+                "Fica aí que eu escuto daqui.",
+                "Ouvi falar de você. O que quer comigo?",
+                "Não tenho nada que você possa levar."),
+        SEM_OFICIO_PAPO("Sei lá. O que você acha?",
+                "Pois é. A vida na vila é assim.",
+                "Hum. Nunca tinha pensado nisso.",
+                "Ontem um gato me olhou torto.",
+                "Dizem que vem chuva. Ou não.",
+                "Continue, não tenho pressa nenhuma.",
+                "O sino tocou cedo hoje, reparou?"),
+        SEM_OFICIO_COMO_VAI("Vou levando. Ainda procuro um ofício.",
+                "Bem. Dormi até o sol ficar alto.",
+                "Meio à toa, para ser sincero.",
+                "Tudo em paz, sem zumbi na porta."),
+        SEM_OFICIO_QUEM("Sou só um morador da vila.",
+                "Ainda estou descobrindo o que quero ser.",
+                "Ninguém importante. Moro por aqui.",
+                "Sou o que cuida de olhar o movimento."),
+        SEM_OFICIO_ELOGIO("Sério? Ninguém nunca me diz isso.",
+                "Obrigado! Ganhei o dia.",
+                "Gentil da sua parte.",
+                "Assim eu até fico animado."),
+        SEM_OFICIO_OBRIGADO("De nada. Não fiz nada mesmo.",
+                "Disponha, tempo eu tenho.",
+                "Imagina."),
+        SEM_OFICIO_PEDIDO("Eu não vendo nada, não. Estou sem ofício.",
+                "Comigo não tem negócio. Procure quem trabalha.",
+                "Se eu tivesse um ofício, a gente conversava.",
+                "Não tenho mercadoria, só conversa."),
+        SEM_OFICIO_IRRITADO("Ei, calma. Eu só estava aqui.",
+                "Que pressa é essa?",
+                "Assim eu vou para casa."),
+        SEM_OFICIO_OFENDIDO("Não precisava disso.",
+                "Que grosseria! Eu não te fiz nada.",
+                "Vou contar para o golem."),
+        SEM_OFICIO_AMEACA("Calma! Eu não tenho nada!",
+                "Me deixa em paz, por favor!",
+                "O que foi que eu fiz?"),
+        SEM_OFICIO_ASSALTO("Assalto? Mas eu não tenho um tostão!",
+                "Socorro! Estão assaltando um desocupado!",
+                "Pode olhar meus bolsos, estão vazios!"),
+        SEM_OFICIO_DESPEDIDA("Tchau. Vou voltar a olhar as nuvens.",
+                "Até mais. Aparece para conversar.",
+                "Vai lá. Eu fico por aqui.",
+                "Cuidado por aí."),
+        SEM_OFICIO_NAO_ENTENDI("Hein? Não entendi nada.",
+                "Pode repetir? Eu estava distraído.",
+                "Como é que é?"),
+        SEM_OFICIO_REPETIDO("Isso você já falou.",
+                "De novo? Tá bom, ouvi.",
+                "Repetindo assim eu decoro."),
         SAUDACAO("Opa, chegue mais. O que vai querer hoje?",
                 "Olá! Dê uma olhada nas minhas mercadorias.",
                 "Pois não? Hoje tem coisa boa.",
@@ -226,6 +284,11 @@ public final class Lines {
         List<String> own = PROFESSION_GREETINGS.get(profession);
         if (own != null && random.nextBoolean()) return own.get(random.nextInt(own.size()));
         return pick(Situation.SAUDACAO, region, random);
+    }
+
+    /** Desempregados e bobos não vendem nada. */
+    public static boolean isJobless(String profession) {
+        return profession.equals("none") || profession.equals("nitwit");
     }
 
     public static String pick(Situation situation, RegionalDialect.Region region, Random random) {

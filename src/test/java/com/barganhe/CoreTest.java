@@ -335,4 +335,17 @@ class CoreTest {
         System.out.println("VOZ-TESTE entendidas " + right + " de " + total);
         assertTrue(total > 0 && right * 2 >= total, "reconhecimento fraco: " + right + " de " + total);
     }
+
+    @Test
+    void joblessVillagersNeverTalkAboutSales() {
+        assertTrue(Lines.isJobless("none"));
+        assertTrue(Lines.isJobless("nitwit"));
+        assertFalse(Lines.isJobless("farmer"));
+        for (Lines.Situation situation : Lines.Situation.values()) {
+            if (!situation.name().startsWith("SEM_OFICIO") || situation == Lines.Situation.SEM_OFICIO_PEDIDO) continue;
+            for (String line : situation.variants) {
+                assertFalse(line.toLowerCase().matches(".*(desconto|preço|fiado|esmeralda|mercadoria|compr|vend|troca).*"), line);
+            }
+        }
+    }
 }
