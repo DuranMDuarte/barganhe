@@ -72,16 +72,28 @@ public final class HonorHostility {
         return last == null || gameTime - last >= ALERT_COOLDOWN;
     }
 
+    /** Chamado quando um jogador bate num villager: entra em pânico e corre para longe. */
+    public static void fleeFromAttack(Villager villager, ServerPlayer player) {
+        flee(villager, player, PANIC_MEMORY_TICKS * 2, true);
+    }
+
     private static void flee(Villager villager, ServerPlayer player) {
+        flee(villager, player, PANIC_MEMORY_TICKS, false);
+    }
+
+    private static void flee(Villager villager, ServerPlayer player, long memoryTicks, boolean forceNewTarget) {
         if (villager.isSleeping()) villager.stopSleeping();
         ServerLevel level = (ServerLevel) villager.level();
         Brain<Villager> brain = villager.getBrain();
-        brain.setMemoryWithExpiry(MemoryModuleType.HURT_BY, level.damageSources().playerAttack(player), PANIC_MEMORY_TICKS);
-        brain.setMemoryWithExpiry(MemoryModuleType.HURT_BY_ENTITY, player, PANIC_MEMORY_TICKS);
+        brain.setMemoryWithExpiry(MemoryModuleType.HURT_BY, level.damageSources().playerAttack(player), memoryTicks);
+        brain.setMemoryWithExpiry(MemoryModuleType.HURT_BY_ENTITY, player, memoryTicks);
         if (!brain.isActive(Activity.PANIC)) {
             brain.eraseMemory(MemoryModuleType.PATH);
             brain.eraseMemory(MemoryModuleType.WALK_TARGET);
             brain.setActiveActivityIfPossible(Activity.PANIC);
+        } else if (forceNewTarget) {
+            brain.eraseMemory(MemoryModuleType.PATH);
+            brain.eraseMemory(MemoryModuleType.WALK_TARGET);
         }
         if (!brain.hasMemoryValue(MemoryModuleType.WALK_TARGET)) {
             Vec3 away = LandRandomPos.getPosAway(villager, 16, 7, player.position());

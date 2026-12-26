@@ -155,6 +155,41 @@ public final class BarganheGameTests {
 
     @SuppressWarnings("removal")
     @GameTest(template = "empty")
+    public static void hittingVillagerLosesHonor(GameTestHelper helper) {
+        Villager villager = helper.spawn(EntityType.VILLAGER, new BlockPos(1, 2, 1));
+        villager.setVillagerData(villager.getVillagerData().setProfession(VillagerProfession.FARMER));
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.moveTo(villager.position());
+        HonorStore.set(player, 20);
+        boolean hurt = villager.hurt(helper.getLevel().damageSources().playerAttack(player), 1.0F);
+        helper.assertTrue(hurt, "villager não levou dano");
+        helper.assertTrue(villager.isAlive(), "villager deveria continuar vivo");
+        int expected = 20 - Config.HONOR_HIT_LOSS.get();
+        helper.assertTrue(HonorStore.get(player) == expected,
+                "honra " + HonorStore.get(player) + ", esperado " + expected);
+        helper.getLevel().getServer().getPlayerList().remove(player);
+        helper.succeed();
+    }
+
+    @SuppressWarnings("removal")
+    @GameTest(template = "empty")
+    public static void killingMonsterNearVillagerGainsHonor(GameTestHelper helper) {
+        helper.spawn(EntityType.VILLAGER, new BlockPos(1, 2, 1));
+        var zombie = helper.spawn(EntityType.ZOMBIE, new BlockPos(3, 2, 2));
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.moveTo(zombie.position());
+        HonorStore.set(player, 10);
+        boolean killed = zombie.hurt(helper.getLevel().damageSources().playerAttack(player), 1000.0F);
+        helper.assertTrue(killed && !zombie.isAlive(), "zumbi não morreu");
+        int expected = 10 + Config.HONOR_MONSTER_KILL_GAIN.get();
+        helper.assertTrue(HonorStore.get(player) == expected,
+                "honra " + HonorStore.get(player) + ", esperado " + expected);
+        helper.getLevel().getServer().getPlayerList().remove(player);
+        helper.succeed();
+    }
+
+    @SuppressWarnings("removal")
+    @GameTest(template = "empty")
     public static void creditAndHonorWork(GameTestHelper helper) {
         Villager villager = helper.spawn(EntityType.VILLAGER, new BlockPos(1, 2, 1));
         villager.setVillagerData(villager.getVillagerData().setProfession(VillagerProfession.FARMER));

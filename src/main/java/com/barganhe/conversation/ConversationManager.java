@@ -8,6 +8,7 @@ import com.barganhe.ai.NegotiationBrain;
 import com.barganhe.haggle.HaggleRules;
 import com.barganhe.haggle.GolemAlarm;
 import com.barganhe.haggle.HaggleStore;
+import com.barganhe.haggle.Insults;
 import com.barganhe.haggle.Intimidation;
 import com.barganhe.haggle.Weapon;
 import com.barganhe.haggle.Weapons;
@@ -137,9 +138,10 @@ public final class ConversationManager {
         conversation.lastActivity = System.currentTimeMillis();
 
         Villager villager = conversation.villager;
-        // A arma e o sorteio são decididos agora, para a fala combinar com o que o jogo fará.
+        // A arma e os sorteios são decididos agora, para a fala combinar com o que o jogo fará.
         Weapon weapon = Weapons.classify(player.getMainHandItem());
         boolean fleeRoll = player.getRandom().nextInt(100) < Config.GOLEM_CHANCE.get();
+        boolean yieldRoll = player.getRandom().nextInt(100) < Config.THREAT_YIELD_CHANCE.get();
         HaggleRules rules = Config.rules();
         HaggleRules.Deal deal = rules.current(HaggleStore.load(villager, player.getUUID()), HaggleStore.today(villager));
         NegotiationBrain brain = new GeminiBrain(Config.apiKey(), Config.CHAT_MODEL.get(), Config.TTS_MODEL.get());
@@ -147,10 +149,12 @@ public final class ConversationManager {
         RegionalDialect.Region region = region(villager);
         boolean creditEligible = Config.HONOR_ENABLED.get() && !region.hostileToOutsiders
                 && Honor.canGetCredit(honor, Config.HONOR_CREDIT_MIN.get());
+        boolean lowHonor = Config.HONOR_ENABLED.get() && (Honor.isLow(honor) || HonorHostility.isHostile(player));
         NegotiationBrain.VillagerContext context = new NegotiationBrain.VillagerContext(
                 profession(villager), Personality.trait(villager.getUUID()), trades(villager), deal.percent(),
                 rules.roundsPerDay() - deal.roundsUsed(), List.copyOf(conversation.history), Config.LANGUAGE.get(),
-                Robbery.robbedToday(villager), Intimidation.script(weapon, fleeRoll), honor, creditEligible, region);
+                Robbery.robbedToday(villager), Intimidation.script(weapon, fleeRoll, yieldRoll), honor, creditEligible,
+                lowHonor, region);
 
         MinecraftServer server = player.server;
         brain.reply(context, line).whenComplete((reply, error) -> server.execute(() -> {
@@ -163,34 +167,37 @@ public final class ConversationManager {
                 return;
             }
             conversation.lastActivity = System.currentTimeMillis();
-            answer(player, conversation, line, reply, brain, weapon, fleeRoll);
+            answer(player, conversation, line, reply, brain, weapon, fleeRoll, yieldRoll);
         }));
     }
 
     private static void answer(ServerPlayer player, Conversation conversation, NegotiationBrain.PlayerLine line,
                                NegotiationBrain.Reply reply, NegotiationBrain brain,
-                               Weapon weapon, boolean fleeRoll) {
+                               Weapon weapon, boolean fleeRoll, boolean yieldRoll) {
         Villager villager = conversation.villager;
         String heard = line.text() != null ? line.text() : reply.heard();
         // Só ruído: não responde nem gasta rodada.
         if (heard.isBlank() || reply.speech().isBlank()) return;
+        int honor = Config.HONOR_ENABLED.get() ? HonorStore.get(player) : 0;
+        RegionalDialect.Region region = region(villager);
+        boolean lowHonor = Config.HONOR_ENABLED.get() && (Honor.isLow(honor) || HonorHostility.isHostile(player));
+        String speech = reply.mood() == Mood.OFENDIDO || lowHonor
+                ? Insults.ensure(reply.speech(), region) : reply.speech();
         conversation.remember("Jogador: " + heard);
-        conversation.remember("Villager: " + reply.speech());
+        conversation.remember("Villager: " + speech);
 
         HaggleRules rules = Config.rules();
         long today = HaggleStore.today(villager);
         HaggleRules.Deal before = rules.current(HaggleStore.load(villager, player.getUUID()), today);
         boolean intimidation = reply.mood() == Mood.AMEACADO || reply.mood() == Mood.ASSALTO;
-        Intimidation outcome = Intimidation.of(reply.mood(), weapon, fleeRoll);
-        int honor = Config.HONOR_ENABLED.get() ? HonorStore.get(player) : 0;
-        RegionalDialect.Region region = region(villager);
+        Intimidation outcome = Intimidation.of(reply.mood(), weapon, fleeRoll, yieldRoll);
         HaggleRules.Deal after = intimidation && !outcome.discount() ? before
                 : rules.apply(before, reply.mood(), today, honor, region.discountScale, region.offenseScale);
         HaggleStore.save(villager, player.getUUID(), after);
 
         player.sendSystemMessage(Component.literal("Você: " + heard).withStyle(ChatFormatting.GRAY));
         Component subtitle = Component.literal("<" + name(villager) + "> ").withStyle(ChatFormatting.GREEN)
-                .append(Component.literal(reply.speech()).withStyle(ChatFormatting.WHITE));
+                .append(Component.literal(speech).withStyle(ChatFormatting.WHITE));
         for (ServerPlayer nearby : ((ServerLevel) villager.level()).players()) {
             if (nearby == player || nearby.distanceTo(villager) <= 16) nearby.sendSystemMessage(subtitle);
         }
@@ -221,7 +228,7 @@ public final class ConversationManager {
 
         if (Config.VOICE_REPLY.get() && !"nenhum".equals(Config.voiceProvider())) {
             conversation.deafUntil = System.currentTimeMillis() + 20_000; // até a voz ficar pronta
-            speak(reply.speech(), Personality.voice(villager.getUUID()), brain).whenComplete((pcm, error) -> {
+            speak(speech, Personality.voice(villager.getUUID()), brain).whenComplete((pcm, error) -> {
                 if (error != null) Barganhe.LOG.warn("Falha na voz do villager: {}", error.getMessage());
                 player.server.execute(() -> {
                     long duration = pcm == null ? 0 : BarganheVoicePlugin.play(villager, pcm);
@@ -423,6 +430,18 @@ public final class ConversationManager {
     @SubscribeEvent
     public static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
         drop(event.getEntity().getUUID());
+    }
+
+    /** Bater no villager encerra a conversa/troca e interrompe o que estiver aberto. */
+    public static void onVillagerAttacked(ServerPlayer player, Villager villager) {
+        Conversation conversation = ACTIVE.get(player.getUUID());
+        if (conversation != null && conversation.villager == villager) {
+            end(player, villager.isAlive() ? "O villager fugiu depois de ser atacado!" : "A conversa terminou.");
+        }
+        if (villager.getTradingPlayer() == player) {
+            villager.setTradingPlayer(null);
+            player.closeContainer();
+        }
     }
 
     @SubscribeEvent

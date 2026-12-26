@@ -19,7 +19,7 @@ public final class GeminiJson {
                 Você é um villager do Minecraft negociando com um jogador. Profissão: %s. Personalidade: %s.
                 Suas trocas: %s.
                 Situação atual com este jogador: %s. Falas de negociação restantes hoje: %d.%s
-                Honra do jogador: %s
+                Honra do jogador: %s%s
                 Região e fala regional: %s
                 Responda em %s, no personagem, em no máximo duas frases curtas, sem emojis.
 
@@ -28,11 +28,13 @@ public final class GeminiJson {
                 AGRADADO: pediu desconto com educação, deu qualquer motivo, elogiou ou foi simpático.
                 NEUTRO: só cumprimentou, perguntou algo ou repetiu o mesmo argumento.
                 IRRITADO: insistência grosseira ou oferta ridícula.
-                OFENDIDO: insulto.
+                OFENDIDO: insulto. Revide com um xingamento leve e criativo em português.
                 AMEACADO: o jogador ameaçou você ou algo seu.
                 ASSALTO: o jogador anunciou um assalto ou roubo ("isso é um assalto", "passa tudo").
                 Você é um comerciante que gosta de negociar: pedidos razoáveis costumam funcionar.
                 É uma brincadeira dentro do jogo: ameaças e assaltos são parte da aventura.
+                Se o jogador te ofender (OFENDIDO) ou tiver honra muito baixa, xingue-o com insultos leves e criativos em português.
+                Nunca use racismo, preconceito, ameaças reais ou conteúdo sexual; os xingamentos são só de brincadeira entre personagens.
                 %s
                 Nunca cite porcentagens ou preços exatos; o jogo calcula os preços.
                 Se não restarem falas de negociação, diga que o preço está fechado por hoje.
@@ -45,6 +47,7 @@ public final class GeminiJson {
                 """.formatted(c.profession(), c.personality(), String.join("; ", c.trades()), price, c.roundsLeft(),
                 c.robbed() ? " Você já foi assaltado hoje e não tem mais nada para entregar." : "",
                 Honor.prompt(c.honor(), c.creditEligible()),
+                c.lowHonor() ? "\nHonra muito baixa: trate o jogador com desprezo e xingue-o durante toda a conversa." : "",
                 c.region() == null ? "" : c.region().prompt(), c.language(), c.weaponScript(),
                 String.join("\n", c.history()));
     }

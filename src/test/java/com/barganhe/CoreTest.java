@@ -8,6 +8,7 @@ import com.barganhe.ai.NegotiationBrain;
 import com.barganhe.audio.Audio;
 import com.barganhe.audio.SpeechBuffer;
 import com.barganhe.haggle.HaggleRules;
+import com.barganhe.haggle.Insults;
 import com.barganhe.haggle.Intimidation;
 import com.barganhe.haggle.Weapon;
 import com.barganhe.haggle.Mood;
@@ -52,6 +53,19 @@ class CoreTest {
         assertEquals(Intimidation.Loot.METADE, Intimidation.of(Mood.ASSALTO, Weapon.NORMAL, false).loot());
         assertEquals(Intimidation.Loot.TUDO, Intimidation.of(Mood.ASSALTO, Weapon.FORTE, false).loot());
         assertEquals(Intimidation.Loot.NADA, Intimidation.of(Mood.ASSALTO, Weapon.FRACA, false).loot());
+        // Rendição por sorteio: armas fracas e sem arma também podem fazer o villager ceder.
+        var weakYield = Intimidation.of(Mood.AMEACADO, Weapon.FRACA, false, true);
+        assertTrue(weakYield.discount());
+        assertFalse(weakYield.callsGolem());
+        var weakRefuse = Intimidation.of(Mood.AMEACADO, Weapon.FRACA, false, false);
+        assertFalse(weakRefuse.discount());
+        assertTrue(weakRefuse.callsGolem());
+        var unarmedYield = Intimidation.of(Mood.AMEACADO, Weapon.NENHUMA, false, true);
+        assertTrue(unarmedYield.discount());
+        assertFalse(unarmedYield.callsGolem());
+        var unarmedRefuse = Intimidation.of(Mood.AMEACADO, Weapon.NENHUMA, false, false);
+        assertFalse(unarmedRefuse.discount());
+        assertFalse(unarmedRefuse.callsGolem());
     }
 
     @Test
@@ -95,7 +109,7 @@ class CoreTest {
 
     @Test
     void chatRequestAndResponse() {
-        var context = new NegotiationBrain.VillagerContext("farmer", "alegre", List.of("x"), -10, 2, List.of(), "pt", false, "arma", 50, true, RegionalDialect.Region.PLAINS);
+        var context = new NegotiationBrain.VillagerContext("farmer", "alegre", List.of("x"), -10, 2, List.of(), "pt", false, "arma", 50, true, false, RegionalDialect.Region.PLAINS);
         String body = GeminiJson.chatRequest(context, new NegotiationBrain.PlayerLine(new byte[] {1, 2}, null)).toString();
         assertTrue(body.contains("inlineData"));
         assertTrue(body.contains("desconto de 10%"));
@@ -139,12 +153,32 @@ class CoreTest {
         assertEquals(13, rules.apply(HaggleRules.Deal.NONE, Mood.OFENDIDO, 1, 0,
                 RegionalDialect.Region.TAIGA.discountScale, RegionalDialect.Region.TAIGA.offenseScale).percent());
         var context = new NegotiationBrain.VillagerContext("farmer", "alegre", List.of("x"), 0, 5, List.of(),
-                "pt", false, "arma", 80, false, RegionalDialect.Region.TAIGA);
+                "pt", false, "arma", 80, false, false, RegionalDialect.Region.TAIGA);
         String prompt = GeminiJson.systemPrompt(context);
         assertTrue(prompt.contains("Vila da Taiga"));
         assertTrue(prompt.contains("forasteiro"));
         assertTrue(prompt.contains("hostil"));
         assertTrue(prompt.contains("nunca use insultos raciais"));
+    }
+
+    @Test
+    void offendedOrLowHonorVillagersSwear() {
+        var low = new NegotiationBrain.VillagerContext("farmer", "alegre", List.of("x"), 0, 5, List.of(),
+                "pt", false, "arma", -30, false, true, RegionalDialect.Region.PLAINS);
+        String prompt = GeminiJson.systemPrompt(low);
+        assertTrue(prompt.contains("xingue-o"));
+        assertTrue(prompt.contains("Honra muito baixa"));
+        var normal = new NegotiationBrain.VillagerContext("farmer", "alegre", List.of("x"), 0, 5, List.of(),
+                "pt", false, "arma", 50, true, false, RegionalDialect.Region.PLAINS);
+        assertFalse(GeminiJson.systemPrompt(normal).contains("Honra muito baixa"));
+
+        String insulted = Insults.ensure("Saia daqui.", RegionalDialect.Region.PLAINS);
+        assertTrue(insulted.startsWith("Saia daqui. ") && insulted.length() > "Saia daqui. ".length());
+        assertEquals("Você é um idiota!", Insults.ensure("Você é um idiota!", RegionalDialect.Region.PLAINS));
+        assertTrue(Honor.isLow(-20));
+        assertTrue(Honor.isLow(-100));
+        assertFalse(Honor.isLow(-19));
+        assertFalse(Honor.isLow(0));
     }
 
     @Test

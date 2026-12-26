@@ -1,37 +1,65 @@
 package com.barganhe.honor;
 
 import com.barganhe.Config;
+import com.barganhe.conversation.ConversationManager;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.entity.raid.Raid;
 import net.minecraft.world.entity.raid.Raider;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.entity.player.TradeWithVillagerEvent;
 
-/** Eventos do jogo que mudam a honra: matar villagers, defender raids e morrer. */
+/** Eventos do jogo que mudam a honra: bater/matar villagers, trocas, raids e proteger a vila. */
 public final class HonorEvents {
     private static final double RAID_DEFENSE_RADIUS = 128.0;
+    private static final double VILLAGER_PROTECT_RADIUS = 16.0;
 
     @SubscribeEvent
     public static void onLivingDeath(LivingDeathEvent event) {
         if (event.getEntity().level().isClientSide() || !Config.HONOR_ENABLED.get()) return;
         Entity killerEntity = event.getSource().getEntity();
         if (!(killerEntity instanceof ServerPlayer player)) return;
+        Entity killed = event.getEntity();
 
-        if (event.getEntity() instanceof Villager) {
+        if (killed instanceof Villager) {
             HonorService.change(player, -Config.HONOR_VILLAGER_KILL_LOSS.get(), "Você matou um villager");
-        } else if (event.getEntity() instanceof Raider) {
-            if (!(event.getEntity().level() instanceof ServerLevel level)) return;
-            Raid raid = level.getRaidAt(event.getEntity().blockPosition());
-            if (raid != null && raid.isActive()
-                    && player.distanceToSqr(Vec3.atCenterOf(raid.getCenter())) <= RAID_DEFENSE_RADIUS * RAID_DEFENSE_RADIUS) {
-                HonorService.change(player, Config.HONOR_RAID_GAIN.get(), "Você defendeu a vila em uma raid");
+            return;
+        }
+        if (killed instanceof Raider) {
+            if (killed.level() instanceof ServerLevel level) {
+                Raid raid = level.getRaidAt(killed.blockPosition());
+                if (raid != null && raid.isActive()
+                        && player.distanceToSqr(Vec3.atCenterOf(raid.getCenter())) <= RAID_DEFENSE_RADIUS * RAID_DEFENSE_RADIUS) {
+                    HonorService.change(player, Config.HONOR_RAID_GAIN.get(), "Você defendeu a vila em uma raid");
+                    return;
+                }
             }
+        }
+        if (killed instanceof Enemy && nearVillager(killed)) {
+            HonorService.change(player, Config.HONOR_MONSTER_KILL_GAIN.get(), "Você protegeu os villagers de um monstro");
+        }
+    }
+
+    /** Bater em um villager (sem matar) tira honra e pode fazê-lo correr. */
+    @SubscribeEvent
+    public static void onLivingDamage(LivingDamageEvent.Post event) {
+        if (event.getEntity().level().isClientSide() || event.getNewDamage() <= 0) return;
+        if (!(event.getEntity() instanceof Villager villager)) return;
+        if (!(event.getSource().getEntity() instanceof ServerPlayer player)) return;
+
+        if (villager.isAlive() && Config.HONOR_ENABLED.get()) {
+            HonorService.change(player, -Config.HONOR_HIT_LOSS.get(), "Você bateu em um villager");
+        }
+        ConversationManager.onVillagerAttacked(player, villager);
+        if (villager.isAlive() && villager.getRandom().nextInt(100) < Config.ATTACK_FLEE_CHANCE.get()) {
+            HonorHostility.fleeFromAttack(villager, player);
         }
     }
 
@@ -40,6 +68,14 @@ public final class HonorEvents {
     public static void onTrade(TradeWithVillagerEvent event) {
         if (!Config.HONOR_ENABLED.get() || !(event.getEntity() instanceof ServerPlayer player)) return;
         HonorService.change(player, Config.HONOR_TRADE_GAIN.get(), "Você fez uma troca");
+    }
+
+    private static boolean nearVillager(Entity monster) {
+        if (!(monster.level() instanceof ServerLevel level)) return false;
+        double radiusSq = VILLAGER_PROTECT_RADIUS * VILLAGER_PROTECT_RADIUS;
+        return !level.getEntitiesOfClass(Villager.class,
+                monster.getBoundingBox().inflate(VILLAGER_PROTECT_RADIUS),
+                v -> v.isAlive() && v.distanceToSqr(monster) <= radiusSq).isEmpty();
     }
 
     @SubscribeEvent

@@ -14,7 +14,7 @@ public interface NegotiationBrain {
 
     record VillagerContext(String profession, String personality, List<String> trades,
                            int percent, int roundsLeft, List<String> history, String language, boolean robbed,
-                           String weaponScript, int honor, boolean creditEligible,
+                           String weaponScript, int honor, boolean creditEligible, boolean lowHonor,
                            RegionalDialect.Region region) {}
 
     /** Exatamente um entre wav e text vem preenchido. */

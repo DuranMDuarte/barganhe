@@ -54,6 +54,12 @@ public final class Honor {
         return honor <= clamp(threshold);
     }
 
+    /** Honra baixa (Desonrado ou Fora da lei): villagers tratam o jogador com grosseria e xingamentos. */
+    public static boolean isLow(int honor) {
+        Tier t = tier(honor);
+        return t == Tier.OUTLAW || t == Tier.DISHONORED;
+    }
+
     /** Instrução de comportamento para o villager na conversa. */
     public static String prompt(int honor, boolean creditEligible) {
         Tier t = tier(honor);

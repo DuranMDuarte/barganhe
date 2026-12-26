@@ -18,6 +18,8 @@ public final class Config {
     public static final ModConfigSpec.IntValue THREAT_DISCOUNT;
     public static final ModConfigSpec.BooleanValue ROBBERY;
     public static final ModConfigSpec.IntValue GOLEM_CHANCE;
+    public static final ModConfigSpec.IntValue THREAT_YIELD_CHANCE;
+    public static final ModConfigSpec.IntValue ATTACK_FLEE_CHANCE;
     public static final ModConfigSpec.IntValue MIC_THRESHOLD;
     public static final ModConfigSpec.ConfigValue<String> VOICE_PROVIDER;
     public static final ModConfigSpec.ConfigValue<String> FISH_API_KEY;
@@ -31,6 +33,8 @@ public final class Config {
     public static final ModConfigSpec.IntValue HONOR_PAY_DEBT_GAIN;
     public static final ModConfigSpec.IntValue HONOR_TRADE_GAIN;
     public static final ModConfigSpec.IntValue HONOR_HOSTILE_AT;
+    public static final ModConfigSpec.IntValue HONOR_HIT_LOSS;
+    public static final ModConfigSpec.IntValue HONOR_MONSTER_KILL_GAIN;
     public static final ModConfigSpec.IntValue HONOR_THREAT_LOSS;
     public static final ModConfigSpec.IntValue HONOR_ROBBERY_LOSS;
     public static final ModConfigSpec.IntValue HONOR_VILLAGER_KILL_LOSS;
@@ -56,7 +60,12 @@ public final class Config {
         ROBBERY = b.comment("Um assalto com arma comum ou forte faz o villager entregar itens (1 vez por dia).")
                 .define("permitir_assalto", true);
         GOLEM_CHANCE = b.comment("Chance, em %, de o villager fugir para o golem quando ameaçado com arma comum.")
-                .defineInRange("chance_golem_ameaca", 35, 0, 100);
+                .defineInRange("chance_golem_ameaca", 50, 0, 100);
+        THREAT_YIELD_CHANCE = b.comment("Chance, em %, de o villager ceder à ameaça com arma fraca ou sem arma.",
+                "Armas comuns e fortes sempre fazem o villager ceder.")
+                .defineInRange("chance_ceder_ameaca", 65, 0, 100);
+        ATTACK_FLEE_CHANCE = b.comment("Chance, em %, de o villager entrar em pânico e fugir depois de ser atacado por um jogador.")
+                .defineInRange("chance_fuga_ataque", 80, 0, 100);
         b.pop().push("microfone");
         MIC_THRESHOLD = b.comment("Volume mínimo para contar como voz. Aumente se o villager ouve ruído;",
                 "diminua se ele não te ouve.").defineInRange("volume_minimo", 350, 0, 20000);
@@ -87,6 +96,10 @@ public final class Config {
                 .defineInRange("ganho_troca", 2, 0, 50);
         HONOR_HOSTILE_AT = b.comment("Com honra menor ou igual a este valor, os villagers fogem do jogador e alertam os golems.")
                 .defineInRange("limiar_hostil", -60, -100, 100);
+        HONOR_HIT_LOSS = b.comment("Honra perdida ao bater em um villager sem matá-lo.")
+                .defineInRange("perda_bater", 5, 0, 50);
+        HONOR_MONSTER_KILL_GAIN = b.comment("Honra ganha ao matar um monstro perto de villagers.")
+                .defineInRange("ganho_matar_monstro", 2, 0, 50);
         HONOR_THREAT_LOSS = b.comment("Honra perdida ao ameaçar um villager.")
                 .defineInRange("perda_ameaca", 8, 0, 50);
         HONOR_ROBBERY_LOSS = b.comment("Honra perdida ao assaltar um villager.")

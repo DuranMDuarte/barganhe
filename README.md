@@ -74,12 +74,12 @@ A honra vai de **-100 a 100** e aparece na tabela de níveis abaixo.
 | 20 a 59 | Respeitado | ×1,0 | ×0,75 | sim (padrão: 40+) |
 | 60 a 100 | Herói | ×1,0 | ×0,5 | sim |
 
-- Honra baixa deixa o villager mais grosso no tom das respostas, dificulta descontos e agrava ofensas. Honra alta deixa o villager simpático, tolerante e disposto a fiar.
-- **Ganha honra:** fazer trocas normais com villagers (+2), pagar um fiado (+10), matar invasores durante uma raid ativa perto da vila (+5).
-- **Perde honra:** ameaçar um villager (-8), assaltar (-25), matar um villager (-40).
-- **Honra muito baixa** (padrão: -60 ou menos): os villagers próximos entram em pânico e fogem de você, alertam os golems de ferro (que passam a te atacar) e recusam trocas e conversas.
+- Honra baixa deixa o villager mais grosso no tom das respostas, dificulta descontos e agrava ofensas. Honra alta deixa o villager simpático, tolerante e disposto a fiar. Villagers também **xingam** quando são ofendidos na conversa ou quando sua honra está baixa (Desonrado ou Fora da lei).
+- **Ganha honra:** fazer trocas normais com villagers (+2), pagar um fiado (+10), matar monstros a até 16 blocos de um villager (+2), matar invasores durante uma raid ativa perto da vila (+5).
+- **Perde honra:** bater em um villager sem matá-lo (-5), ameaçar um villager (-8), assaltar (-25), matar um villager (-40).
+- **Honra muito baixa** (padrão: -60 ou menos): os villagers próximos entram em pânico e fogem de você, alertam os golems de ferro (que passam a te atacar), xingam você e recusam trocas e conversas.
 - A honra fica salva no jogador e é mantida ao morrer e ao voltar do End.
-- Tudo isso pode ser ajustado na aba **Honra** (ou ativar/desativar o sistema).
+- Tudo isso pode ser ajustado no config (parte na aba **Honra** e na aba **Barganha**, no menu do mod).
 
 ### Fiado
 
@@ -102,12 +102,12 @@ Cada mudança de honra mostra um aviso no canto superior direito no estilo GTA/R
 
 | Na mão | Ameaça | Assalto |
 |---|---|---|
-| Sem arma | recusa | recusa e chama o golem |
-| Fraca (madeira, ouro) | recusa e chama o golem | recusa e chama o golem |
-| Comum (pedra, ferro, arco, besta) | 50% de desconto, 35% de chance de chamar o golem | 50% de desconto, entrega metade e chama o golem |
-| Forte (diamante, netherite, tridente, maça) | 50% de desconto | 50% de desconto, entrega tudo e chama o golem |
+| Sem arma | 65% de chance de ceder (50% de desconto); se recusar, não chama o golem | recusa e chama o golem |
+| Fraca (madeira, ouro) | 65% de chance de ceder (50% de desconto); se recusar, chama o golem | recusa e chama o golem |
+| Comum (pedra, ferro, arco, besta) | sempre cede (50% de desconto), 50% de chance de chamar o golem | 50% de desconto, entrega metade e chama o golem |
+| Forte (diamante, netherite, tridente, maça) | sempre cede (50% de desconto) | 50% de desconto, entrega tudo e chama o golem |
 
-Os itens do assalto são um de cada troca em estoque, uma vez por dia. Sem golem por perto, um é criado (ele não larga ferro). Golems não atacam no criativo nem no modo pacífico.
+Ao ser atacado por um jogador, o villager tem 80% de chance de entrar em pânico e correr para longe, e a conversa ou troca em andamento é encerrada. Os itens do assalto são um de cada troca em estoque, uma vez por dia. Sem golem por perto, um é criado (ele não larga ferro). Golems não atacam no criativo nem no modo pacífico.
 
 - O microfone é ignorado enquanto o villager pensa ou fala.
 - 5 falas por dia do jogo, por jogador e por villager. O acordo vale até o dia virar.
@@ -118,6 +118,11 @@ Os itens do assalto são um de cada troca em estoque, uma vez por dia. Sem golem
 Além das opções antigas de `gemini.*`, `barganha.*` e `microfone.*`:
 
 ```toml
+[barganha]
+chance_golem_ameaca = 50
+chance_ceder_ameaca = 65
+chance_fuga_ataque = 80
+
 [voz]
 provedor = "fish"          # fish, gemini ou nenhum
 
@@ -134,7 +139,9 @@ minima_fiado = 40
 ganho_raid = 5
 ganho_pagar_fiado = 10
 ganho_troca = 2
+ganho_matar_monstro = 2
 limiar_hostil = -60
+perda_bater = 5
 perda_ameaca = 8
 perda_assalto = 25
 perda_matar_villager = 40

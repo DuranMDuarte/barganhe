@@ -1,5 +1,29 @@
 # Changelog
 
+## [0.7.0] - 2026-12-26
+
+### Adicionado
+
+- **Honra ao bater em villager:** golpes que não matam um villager tiram honra (padrão: -5, configurável em `honra.perda_bater`). O golpe também encerra conversa/troca e pode fazer o villager fugir.
+- **Villager foge após ataque:** ao ser atacado, o villager tem chance (padrão: 80%, `barganha.chance_fuga_ataque`) de entrar em pânico e correr para longe do jogador.
+- **Ceder à ameaça:** ameaças com arma fraca ou sem arma agora têm chance de fazer o villager ceder (padrão: 65%, `barganha.chance_ceder_ameaca`); armas comuns e fortes continuam sempre cedendo.
+- **Honra ao matar monstros perto de villagers:** matar monstros hostis em até 16 blocos de um villager dá honra (padrão: +2, configurável em `honra.ganho_matar_monstro`).
+- **Xingamentos:** villagers xingam o jogador quando são ofendidos na conversa ou quando a honra está baixa (Desonrado ou Fora da lei), com insultos leves e regionais, sem preconceito ou ameaças reais.
+- **Sons de honra:** notificações de ganho e perda de honra tocam os sons RDR2 `high-honor` e `low-honor`, empacotados no mod.
+- **Honra por trocas:** concluir uma troca normal com um villager aumenta um pouco a honra (padrão: +2, configurável em `honra.ganho_troca`).
+- **Hostilidade por honra baixa:** com honra menor ou igual ao limite (padrão: -60, configurável em `honra.limiar_hostil`):
+  - Villagers próximos entram em pânico e fogem do jogador, mesmo dormindo ou no meio de uma troca.
+  - Os villagers alertam os golems de ferro próximos (ou um é criado) imediatamente, e eles passam a atacar o jogador.
+  - O jogador não consegue abrir trocas nem conversar com villagers enquanto estiver nesse nível de honra.
+  - Conversas ativas são encerradas quando a honra fica baixa.
+
+### Alterado
+
+- Chance padrão de chamar o golem ao ameaçar com arma comum subiu de 35% para 50% (`barganha.chance_golem_ameaca`).
+- Aba Barganha ganhou os campos de chance de ceder à ameaça e de fugir após ataque.
+- Aba Honra ganhou os campos de honra por troca e limiar de hostilidade; ajuste no espaçamento das linhas do menu.
+- Documentação e versão do mod atualizadas para `0.7.0`.
+
 ## [0.6.0] - 2026-12-26
 
 ### Adicionado

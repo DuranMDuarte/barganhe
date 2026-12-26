@@ -32,6 +32,8 @@ public final class ConfigSync {
         o.addProperty("barganha.desconto_por_ameaca", Config.THREAT_DISCOUNT.get());
         o.addProperty("barganha.permitir_assalto", Config.ROBBERY.get());
         o.addProperty("barganha.chance_golem_ameaca", Config.GOLEM_CHANCE.get());
+        o.addProperty("barganha.chance_ceder_ameaca", Config.THREAT_YIELD_CHANCE.get());
+        o.addProperty("barganha.chance_fuga_ataque", Config.ATTACK_FLEE_CHANCE.get());
         o.addProperty("microfone.volume_minimo", Config.MIC_THRESHOLD.get());
 
         o.addProperty("voz.provedor", Config.VOICE_PROVIDER.get());
@@ -47,6 +49,8 @@ public final class ConfigSync {
         o.addProperty("honra.ganho_pagar_fiado", Config.HONOR_PAY_DEBT_GAIN.get());
         o.addProperty("honra.ganho_troca", Config.HONOR_TRADE_GAIN.get());
         o.addProperty("honra.limiar_hostil", Config.HONOR_HOSTILE_AT.get());
+        o.addProperty("honra.perda_bater", Config.HONOR_HIT_LOSS.get());
+        o.addProperty("honra.ganho_matar_monstro", Config.HONOR_MONSTER_KILL_GAIN.get());
         o.addProperty("honra.perda_ameaca", Config.HONOR_THREAT_LOSS.get());
         o.addProperty("honra.perda_assalto", Config.HONOR_ROBBERY_LOSS.get());
         o.addProperty("honra.perda_matar_villager", Config.HONOR_VILLAGER_KILL_LOSS.get());
@@ -68,6 +72,8 @@ public final class ConfigSync {
         intVal(o, "barganha.desconto_por_ameaca", 0, 90, Config.THREAT_DISCOUNT);
         applyBool(o, "barganha.permitir_assalto", Config.ROBBERY);
         intVal(o, "barganha.chance_golem_ameaca", 0, 100, Config.GOLEM_CHANCE);
+        intVal(o, "barganha.chance_ceder_ameaca", 0, 100, Config.THREAT_YIELD_CHANCE);
+        intVal(o, "barganha.chance_fuga_ataque", 0, 100, Config.ATTACK_FLEE_CHANCE);
         intVal(o, "microfone.volume_minimo", 0, 20000, Config.MIC_THRESHOLD);
 
         choice(o, "voz.provedor", PROVIDERS, Config.VOICE_PROVIDER);
@@ -84,6 +90,8 @@ public final class ConfigSync {
         intVal(o, "honra.ganho_pagar_fiado", 1, 50, Config.HONOR_PAY_DEBT_GAIN);
         intVal(o, "honra.ganho_troca", 0, 50, Config.HONOR_TRADE_GAIN);
         intVal(o, "honra.limiar_hostil", -100, 100, Config.HONOR_HOSTILE_AT);
+        intVal(o, "honra.perda_bater", 0, 50, Config.HONOR_HIT_LOSS);
+        intVal(o, "honra.ganho_matar_monstro", 0, 50, Config.HONOR_MONSTER_KILL_GAIN);
         intVal(o, "honra.perda_ameaca", 0, 50, Config.HONOR_THREAT_LOSS);
         intVal(o, "honra.perda_assalto", 0, 100, Config.HONOR_ROBBERY_LOSS);
         intVal(o, "honra.perda_matar_villager", 0, 100, Config.HONOR_VILLAGER_KILL_LOSS);

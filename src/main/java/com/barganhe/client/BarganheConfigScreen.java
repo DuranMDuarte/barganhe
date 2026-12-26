@@ -61,7 +61,9 @@ public final class BarganheConfigScreen extends Screen {
                     FieldDef.integer("barganha.rodadas_por_dia", "Falas por dia", 1, 100),
                     FieldDef.integer("barganha.desconto_por_ameaca", "Desconto por ameaça (%)", 0, 90),
                     FieldDef.bool("barganha.permitir_assalto", "Permitir assalto"),
-                    FieldDef.integer("barganha.chance_golem_ameaca", "Chance de chamar golem (%)", 0, 100)
+                    FieldDef.integer("barganha.chance_golem_ameaca", "Chance de chamar golem (%)", 0, 100),
+                    FieldDef.integer("barganha.chance_ceder_ameaca", "Ceder à ameaça (%)", 0, 100),
+                    FieldDef.integer("barganha.chance_fuga_ataque", "Fugir após ataque (%)", 0, 100)
             )),
             new Tab("Voz", List.of(
                     FieldDef.text("gemini.modelo_voz", "Modelo de voz Gemini"),
