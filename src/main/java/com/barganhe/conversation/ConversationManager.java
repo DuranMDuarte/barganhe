@@ -1,0 +1,272 @@
+package com.barganhe.conversation;
+
+import com.barganhe.Barganhe;
+import com.barganhe.Config;
+import com.barganhe.ai.GeminiBrain;
+import com.barganhe.ai.NegotiationBrain;
+import com.barganhe.haggle.HaggleRules;
+import com.barganhe.haggle.HaggleStore;
+import com.barganhe.haggle.Mood;
+import com.barganhe.voice.BarganheVoicePlugin;
+import com.mojang.brigadier.arguments.StringArgumentType;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.CompletionException;
+import java.util.concurrent.ConcurrentHashMap;
+import net.minecraft.ChatFormatting;
+import net.minecraft.commands.Commands;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.npc.Villager;
+import net.minecraft.world.entity.npc.VillagerProfession;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.inventory.MerchantMenu;
+import net.minecraft.world.item.trading.MerchantOffer;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.neoforge.event.RegisterCommandsEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerContainerEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
+
+public final class ConversationManager {
+    private static final double MAX_DISTANCE = 7;
+    private static final long IDLE_MILLIS = 90_000;
+    private static final Map<UUID, Conversation> ACTIVE = new ConcurrentHashMap<>();
+
+    /** Seguro para chamar de qualquer thread. */
+    public static boolean isTalking(UUID player) {
+        return ACTIVE.containsKey(player);
+    }
+
+    @SubscribeEvent
+    public static void onInteract(PlayerInteractEvent.EntityInteract event) {
+        if (!(event.getTarget() instanceof Villager villager) || !event.getEntity().isShiftKeyDown()
+                || event.getHand() != InteractionHand.MAIN_HAND || !event.getEntity().getMainHandItem().isEmpty()) {
+            return;
+        }
+        event.setCanceled(true);
+        event.setCancellationResult(InteractionResult.SUCCESS);
+        if (event.getEntity() instanceof ServerPlayer player) toggle(player, villager);
+    }
+
+    private static void toggle(ServerPlayer player, Villager villager) {
+        Conversation old = ACTIVE.get(player.getUUID());
+        if (old != null && old.villager == villager) {
+            end(player, "Conversa encerrada.");
+            return;
+        }
+        if (villager.isBaby() || villager.isSleeping()) {
+            tell(player, "Este villager não pode conversar agora.");
+            return;
+        }
+        if (Config.apiKey().isEmpty()) {
+            tell(player, "Falta a chave do Gemini em config/barganhe-common.toml (no servidor).");
+            return;
+        }
+        BarganheVoicePlugin.reset(player.getUUID());
+        ACTIVE.put(player.getUUID(), new Conversation(villager));
+        tell(player, "Conversando com o " + name(villager) + ". Fale no microfone do chat de voz. "
+                + "Shift + clique direito de novo para encerrar.");
+        tell(player, "O que você falar durante a conversa é enviado ao Google (Gemini).");
+    }
+
+    /** Fala captada pelo microfone (já no thread do servidor). */
+    public static void onVoice(ServerPlayer player, byte[] wav) {
+        submit(player, new NegotiationBrain.PlayerLine(wav, null));
+    }
+
+    private static void submit(ServerPlayer player, NegotiationBrain.PlayerLine line) {
+        Conversation conversation = ACTIVE.get(player.getUUID());
+        if (conversation == null) return;
+        if (conversation.thinking) {
+            tell(player, "O villager ainda está pensando...");
+            return;
+        }
+        conversation.thinking = true;
+        conversation.lastActivity = System.currentTimeMillis();
+
+        Villager villager = conversation.villager;
+        HaggleRules rules = Config.rules();
+        HaggleRules.Deal deal = rules.current(HaggleStore.load(villager, player.getUUID()), HaggleStore.today(villager));
+        NegotiationBrain brain = new GeminiBrain(Config.apiKey(), Config.CHAT_MODEL.get(), Config.TTS_MODEL.get());
+        NegotiationBrain.VillagerContext context = new NegotiationBrain.VillagerContext(
+                profession(villager), Personality.trait(villager.getUUID()), trades(villager), deal.percent(),
+                rules.roundsPerDay() - deal.roundsUsed(), List.copyOf(conversation.history), Config.LANGUAGE.get());
+
+        MinecraftServer server = player.server;
+        brain.reply(context, line).whenComplete((reply, error) -> server.execute(() -> {
+            conversation.thinking = false;
+            // A conversa pode ter acabado enquanto a IA respondia.
+            if (ACTIVE.get(player.getUUID()) != conversation || !villager.isAlive()) return;
+            if (error != null) {
+                Barganhe.LOG.warn("Falha ao falar com o Gemini: {}", error.getMessage());
+                tell(player, explain(error));
+                return;
+            }
+            conversation.lastActivity = System.currentTimeMillis();
+            answer(player, conversation, line, reply, brain);
+        }));
+    }
+
+    private static void answer(ServerPlayer player, Conversation conversation, NegotiationBrain.PlayerLine line,
+                               NegotiationBrain.Reply reply, NegotiationBrain brain) {
+        Villager villager = conversation.villager;
+        String heard = line.text() != null ? line.text() : reply.heard();
+        conversation.remember("Jogador: " + heard);
+        conversation.remember("Villager: " + reply.speech());
+
+        HaggleRules rules = Config.rules();
+        long today = HaggleStore.today(villager);
+        HaggleRules.Deal before = rules.current(HaggleStore.load(villager, player.getUUID()), today);
+        HaggleRules.Deal after = rules.apply(before, reply.mood(), today);
+        HaggleStore.save(villager, player.getUUID(), after);
+
+        player.sendSystemMessage(Component.literal("Você: " + heard).withStyle(ChatFormatting.GRAY));
+        Component subtitle = Component.literal("<" + name(villager) + "> ").withStyle(ChatFormatting.GREEN)
+                .append(Component.literal(reply.speech()).withStyle(ChatFormatting.WHITE));
+        for (ServerPlayer nearby : ((ServerLevel) villager.level()).players()) {
+            if (nearby == player || nearby.distanceTo(villager) <= 16) nearby.sendSystemMessage(subtitle);
+        }
+        if (after.percent() != before.percent()) {
+            String total = after.percent() == 0 ? "preço normal"
+                    : after.percent() < 0 ? -after.percent() + "% de desconto" : after.percent() + "% mais caro";
+            tell(player, (after.percent() < before.percent() ? "O preço melhorou: " : "O preço piorou: ") + total);
+        }
+        react(villager, reply.mood());
+
+        if (Config.VOICE_REPLY.get()) {
+            brain.speak(reply.speech(), Personality.voice(villager.getUUID())).whenComplete((pcm, error) -> {
+                if (error != null) Barganhe.LOG.warn("Falha na voz do villager: {}", error.getMessage());
+                else if (pcm != null) player.server.execute(() -> BarganheVoicePlugin.play(villager, pcm));
+            });
+        }
+    }
+
+    private static void react(Villager villager, Mood mood) {
+        if (mood == Mood.NEUTRO) return;
+        boolean good = mood == Mood.CONVENCIDO || mood == Mood.AGRADADO;
+        ((ServerLevel) villager.level()).sendParticles(good ? ParticleTypes.HAPPY_VILLAGER : ParticleTypes.ANGRY_VILLAGER,
+                villager.getX(), villager.getY() + 2, villager.getZ(), 5, 0.3, 0.2, 0.3, 0);
+        villager.playSound(good ? SoundEvents.VILLAGER_YES : SoundEvents.VILLAGER_NO, 0.5f, villager.getVoicePitch());
+    }
+
+    private static String explain(Throwable error) {
+        Throwable cause = error instanceof CompletionException && error.getCause() != null ? error.getCause() : error;
+        if (cause instanceof GeminiBrain.ApiException api) {
+            if (api.status == 429) return "Limite gratuito do Gemini atingido. Tente daqui a pouco.";
+            if (api.status == 400 || api.status == 401 || api.status == 403) {
+                return "O Gemini recusou o pedido. Confira a chave (detalhes no log do servidor).";
+            }
+            if (api.status == 404) return "Modelo do Gemini não encontrado. Confira o config.";
+        }
+        return "Não consegui falar com o Gemini (detalhes no log do servidor).";
+    }
+
+    /** Aplica o acordo quando a tela de trocas abre; o jogo desfaz sozinho ao fechar. */
+    @SubscribeEvent
+    public static void onTradeScreen(PlayerContainerEvent.Open event) {
+        if (!(event.getContainer() instanceof MerchantMenu) || !(event.getEntity() instanceof ServerPlayer player)) return;
+        for (Villager villager : player.level().getEntitiesOfClass(Villager.class,
+                player.getBoundingBox().inflate(16), v -> v.getTradingPlayer() == player)) {
+            int percent = Config.rules()
+                    .current(HaggleStore.load(villager, player.getUUID()), HaggleStore.today(villager)).percent();
+            if (percent == 0) continue;
+            for (MerchantOffer offer : villager.getOffers()) {
+                offer.addToSpecialPriceDiff(HaggleRules.priceDiff(offer.getBaseCostA().getCount(), percent));
+            }
+        }
+    }
+
+    @SubscribeEvent
+    public static void onTick(ServerTickEvent.Post event) {
+        BarganheVoicePlugin.flushFinished(event.getServer());
+        for (Map.Entry<UUID, Conversation> entry : ACTIVE.entrySet()) {
+            ServerPlayer player = event.getServer().getPlayerList().getPlayer(entry.getKey());
+            Conversation c = entry.getValue();
+            if (player == null) {
+                drop(entry.getKey());
+            } else if (!c.villager.isAlive() || c.villager.level() != player.level()
+                    || c.villager.distanceTo(player) > MAX_DISTANCE
+                    || !c.thinking && System.currentTimeMillis() - c.lastActivity > IDLE_MILLIS) {
+                end(player, "Conversa encerrada.");
+            } else if (!c.villager.isTrading()) {
+                c.villager.getNavigation().stop();
+                c.villager.getLookControl().setLookAt(player);
+            }
+        }
+    }
+
+    /** /barganhe falar <texto>: conversa sem microfone. */
+    @SubscribeEvent
+    public static void onCommands(RegisterCommandsEvent event) {
+        event.getDispatcher().register(Commands.literal("barganhe").then(Commands.literal("falar")
+                .then(Commands.argument("texto", StringArgumentType.greedyString()).executes(ctx -> {
+                    ServerPlayer player = ctx.getSource().getPlayerOrException();
+                    if (!isTalking(player.getUUID())) {
+                        tell(player, "Primeiro use Shift + clique direito (mão vazia) em um villager.");
+                        return 0;
+                    }
+                    submit(player, new NegotiationBrain.PlayerLine(null, StringArgumentType.getString(ctx, "texto")));
+                    return 1;
+                }))));
+    }
+
+    @SubscribeEvent
+    public static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
+        drop(event.getEntity().getUUID());
+    }
+
+    @SubscribeEvent
+    public static void onStopped(ServerStoppedEvent event) {
+        ACTIVE.keySet().forEach(ConversationManager::drop);
+    }
+
+    private static void drop(UUID player) {
+        ACTIVE.remove(player);
+        BarganheVoicePlugin.reset(player);
+    }
+
+    private static void end(ServerPlayer player, String message) {
+        drop(player.getUUID());
+        tell(player, message);
+    }
+
+    private static void tell(ServerPlayer player, String message) {
+        player.sendSystemMessage(Component.literal("[Barganhe] " + message).withStyle(ChatFormatting.YELLOW));
+    }
+
+    private static String name(Villager villager) {
+        return villager.getDisplayName().getString();
+    }
+
+    private static String profession(Villager villager) {
+        VillagerProfession p = villager.getVillagerData().getProfession();
+        return BuiltInRegistries.VILLAGER_PROFESSION.getKey(p).getPath() + ", nível " + villager.getVillagerData().getLevel();
+    }
+
+    private static List<String> trades(Villager villager) {
+        List<String> out = new ArrayList<>();
+        for (MerchantOffer offer : villager.getOffers()) {
+            out.add("cobra " + item(offer.getBaseCostA()) + " por " + item(offer.getResult()));
+        }
+        if (out.isEmpty()) out.add("nenhuma (você não tem trabalho)");
+        return out;
+    }
+
+    private static String item(ItemStack stack) {
+        return stack.getCount() + " " + BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath();
+    }
+
+    private ConversationManager() {}
+}

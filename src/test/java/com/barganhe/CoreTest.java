@@ -1,0 +1,65 @@
+package com.barganhe;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+import com.barganhe.ai.GeminiJson;
+import com.barganhe.ai.NegotiationBrain;
+import com.barganhe.audio.Audio;
+import com.barganhe.haggle.HaggleRules;
+import com.barganhe.haggle.Mood;
+import java.util.Base64;
+import java.util.List;
+import org.junit.jupiter.api.Test;
+
+class CoreTest {
+    private final HaggleRules rules = new HaggleRules(30, 50, 10, 5);
+
+    @Test
+    void discountIsLimitedAndRoundsRunOut() {
+        HaggleRules.Deal deal = HaggleRules.Deal.NONE;
+        for (int i = 0; i < 9; i++) deal = rules.apply(deal, Mood.CONVENCIDO, 3);
+        assertEquals(-30, deal.percent());
+        assertEquals(5, deal.roundsUsed());
+        assertEquals(-30, rules.apply(deal, Mood.OFENDIDO, 3).percent());
+        assertEquals(0, rules.current(deal, 4).percent());
+    }
+
+    @Test
+    void offensesRaisePrice() {
+        HaggleRules.Deal deal = rules.apply(HaggleRules.Deal.NONE, Mood.OFENDIDO, 1);
+        assertEquals(10, deal.percent());
+        assertEquals(2, HaggleRules.priceDiff(20, 10));
+        assertEquals(-3, HaggleRules.priceDiff(10, -30));
+    }
+
+    @Test
+    void wavRoundTripAndResample() {
+        short[] pcm = new short[4800];
+        for (int i = 0; i < pcm.length; i++) pcm[i] = (short) (i % 100);
+        Audio.Pcm back = Audio.decode(Audio.toWav(pcm, 24000), 8000);
+        assertEquals(24000, back.rate());
+        assertArrayEquals(pcm, back.samples());
+        assertEquals(9600, Audio.resample(pcm, 24000, 48000).length);
+        assertEquals(1600, Audio.resample(pcm, 48000, 16000).length);
+    }
+
+    @Test
+    void chatRequestAndResponse() {
+        var context = new NegotiationBrain.VillagerContext("farmer", "alegre", List.of("x"), -10, 2, List.of(), "pt");
+        String body = GeminiJson.chatRequest(context, new NegotiationBrain.PlayerLine(new byte[] {1, 2}, null)).toString();
+        assertTrue(body.contains("inlineData"));
+        assertTrue(body.contains("desconto de 10%"));
+        var reply = GeminiJson.parseChat("{\"candidates\":[{\"content\":{\"parts\":[{\"text\":"
+                + "\"{\\\"ouvido\\\":\\\"oi\\\",\\\"resposta\\\":\\\"Hmm.\\\",\\\"humor\\\":\\\"IRRITADO\\\"}\"}]}}]}");
+        assertEquals("Hmm.", reply.speech());
+        assertEquals(Mood.IRRITADO, reply.mood());
+    }
+
+    @Test
+    void speechResponse() {
+        String data = Base64.getEncoder().encodeToString(Audio.toWav(new short[] {5, -5}, 24000));
+        Audio.Pcm pcm = GeminiJson.parseSpeech("{\"steps\":[{\"type\":\"model_output\",\"content\":"
+                + "[{\"type\":\"audio\",\"data\":\"" + data + "\"}]}]}");
+        assertArrayEquals(new short[] {5, -5}, pcm.samples());
+    }
+}
