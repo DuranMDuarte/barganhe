@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import com.barganhe.ai.GeminiJson;
 import com.barganhe.ai.NegotiationBrain;
 import com.barganhe.audio.Audio;
+import com.barganhe.audio.SpeechBuffer;
 import com.barganhe.haggle.HaggleRules;
 import com.barganhe.haggle.Mood;
 import java.util.Base64;
@@ -12,7 +13,7 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 
 class CoreTest {
-    private final HaggleRules rules = new HaggleRules(30, 50, 10, 5);
+    private final HaggleRules rules = new HaggleRules(30, 50, 10, 5, 50);
 
     @Test
     void discountIsLimitedAndRoundsRunOut() {
@@ -33,6 +34,34 @@ class CoreTest {
     }
 
     @Test
+    void cheapTradesStillGetDiscount() {
+        assertEquals(-1, HaggleRules.priceDiff(3, -5));
+        assertEquals(0, HaggleRules.priceDiff(1, 5));
+    }
+
+    @Test
+    void threatsIgnoreRoundLimit() {
+        var closed = new HaggleRules.Deal(-30, 5, 1);
+        var threatened = rules.apply(closed, Mood.AMEACADO, 1);
+        assertEquals(-50, threatened.percent());
+        assertEquals(-50, rules.apply(new HaggleRules.Deal(-50, 1, 1), Mood.AGRADADO, 1).percent());
+    }
+
+    @Test
+    void silenceIsIgnoredAndSentencesEnd() {
+        short[] quiet = new short[960], loud = new short[960];
+        java.util.Arrays.fill(loud, (short) 3000);
+        SpeechBuffer buffer = new SpeechBuffer();
+        for (int i = 0; i < 500; i++) buffer.add(quiet, 350, i * 20L);
+        assertNull(buffer.poll(60_000));
+        for (int i = 0; i < 40; i++) buffer.add(loud, 350, 60_000 + i * 20L);
+        for (int i = 0; i < 100; i++) buffer.add(quiet, 350, 60_800 + i * 20L); // microfone aberto em silêncio
+        assertNull(buffer.poll(61_500));
+        assertNotNull(buffer.poll(62_800));
+        assertNull(buffer.poll(70_000));
+    }
+
+    @Test
     void wavRoundTripAndResample() {
         short[] pcm = new short[4800];
         for (int i = 0; i < pcm.length; i++) pcm[i] = (short) (i % 100);
@@ -45,7 +74,7 @@ class CoreTest {
 
     @Test
     void chatRequestAndResponse() {
-        var context = new NegotiationBrain.VillagerContext("farmer", "alegre", List.of("x"), -10, 2, List.of(), "pt");
+        var context = new NegotiationBrain.VillagerContext("farmer", "alegre", List.of("x"), -10, 2, List.of(), "pt", false);
         String body = GeminiJson.chatRequest(context, new NegotiationBrain.PlayerLine(new byte[] {1, 2}, null)).toString();
         assertTrue(body.contains("inlineData"));
         assertTrue(body.contains("desconto de 10%"));

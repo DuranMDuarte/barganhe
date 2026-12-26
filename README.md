@@ -24,6 +24,9 @@ Sem microfone: `/barganhe falar <texto>`.
 
 - Desconto máximo de 30% e aumento máximo de 50%.
 - Cada fala muda o preço em no máximo 10%.
+- **Ameaça:** 50% de desconto, sem gastar falas.
+- **Assalto** ("isso é um assalto"): 50% de desconto e o villager joga um item de cada troca em estoque, de graça, uma vez por dia.
+- O microfone é ignorado enquanto o villager pensa ou fala.
 - 5 falas por dia do jogo, por jogador e por villager. O acordo vale até o dia virar.
 - O preço é o da primeira moeda da troca; trocas que custam 1 item não têm como baratear.
 

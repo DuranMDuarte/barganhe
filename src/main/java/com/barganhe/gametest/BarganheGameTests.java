@@ -3,6 +3,7 @@ package com.barganhe.gametest;
 import com.barganhe.Barganhe;
 import com.barganhe.haggle.HaggleRules;
 import com.barganhe.haggle.HaggleStore;
+import com.barganhe.haggle.Robbery;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -30,6 +31,24 @@ public final class BarganheGameTests {
     @GameTest(template = "empty")
     public static void markupApplies(GameTestHelper helper) {
         check(helper, 50, 15);
+    }
+
+    @SuppressWarnings("removal")
+    @GameTest(template = "empty")
+    public static void robberyGivesItemsOnce(GameTestHelper helper) {
+        Villager villager = helper.spawn(EntityType.VILLAGER, new BlockPos(1, 2, 1));
+        villager.setVillagerData(villager.getVillagerData().setProfession(VillagerProfession.FARMER));
+        villager.getOffers().clear();
+        MerchantOffer offer = new MerchantOffer(new ItemCost(Items.EMERALD, 10), new ItemStack(Items.BREAD), 16, 1, 0.05f);
+        villager.getOffers().add(offer);
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.moveTo(villager.position());
+
+        helper.assertTrue(Robbery.handOver(villager, player) == 1, "não entregou o item");
+        helper.assertTrue(offer.getUses() == 1, "estoque não foi gasto");
+        helper.assertTrue(Robbery.handOver(villager, player) == 0, "entregou duas vezes no mesmo dia");
+        helper.getLevel().getServer().getPlayerList().remove(player);
+        helper.succeed();
     }
 
     @SuppressWarnings("removal")

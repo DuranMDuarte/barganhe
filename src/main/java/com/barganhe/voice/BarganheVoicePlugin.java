@@ -1,7 +1,9 @@
 package com.barganhe.voice;
 
 import com.barganhe.Barganhe;
+import com.barganhe.Config;
 import com.barganhe.audio.Audio;
+import com.barganhe.audio.SpeechBuffer;
 import com.barganhe.conversation.ConversationManager;
 import de.maxhenkel.voicechat.api.ForgeVoicechatPlugin;
 import de.maxhenkel.voicechat.api.VoicechatConnection;
@@ -14,8 +16,6 @@ import de.maxhenkel.voicechat.api.events.MicrophonePacketEvent;
 import de.maxhenkel.voicechat.api.events.VoicechatServerStartedEvent;
 import de.maxhenkel.voicechat.api.events.VoicechatServerStoppedEvent;
 import de.maxhenkel.voicechat.api.opus.OpusDecoder;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -27,31 +27,12 @@ import net.minecraft.world.entity.npc.Villager;
 @ForgeVoicechatPlugin
 public final class BarganheVoicePlugin implements VoicechatPlugin {
     private static final String CATEGORY = "villagers";
-    private static final int MIN_SAMPLES = Audio.VOICECHAT_RATE * 2 / 5; // 0,4 s
-    private static final int MAX_SAMPLES = Audio.VOICECHAT_RATE * 15;
-    private static final long SILENCE_MILLIS = 800;
-
     private static final Map<UUID, Recording> RECORDINGS = new ConcurrentHashMap<>();
     private static volatile VoicechatServerApi api;
 
     private static final class Recording {
         OpusDecoder decoder;
-        final List<short[]> frames = new ArrayList<>();
-        int samples;
-        long lastPacket;
-
-        synchronized short[] drain() {
-            short[] all = new short[samples];
-            int pos = 0;
-            for (short[] f : frames) {
-                System.arraycopy(f, 0, all, pos, f.length);
-                pos += f.length;
-            }
-            frames.clear();
-            samples = 0;
-            if (decoder != null) decoder.resetState();
-            return all;
-        }
+        final SpeechBuffer speech = new SpeechBuffer();
     }
 
     @Override
@@ -77,21 +58,18 @@ public final class BarganheVoicePlugin implements VoicechatPlugin {
         VoicechatConnection sender = event.getSenderConnection();
         if (sender == null) return;
         UUID player = sender.getPlayer().getUuid();
-        if (!ConversationManager.isTalking(player)) return;
+        // Enquanto o villager pensa ou fala, o microfone é ignorado (evita ouvir o próprio eco).
+        if (!ConversationManager.isListening(player)) return;
 
         byte[] opus = event.getPacket().getOpusEncodedData();
         Recording recording = RECORDINGS.computeIfAbsent(player, id -> new Recording());
         synchronized (recording) {
             if (opus.length == 0) { // o cliente soltou o botão de falar
-                if (recording.samples > 0) recording.lastPacket = 0;
+                recording.speech.release();
                 return;
             }
-            if (recording.samples >= MAX_SAMPLES) return;
             if (recording.decoder == null) recording.decoder = event.getVoicechat().createDecoder();
-            short[] frame = recording.decoder.decode(opus);
-            recording.frames.add(frame);
-            recording.samples += frame.length;
-            recording.lastPacket = System.currentTimeMillis();
+            recording.speech.add(recording.decoder.decode(opus), Config.MIC_THRESHOLD.get(), System.currentTimeMillis());
         }
     }
 
@@ -101,12 +79,11 @@ public final class BarganheVoicePlugin implements VoicechatPlugin {
         RECORDINGS.forEach((id, recording) -> {
             short[] pcm;
             synchronized (recording) {
-                boolean done = recording.samples >= MAX_SAMPLES || now - recording.lastPacket > SILENCE_MILLIS;
-                if (recording.samples == 0 || !done) return;
-                pcm = recording.drain();
+                pcm = recording.speech.poll(now);
+                if (pcm != null && recording.decoder != null) recording.decoder.resetState();
             }
             ServerPlayer player = server.getPlayerList().getPlayer(id);
-            if (player == null || pcm.length < MIN_SAMPLES) return;
+            if (pcm == null || player == null) return;
             short[] small = Audio.resample(pcm, Audio.VOICECHAT_RATE, 16000);
             ConversationManager.onVoice(player, Audio.toWav(small, 16000));
         });
@@ -121,14 +98,16 @@ public final class BarganheVoicePlugin implements VoicechatPlugin {
         }
     }
 
-    public static void play(Villager villager, Audio.Pcm pcm) {
+    /** Devolve quanto tempo, em ms, a fala vai durar (0 se não tocou). */
+    public static long play(Villager villager, Audio.Pcm pcm) {
         VoicechatServerApi server = api;
-        if (server == null || !villager.isAlive()) return;
+        if (server == null || !villager.isAlive()) return 0;
         EntityAudioChannel channel = server.createEntityAudioChannel(UUID.randomUUID(), server.fromEntity(villager));
-        if (channel == null) return;
+        if (channel == null) return 0;
         channel.setCategory(CATEGORY);
         channel.setDistance(24);
         short[] audio = Audio.resample(pcm.samples(), pcm.rate(), Audio.VOICECHAT_RATE);
         server.createAudioPlayer(channel, server.createEncoder(), audio).startPlaying();
+        return audio.length * 1000L / Audio.VOICECHAT_RATE;
     }
 }

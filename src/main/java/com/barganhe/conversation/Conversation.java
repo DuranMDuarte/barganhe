@@ -7,7 +7,9 @@ import net.minecraft.world.entity.npc.Villager;
 final class Conversation {
     final Villager villager;
     final Deque<String> history = new ArrayDeque<>();
-    boolean thinking;
+    // volatile: lidos também pelo thread do chat de voz
+    volatile boolean thinking;
+    volatile long deafUntil;
     long lastActivity = System.currentTimeMillis();
 
     Conversation(Villager villager) {

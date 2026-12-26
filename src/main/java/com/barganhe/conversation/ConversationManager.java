@@ -7,6 +7,7 @@ import com.barganhe.ai.NegotiationBrain;
 import com.barganhe.haggle.HaggleRules;
 import com.barganhe.haggle.HaggleStore;
 import com.barganhe.haggle.Mood;
+import com.barganhe.haggle.Robbery;
 import com.barganhe.voice.BarganheVoicePlugin;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import java.util.ArrayList;
@@ -47,6 +48,12 @@ public final class ConversationManager {
     /** Seguro para chamar de qualquer thread. */
     public static boolean isTalking(UUID player) {
         return ACTIVE.containsKey(player);
+    }
+
+    /** Falso enquanto o villager pensa ou fala. Seguro para qualquer thread. */
+    public static boolean isListening(UUID player) {
+        Conversation c = ACTIVE.get(player);
+        return c != null && !c.thinking && System.currentTimeMillis() > c.deafUntil;
     }
 
     @SubscribeEvent
@@ -90,10 +97,11 @@ public final class ConversationManager {
         Conversation conversation = ACTIVE.get(player.getUUID());
         if (conversation == null) return;
         if (conversation.thinking) {
-            tell(player, "O villager ainda está pensando...");
+            if (line.text() != null) tell(player, "O villager ainda está pensando...");
             return;
         }
         conversation.thinking = true;
+        player.displayClientMessage(Component.literal("O villager está pensando..."), true);
         conversation.lastActivity = System.currentTimeMillis();
 
         Villager villager = conversation.villager;
@@ -102,7 +110,8 @@ public final class ConversationManager {
         NegotiationBrain brain = new GeminiBrain(Config.apiKey(), Config.CHAT_MODEL.get(), Config.TTS_MODEL.get());
         NegotiationBrain.VillagerContext context = new NegotiationBrain.VillagerContext(
                 profession(villager), Personality.trait(villager.getUUID()), trades(villager), deal.percent(),
-                rules.roundsPerDay() - deal.roundsUsed(), List.copyOf(conversation.history), Config.LANGUAGE.get());
+                rules.roundsPerDay() - deal.roundsUsed(), List.copyOf(conversation.history), Config.LANGUAGE.get(),
+                Robbery.robbedToday(villager));
 
         MinecraftServer server = player.server;
         brain.reply(context, line).whenComplete((reply, error) -> server.execute(() -> {
@@ -123,6 +132,8 @@ public final class ConversationManager {
                                NegotiationBrain.Reply reply, NegotiationBrain brain) {
         Villager villager = conversation.villager;
         String heard = line.text() != null ? line.text() : reply.heard();
+        // Só ruído: não responde nem gasta rodada.
+        if (heard.isBlank() || reply.speech().isBlank()) return;
         conversation.remember("Jogador: " + heard);
         conversation.remember("Villager: " + reply.speech());
 
@@ -144,17 +155,31 @@ public final class ConversationManager {
             tell(player, (after.percent() < before.percent() ? "O preço melhorou: " : "O preço piorou: ") + total);
         }
         react(villager, reply.mood());
+        if (reply.mood() == Mood.ASSALTO && Config.ROBBERY.get()) {
+            int given = Robbery.handOver(villager, player);
+            tell(player, given > 0 ? "O villager entregou o que tinha!" : "Não sobrou nada para levar hoje.");
+        }
 
         if (Config.VOICE_REPLY.get()) {
+            conversation.deafUntil = System.currentTimeMillis() + 20_000; // até a voz ficar pronta
             brain.speak(reply.speech(), Personality.voice(villager.getUUID())).whenComplete((pcm, error) -> {
                 if (error != null) Barganhe.LOG.warn("Falha na voz do villager: {}", error.getMessage());
-                else if (pcm != null) player.server.execute(() -> BarganheVoicePlugin.play(villager, pcm));
+                player.server.execute(() -> {
+                    long duration = pcm == null ? 0 : BarganheVoicePlugin.play(villager, pcm);
+                    conversation.deafUntil = System.currentTimeMillis() + (duration == 0 ? 0 : duration + 600);
+                });
             });
         }
     }
 
     private static void react(Villager villager, Mood mood) {
         if (mood == Mood.NEUTRO) return;
+        if (mood == Mood.AMEACADO || mood == Mood.ASSALTO) {
+            ((ServerLevel) villager.level()).sendParticles(ParticleTypes.SPLASH,
+                    villager.getX(), villager.getY() + 2, villager.getZ(), 20, 0.3, 0.2, 0.3, 0);
+            villager.playSound(SoundEvents.VILLAGER_HURT, 0.5f, villager.getVoicePitch());
+            return;
+        }
         boolean good = mood == Mood.CONVENCIDO || mood == Mood.AGRADADO;
         ((ServerLevel) villager.level()).sendParticles(good ? ParticleTypes.HAPPY_VILLAGER : ParticleTypes.ANGRY_VILLAGER,
                 villager.getX(), villager.getY() + 2, villager.getZ(), 5, 0.3, 0.2, 0.3, 0);

@@ -12,7 +12,7 @@ import java.util.concurrent.CompletableFuture;
 public interface NegotiationBrain {
 
     record VillagerContext(String profession, String personality, List<String> trades,
-                           int percent, int roundsLeft, List<String> history, String language) {}
+                           int percent, int roundsLeft, List<String> history, String language, boolean robbed) {}
 
     /** Exatamente um entre wav e text vem preenchido. */
     record PlayerLine(byte[] wav, String text) {}

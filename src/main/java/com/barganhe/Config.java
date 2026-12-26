@@ -14,6 +14,9 @@ public final class Config {
     public static final ModConfigSpec.IntValue MAX_MARKUP;
     public static final ModConfigSpec.IntValue STEP;
     public static final ModConfigSpec.IntValue ROUNDS_PER_DAY;
+    public static final ModConfigSpec.IntValue THREAT_DISCOUNT;
+    public static final ModConfigSpec.BooleanValue ROBBERY;
+    public static final ModConfigSpec.IntValue MIC_THRESHOLD;
 
     static {
         ModConfigSpec.Builder b = new ModConfigSpec.Builder();
@@ -31,6 +34,13 @@ public final class Config {
         STEP = b.comment("Variação máxima por fala, em %.").defineInRange("variacao_por_fala", 10, 0, 100);
         ROUNDS_PER_DAY = b.comment("Falas que podem mudar o preço, por jogador, por villager, por dia do jogo.")
                 .defineInRange("rodadas_por_dia", 5, 1, 100);
+        THREAT_DISCOUNT = b.comment("Desconto quando o villager é ameaçado, em %.")
+                .defineInRange("desconto_por_ameaca", 50, 0, 90);
+        ROBBERY = b.comment("Anunciar um assalto faz o villager entregar itens de graça (1 vez por dia).")
+                .define("permitir_assalto", true);
+        b.pop().push("microfone");
+        MIC_THRESHOLD = b.comment("Volume mínimo para contar como voz. Aumente se o villager ouve ruído;",
+                "diminua se ele não te ouve.").defineInRange("volume_minimo", 350, 0, 20000);
         b.pop();
         SPEC = b.build();
     }
@@ -43,7 +53,7 @@ public final class Config {
     }
 
     public static HaggleRules rules() {
-        return new HaggleRules(MAX_DISCOUNT.get(), MAX_MARKUP.get(), STEP.get(), ROUNDS_PER_DAY.get());
+        return new HaggleRules(MAX_DISCOUNT.get(), MAX_MARKUP.get(), STEP.get(), ROUNDS_PER_DAY.get(), THREAT_DISCOUNT.get());
     }
 
     private Config() {}
