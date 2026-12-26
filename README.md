@@ -20,6 +20,10 @@ Em servidor, o Simple Voice Chat usa a porta UDP 24454, que precisa estar libera
 
 As chaves nunca são enviadas aos clientes nem aparecem no menu in-game; ficam somente no servidor (ou no seu próprio arquivo de configuração). Não compartilhe o `barganhe-common.toml`.
 
+## Chat limpo
+
+Em **Geral → Chat limpo** (`geral.chat_limpo`), o mod não escreve nada no chat (nem legendas). Só "Conversa iniciada", "Conversa finalizada" e "O villager está pensando" aparecem na barra de ação. Respostas a comandos `/barganhe` continuam no chat.
+
 ## Modo offline
 
 O villager funciona **sem IA**: entende sua voz no próprio computador (reconhecimento Vosk em português) e responde com falas prontas.

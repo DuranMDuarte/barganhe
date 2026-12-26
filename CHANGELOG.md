@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.9.1] - 2026-12-26
+
+### Adicionado
+
+- Opção **Chat limpo** (`geral.chat_limpo`): nada do mod vai para o chat; "Conversa iniciada", "Conversa finalizada" e "O villager está pensando" aparecem na barra de ação.
+
 ## [0.9.0] - 2026-12-26
 
 ### Adicionado

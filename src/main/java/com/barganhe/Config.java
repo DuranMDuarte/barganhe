@@ -45,6 +45,7 @@ public final class Config {
     public static final ModConfigSpec.IntValue HONOR_DEFAULT_LOSS;
     public static final ModConfigSpec.BooleanValue CANNED_LINES;
     public static final ModConfigSpec.ConfigValue<String> MODE;
+    public static final ModConfigSpec.BooleanValue CLEAN_CHAT;
     public static final ModConfigSpec.BooleanValue MODEL_DOWNLOAD;
     public static final ModConfigSpec.BooleanValue OFFLINE_MAKE_VOICE;
 
@@ -52,6 +53,8 @@ public final class Config {
         ModConfigSpec.Builder b = new ModConfigSpec.Builder();
         b.push("geral");
         MODE = b.comment("auto = usa a IA se houver chave do Gemini, senão offline; ia; offline.").define("modo", "auto");
+        CLEAN_CHAT = b.comment("Nada do mod vai para o chat: só conversa iniciada, finalizada e villager pensando,",
+                "na barra de ação.").define("chat_limpo", false);
         b.pop().push("offline");
         MODEL_DOWNLOAD = b.comment("Baixa o modelo de reconhecimento de voz (cerca de 31 MB) no primeiro uso.",
                 "Para instalar à mão, extraia o modelo em config/barganhe/vosk.").define("baixar_modelo", true);

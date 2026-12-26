@@ -38,6 +38,7 @@ public final class HonorService {
                     new HonorNotificationPayload(delta, newHonor, reason, tier, tierChanged));
             return;
         }
+        if (Config.CLEAN_CHAT.get()) return;
         ChatFormatting color = delta >= 0 ? ChatFormatting.GOLD : ChatFormatting.RED;
         player.sendSystemMessage(Component.literal("[Barganhe] Honra " + (delta > 0 ? "+" : "") + delta + ": "
                 + reason + " (Honra: " + newHonor + " - " + tier + ")").withStyle(color));

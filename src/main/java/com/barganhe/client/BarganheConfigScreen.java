@@ -49,6 +49,7 @@ public final class BarganheConfigScreen extends Screen {
     private static final List<Tab> TABS = List.of(
             new Tab("Geral", List.of(
                     FieldDef.cycle("geral.modo", "Modo", List.of("auto", "ia", "offline")),
+                    FieldDef.bool("geral.chat_limpo", "Chat limpo"),
                     FieldDef.secret("gemini.chave", "Chave do Gemini"),
                     FieldDef.text("gemini.modelo", "Modelo do chat"),
                     FieldDef.text("gemini.idioma", "Idioma"),

@@ -127,6 +127,7 @@ public final class ConversationManager {
         }
         BarganheVoicePlugin.reset(player.getUUID());
         ACTIVE.put(player.getUUID(), new Conversation(villager));
+        status(player, "Conversa iniciada");
         tell(player, "Conversando com o " + name(villager) + ". Fale no microfone do chat de voz. "
                 + "Shift + clique direito de novo para encerrar.");
         boolean fishVoice = "fish".equals(Config.voiceProvider()) && !Config.fishApiKey().isEmpty();
@@ -282,7 +283,9 @@ public final class ConversationManager {
         conversation.remember("Jogador: " + heard);
         conversation.remember("Villager: " + speech);
 
-        player.sendSystemMessage(Component.literal("Você: " + heard).withStyle(ChatFormatting.GRAY));
+        if (!Config.CLEAN_CHAT.get()) {
+            player.sendSystemMessage(Component.literal("Você: " + heard).withStyle(ChatFormatting.GRAY));
+        }
         say(player, conversation, speech, canned, brain);
         if (credit != null) tell(player, credit.message());
         if (after.percent() != before.percent()) {
@@ -363,6 +366,7 @@ public final class ConversationManager {
         Component subtitle = Component.literal("<" + name(villager) + "> ").withStyle(ChatFormatting.GREEN)
                 .append(Component.literal(speech).withStyle(ChatFormatting.WHITE));
         for (ServerPlayer nearby : ((ServerLevel) villager.level()).players()) {
+            if (Config.CLEAN_CHAT.get()) break;
             if (nearby == player || nearby.distanceTo(villager) <= 16) nearby.sendSystemMessage(subtitle);
         }
         if (!Config.VOICE_REPLY.get() || "nenhum".equals(Config.voiceProvider())) return;
@@ -520,7 +524,7 @@ public final class ConversationManager {
                         .then(Commands.argument("texto", StringArgumentType.greedyString()).executes(ctx -> {
                             ServerPlayer player = ctx.getSource().getPlayerOrException();
                             if (!isTalking(player.getUUID())) {
-                                tell(player, "Primeiro use Shift + clique direito (mão vazia) em um villager.");
+                                reply(player, "Primeiro use Shift + clique direito (mão vazia) em um villager.");
                                 return 0;
                             }
                             submit(player, new NegotiationBrain.PlayerLine(null, StringArgumentType.getString(ctx, "texto")));
@@ -531,7 +535,7 @@ public final class ConversationManager {
                             ServerPlayer player = ctx.getSource().getPlayerOrException();
                             int honor = HonorStore.get(player);
                             String state = Config.HONOR_ENABLED.get() ? "" : " (sistema desativado)";
-                            tell(player, "Honra: " + honor + "/" + Honor.MAX + " - " + Honor.tier(honor).label
+                            reply(player, "Honra: " + honor + "/" + Honor.MAX + " - " + Honor.tier(honor).label
                                     + ". Fiado a partir de " + Config.HONOR_CREDIT_MIN.get() + "." + state);
                             return 1;
                         })
@@ -544,7 +548,7 @@ public final class ConversationManager {
                                             int value = IntegerArgumentType.getInteger(ctx, "valor");
                                             HonorStore.set(player, value);
                                             if (value == old) {
-                                                tell(player, "A honra já é " + value + ".");
+                                                reply(player, "A honra já é " + value + ".");
                                             } else {
                                                 HonorService.notifyPlayer(player, value - old, value,
                                                         "Honra definida por operador", old);
@@ -557,7 +561,7 @@ public final class ConversationManager {
                             && NetworkRegistry.hasChannel(player.connection, OpenConfigPayload.TYPE.id())) {
                         PacketDistributor.sendToPlayer(player, OpenConfigPayload.INSTANCE);
                     } else {
-                        tell(player, "Abra as configurações pelo menu de mods ou pela tecla de atalho (padrão: K).");
+                        reply(player, "Abra as configurações pelo menu de mods ou pela tecla de atalho (padrão: K).");
                     }
                     return 1;
                 })));
@@ -600,14 +604,27 @@ public final class ConversationManager {
 
     private static void end(ServerPlayer player, String message) {
         drop(player.getUUID());
+        status(player, "Conversa finalizada");
         tell(player, message);
     }
 
+    /** Os três avisos que sempre aparecem na barra de ação quando o chat limpo está ligado. */
+    private static void status(ServerPlayer player, String message) {
+        if (Config.CLEAN_CHAT.get()) player.displayClientMessage(Component.literal(message), true);
+    }
+
+    /** Resposta a um comando que o próprio jogador digitou. */
+    private static void reply(ServerPlayer player, String message) {
+        player.sendSystemMessage(Component.literal("[Barganhe] " + message).withStyle(ChatFormatting.YELLOW));
+    }
+
     private static void tell(ServerPlayer player, Component message) {
+        if (Config.CLEAN_CHAT.get()) return;
         player.sendSystemMessage(Component.literal("[Barganhe] ").append(message).withStyle(ChatFormatting.YELLOW));
     }
 
     private static void tell(ServerPlayer player, String message) {
+        if (Config.CLEAN_CHAT.get()) return;
         player.sendSystemMessage(Component.literal("[Barganhe] " + message).withStyle(ChatFormatting.YELLOW));
     }
 

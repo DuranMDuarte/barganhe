@@ -55,6 +55,7 @@ public final class ConfigSync {
         o.addProperty("honra.perda_assalto", Config.HONOR_ROBBERY_LOSS.get());
         o.addProperty("honra.perda_matar_villager", Config.HONOR_VILLAGER_KILL_LOSS.get());
         o.addProperty("geral.modo", Config.MODE.get());
+        o.addProperty("geral.chat_limpo", Config.CLEAN_CHAT.get());
         o.addProperty("offline.gerar_voz", Config.OFFLINE_MAKE_VOICE.get());
         o.addProperty("voz.falas_prontas", Config.CANNED_LINES.get());
         o.addProperty("honra.limite_trocas_dia", Config.HONOR_TRADE_CAP.get());
@@ -105,6 +106,7 @@ public final class ConfigSync {
         intVal(o, "honra.perda_matar_villager", 0, 100, Config.HONOR_VILLAGER_KILL_LOSS);
 
         choice(o, "geral.modo", List.of("auto", "ia", "offline"), Config.MODE);
+        applyBool(o, "geral.chat_limpo", Config.CLEAN_CHAT);
         applyBool(o, "offline.gerar_voz", Config.OFFLINE_MAKE_VOICE);
         applyBool(o, "voz.falas_prontas", Config.CANNED_LINES);
         intVal(o, "honra.limite_trocas_dia", 0, 100, Config.HONOR_TRADE_CAP);
