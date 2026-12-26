@@ -49,6 +49,11 @@ public final class Honor {
         return honor >= clamp(minimum);
     }
 
+    /** Honra baixa o bastante para os villagers fugirem e alertarem os golems. */
+    public static boolean isHostile(int honor, int threshold) {
+        return honor <= clamp(threshold);
+    }
+
     /** Instrução de comportamento para o villager na conversa. */
     public static String prompt(int honor, boolean creditEligible) {
         Tier t = tier(honor);

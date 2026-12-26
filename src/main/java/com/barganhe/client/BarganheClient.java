@@ -2,12 +2,15 @@ package com.barganhe.client;
 
 import com.barganhe.Barganhe;
 import com.barganhe.network.HonorNotificationPayload;
+import com.barganhe.sound.BarganheSounds;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.sounds.SoundEvent;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
@@ -72,6 +75,8 @@ public final class BarganheClient {
 
     public static void handleHonorNotification(HonorNotificationPayload payload) {
         NotificationHud.add(payload.delta(), payload.newHonor(), payload.reason(), payload.tier(), payload.tierChanged());
+        SoundEvent sound = (payload.delta() >= 0 ? BarganheSounds.HIGH_HONOR : BarganheSounds.LOW_HONOR).get();
+        Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(sound, 1.0F, 0.8F));
     }
 
     private BarganheClient() {}

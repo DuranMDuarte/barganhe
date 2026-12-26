@@ -12,6 +12,8 @@ import com.barganhe.haggle.Robbery;
 import com.barganhe.honor.CreditService;
 import com.barganhe.honor.CreditStore;
 import com.barganhe.honor.Honor;
+import com.barganhe.honor.HonorEvents;
+import com.barganhe.honor.HonorHostility;
 import com.barganhe.honor.HonorStore;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
@@ -19,13 +21,16 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.animal.IronGolem;
 import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.entity.npc.VillagerProfession;
+import net.minecraft.world.entity.schedule.Activity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.trading.ItemCost;
 import net.minecraft.world.item.trading.MerchantOffer;
+import net.neoforged.neoforge.event.entity.player.TradeWithVillagerEvent;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -92,6 +97,60 @@ public final class BarganheGameTests {
             helper.assertTrue(player.getUUID().equals(golem.getPersistentAngerTarget()), "golem não ficou bravo");
             helper.getLevel().getServer().getPlayerList().remove(player);
         });
+    }
+
+    @SuppressWarnings("removal")
+    @GameTest(template = "empty")
+    public static void golemAlertAngersImmediately(GameTestHelper helper) {
+        Villager villager = helper.spawn(EntityType.VILLAGER, new BlockPos(1, 2, 1));
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.moveTo(villager.position());
+        IronGolem golem = GolemAlarm.alert(villager, player);
+        helper.assertTrue(golem != null, "sem golem");
+        helper.assertTrue(player.getUUID().equals(golem.getPersistentAngerTarget()), "golem não ficou bravo");
+        helper.assertTrue(golem.getTarget() == player, "golem sem alvo");
+        helper.getLevel().getServer().getPlayerList().remove(player);
+        helper.succeed();
+    }
+
+    @SuppressWarnings("removal")
+    @GameTest(template = "empty")
+    public static void lowHonorMakesVillagersFleeAndAlertGolems(GameTestHelper helper) {
+        Villager villager = helper.spawn(EntityType.VILLAGER, new BlockPos(1, 2, 1));
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.moveTo(villager.position());
+        HonorStore.set(player, -100);
+        for (int i = 0; i < 10 && !villager.getBrain().isActive(Activity.PANIC); i++) {
+            HonorHostility.tick(helper.getLevel().getServer());
+        }
+        helper.assertTrue(villager.getBrain().isActive(Activity.PANIC), "villager não entrou em pânico");
+        helper.assertTrue(villager.getBrain().hasMemoryValue(MemoryModuleType.HURT_BY_ENTITY),
+                "villager não marcou o jogador como ameaça");
+        helper.assertTrue(villager.getBrain().hasMemoryValue(MemoryModuleType.WALK_TARGET),
+                "villager não recebeu destino de fuga");
+        IronGolem golem = helper.getLevel().getEntitiesOfClass(IronGolem.class,
+                player.getBoundingBox().inflate(32), g -> player.getUUID().equals(g.getPersistentAngerTarget()))
+                .stream().findFirst().orElse(null);
+        helper.assertTrue(golem != null, "golem não foi alertado");
+        helper.assertTrue(golem.getTarget() == player, "golem alertado não está mirando o jogador");
+        helper.getLevel().getServer().getPlayerList().remove(player);
+        helper.succeed();
+    }
+
+    @SuppressWarnings("removal")
+    @GameTest(template = "empty")
+    public static void tradeRaisesHonor(GameTestHelper helper) {
+        Villager villager = helper.spawn(EntityType.VILLAGER, new BlockPos(1, 2, 1));
+        villager.setVillagerData(villager.getVillagerData().setProfession(VillagerProfession.FARMER));
+        MerchantOffer offer = new MerchantOffer(new ItemCost(Items.EMERALD, 10), new ItemStack(Items.BREAD), 16, 1, 0.05f);
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        HonorStore.set(player, 10);
+        HonorEvents.onTrade(new TradeWithVillagerEvent(player, offer, villager));
+        int expected = Math.min(Honor.MAX, 10 + Config.HONOR_TRADE_GAIN.get());
+        helper.assertTrue(HonorStore.get(player) == expected,
+                "honra " + HonorStore.get(player) + ", esperado " + expected);
+        helper.getLevel().getServer().getPlayerList().remove(player);
+        helper.succeed();
     }
 
     @SuppressWarnings("removal")

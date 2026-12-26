@@ -4,6 +4,7 @@ import com.barganhe.client.BarganheClient;
 import com.barganhe.conversation.ConversationManager;
 import com.barganhe.honor.HonorEvents;
 import com.barganhe.network.BarganheNetwork;
+import com.barganhe.sound.BarganheSounds;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
@@ -23,6 +24,7 @@ public final class Barganhe {
         // COMMON (e não SERVER): configs SERVER são enviadas aos clientes, o que vazaria a chave.
         container.registerConfig(ModConfig.Type.COMMON, Config.SPEC);
         modBus.addListener(BarganheNetwork::register);
+        BarganheSounds.register(modBus);
         NeoForge.EVENT_BUS.register(ConversationManager.class);
         NeoForge.EVENT_BUS.register(HonorEvents.class);
         if (FMLEnvironment.dist == Dist.CLIENT) {

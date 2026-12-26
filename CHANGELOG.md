@@ -1,5 +1,23 @@
 # Changelog
 
+## [0.6.0] - 2026-12-26
+
+### Adicionado
+
+- **Sons de honra:** notificações de ganho e perda de honra tocam os sons RDR2 `high-honor` e `low-honor`, empacotados no mod.
+- **Honra por trocas:** concluir uma troca normal com um villager aumenta um pouco a honra (padrão: +2, configurável em `honra.ganho_troca`).
+- **Hostilidade por honra baixa:** com honra menor ou igual ao limite (padrão: -60, configurável em `honra.limiar_hostil`):
+  - Villagers próximos entram em pânico e fogem do jogador, mesmo dormindo ou no meio de uma troca.
+  - Os villagers alertam os golems de ferro próximos (ou um é criado) imediatamente, e eles passam a atacar o jogador.
+  - O jogador não consegue abrir trocas nem conversar com villagers enquanto estiver nesse nível de honra.
+  - Conversas ativas são encerradas quando a honra fica baixa.
+
+### Alterado
+
+- Aba Honra do menu de configurações ganhou os campos de honra por troca e limiar de hostilidade.
+- Ajuste no espaçamento das linhas do menu de configurações para caber as novas opções.
+- Documentação e versão do mod atualizadas para `0.6.0`.
+
 ## [0.5.0] - 2026-12-26
 
 ### Adicionado

@@ -45,6 +45,8 @@ public final class ConfigSync {
         o.addProperty("honra.minima_fiado", Config.HONOR_CREDIT_MIN.get());
         o.addProperty("honra.ganho_raid", Config.HONOR_RAID_GAIN.get());
         o.addProperty("honra.ganho_pagar_fiado", Config.HONOR_PAY_DEBT_GAIN.get());
+        o.addProperty("honra.ganho_troca", Config.HONOR_TRADE_GAIN.get());
+        o.addProperty("honra.limiar_hostil", Config.HONOR_HOSTILE_AT.get());
         o.addProperty("honra.perda_ameaca", Config.HONOR_THREAT_LOSS.get());
         o.addProperty("honra.perda_assalto", Config.HONOR_ROBBERY_LOSS.get());
         o.addProperty("honra.perda_matar_villager", Config.HONOR_VILLAGER_KILL_LOSS.get());
@@ -80,6 +82,8 @@ public final class ConfigSync {
         intVal(o, "honra.minima_fiado", -100, 100, Config.HONOR_CREDIT_MIN);
         intVal(o, "honra.ganho_raid", 1, 50, Config.HONOR_RAID_GAIN);
         intVal(o, "honra.ganho_pagar_fiado", 1, 50, Config.HONOR_PAY_DEBT_GAIN);
+        intVal(o, "honra.ganho_troca", 0, 50, Config.HONOR_TRADE_GAIN);
+        intVal(o, "honra.limiar_hostil", -100, 100, Config.HONOR_HOSTILE_AT);
         intVal(o, "honra.perda_ameaca", 0, 50, Config.HONOR_THREAT_LOSS);
         intVal(o, "honra.perda_assalto", 0, 100, Config.HONOR_ROBBERY_LOSS);
         intVal(o, "honra.perda_matar_villager", 0, 100, Config.HONOR_VILLAGER_KILL_LOSS);

@@ -16,6 +16,7 @@ import com.barganhe.haggle.Robbery;
 import com.barganhe.honor.CreditService;
 import com.barganhe.honor.CreditStore;
 import com.barganhe.honor.Honor;
+import com.barganhe.honor.HonorHostility;
 import com.barganhe.honor.HonorService;
 import com.barganhe.honor.HonorStore;
 import com.barganhe.region.RegionalDialect;
@@ -76,13 +77,24 @@ public final class ConversationManager {
 
     @SubscribeEvent
     public static void onInteract(PlayerInteractEvent.EntityInteract event) {
-        if (!(event.getTarget() instanceof Villager villager) || !event.getEntity().isShiftKeyDown()
-                || event.getHand() != InteractionHand.MAIN_HAND || !event.getEntity().getMainHandItem().isEmpty()) {
+        if (!(event.getTarget() instanceof Villager villager) || !(event.getEntity() instanceof ServerPlayer player)) {
+            return;
+        }
+        if (HonorHostility.isHostile(player)) {
+            event.setCanceled(true);
+            event.setCancellationResult(InteractionResult.FAIL);
+            if (event.getHand() == InteractionHand.MAIN_HAND) {
+                tell(player, "Os villagers estão fugindo de você por causa da sua honra baixa.");
+            }
+            return;
+        }
+        if (event.getHand() != InteractionHand.MAIN_HAND || !player.isShiftKeyDown()
+                || !player.getMainHandItem().isEmpty()) {
             return;
         }
         event.setCanceled(true);
         event.setCancellationResult(InteractionResult.SUCCESS);
-        if (event.getEntity() instanceof ServerPlayer player) toggle(player, villager);
+        toggle(player, villager);
     }
 
     private static void toggle(ServerPlayer player, Villager villager) {
@@ -282,11 +294,14 @@ public final class ConversationManager {
     public static void onTick(ServerTickEvent.Post event) {
         BarganheVoicePlugin.flushFinished(event.getServer());
         GolemAlarm.tick(event.getServer());
+        HonorHostility.tick(event.getServer());
         for (Map.Entry<UUID, Conversation> entry : ACTIVE.entrySet()) {
             ServerPlayer player = event.getServer().getPlayerList().getPlayer(entry.getKey());
             Conversation c = entry.getValue();
             if (player == null) {
                 drop(entry.getKey());
+            } else if (HonorHostility.isHostile(player)) {
+                end(player, "O villager fugiu de você por causa da sua honra baixa.");
             } else if (!c.villager.isAlive() || c.villager.level() != player.level()
                     || c.villager.distanceTo(player) > MAX_DISTANCE
                     || !c.thinking && System.currentTimeMillis() - c.lastActivity > IDLE_MILLIS) {
@@ -414,6 +429,7 @@ public final class ConversationManager {
     public static void onStopped(ServerStoppedEvent event) {
         ACTIVE.keySet().forEach(ConversationManager::drop);
         GolemAlarm.clear();
+        HonorHostility.clear();
     }
 
     private static void drop(UUID player) {

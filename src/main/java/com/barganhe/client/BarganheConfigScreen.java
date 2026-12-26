@@ -77,6 +77,8 @@ public final class BarganheConfigScreen extends Screen {
                     FieldDef.integer("honra.minima_fiado", "Honra mínima p/ fiado", -100, 100),
                     FieldDef.integer("honra.ganho_raid", "Honra ao defender raid", 1, 50),
                     FieldDef.integer("honra.ganho_pagar_fiado", "Honra ao pagar fiado", 1, 50),
+                    FieldDef.integer("honra.ganho_troca", "Honra por troca", 0, 50),
+                    FieldDef.integer("honra.limiar_hostil", "Hostil se honra <= ", -100, 100),
                     FieldDef.integer("honra.perda_ameaca", "Perda ao ameaçar", 0, 50),
                     FieldDef.integer("honra.perda_assalto", "Perda ao assaltar", 0, 100),
                     FieldDef.integer("honra.perda_matar_villager", "Perda ao matar villager", 0, 100)
@@ -190,8 +192,13 @@ public final class BarganheConfigScreen extends Screen {
         return Math.min(150, panelWidth() / 2 - 4);
     }
 
+    private int rowSpacing(int rows) {
+        if (rows <= 0) return 21;
+        return Math.min(21, Math.max(16, (bottomY() - 54) / rows));
+    }
+
     private int rowStart(int rows) {
-        return Math.min(56, bottomY() - 6 - rows * 21);
+        return Math.max(50, Math.min(56, bottomY() - 6 - rows * rowSpacing(rows)));
     }
 
     private void buildWidgets() {
@@ -214,12 +221,13 @@ public final class BarganheConfigScreen extends Screen {
         }
 
         Tab tab = TABS.get(currentTab);
+        int spacing = rowSpacing(tab.fields().size());
         int startY = rowStart(tab.fields().size());
         int widgetX = left + labelWidth() + 8;
         int widgetW = panelWidth() - labelWidth() - 8;
         for (int i = 0; i < tab.fields().size(); i++) {
             FieldDef f = tab.fields().get(i);
-            int y = startY + i * 21;
+            int y = startY + i * spacing;
             String value = values.getOrDefault(f.key(), "");
             switch (f.kind()) {
                 case TEXT, SECRET, INT -> {
@@ -325,11 +333,12 @@ public final class BarganheConfigScreen extends Screen {
             int left = panelLeft();
             int labelWidth = labelWidth();
             Tab tab = TABS.get(currentTab);
+            int spacing = rowSpacing(tab.fields().size());
             int startY = rowStart(tab.fields().size());
             for (int i = 0; i < tab.fields().size(); i++) {
                 FieldDef f = tab.fields().get(i);
                 String label = this.font.plainSubstrByWidth(f.label(), labelWidth - 4);
-                graphics.drawString(this.font, label, left, startY + i * 21 + 5, 0xFFE0E0E0, false);
+                graphics.drawString(this.font, label, left, startY + i * spacing + 5, 0xFFE0E0E0, false);
             }
             if (!editable && status.isEmpty()) {
                 graphics.drawCenteredString(this.font, "Somente leitura (precisa ser operador)", center, bottomY() - 12, 0xFFFFAA00);

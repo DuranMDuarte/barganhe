@@ -50,6 +50,20 @@ public final class GolemAlarm {
         return golem;
     }
 
+    /** Alerta na hora o golem mais próximo (ou cria um), sem esperar o villager chegar até ele. */
+    public static IronGolem alert(Villager villager, ServerPlayer player) {
+        IronGolem golem = findOrSpawn(villager);
+        if (golem == null) return null;
+        alertGolem(golem, player);
+        return golem;
+    }
+
+    private static void alertGolem(IronGolem golem, ServerPlayer player) {
+        golem.setPersistentAngerTarget(player.getUUID());
+        golem.startPersistentAngerTimer();
+        golem.setTarget(player);
+    }
+
     /** Golems construídos por jogadores não atacam jogadores, por isso são ignorados. */
     public static IronGolem findOrSpawn(Villager villager) {
         ServerLevel level = (ServerLevel) villager.level();
@@ -80,9 +94,7 @@ public final class GolemAlarm {
             }
             boolean arrived = alarm.villager.distanceTo(alarm.golem) < 3.5;
             if (arrived || !alarm.villager.isAlive() || ++alarm.ticks >= TIMEOUT_TICKS) {
-                alarm.golem.setPersistentAngerTarget(alarm.player);
-                alarm.golem.startPersistentAngerTimer();
-                alarm.golem.setTarget(player);
+                alertGolem(alarm.golem, player);
                 it.remove();
             } else {
                 alarm.villager.getBrain().setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(alarm.golem, 0.8f, 2));

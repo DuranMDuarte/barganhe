@@ -29,6 +29,8 @@ public final class Config {
     public static final ModConfigSpec.IntValue HONOR_CREDIT_MIN;
     public static final ModConfigSpec.IntValue HONOR_RAID_GAIN;
     public static final ModConfigSpec.IntValue HONOR_PAY_DEBT_GAIN;
+    public static final ModConfigSpec.IntValue HONOR_TRADE_GAIN;
+    public static final ModConfigSpec.IntValue HONOR_HOSTILE_AT;
     public static final ModConfigSpec.IntValue HONOR_THREAT_LOSS;
     public static final ModConfigSpec.IntValue HONOR_ROBBERY_LOSS;
     public static final ModConfigSpec.IntValue HONOR_VILLAGER_KILL_LOSS;
@@ -81,6 +83,10 @@ public final class Config {
                 .defineInRange("ganho_raid", 5, 1, 50);
         HONOR_PAY_DEBT_GAIN = b.comment("Honra ganha ao pagar um fiado.")
                 .defineInRange("ganho_pagar_fiado", 10, 1, 50);
+        HONOR_TRADE_GAIN = b.comment("Honra ganha ao concluir uma troca normal com um villager.")
+                .defineInRange("ganho_troca", 2, 0, 50);
+        HONOR_HOSTILE_AT = b.comment("Com honra menor ou igual a este valor, os villagers fogem do jogador e alertam os golems.")
+                .defineInRange("limiar_hostil", -60, -100, 100);
         HONOR_THREAT_LOSS = b.comment("Honra perdida ao ameaçar um villager.")
                 .defineInRange("perda_ameaca", 8, 0, 50);
         HONOR_ROBBERY_LOSS = b.comment("Honra perdida ao assaltar um villager.")

@@ -1,0 +1,12 @@
+{
+  "high_honor": {
+    "sounds": [
+      "barganhe:high_honor"
+    ]
+  },
+  "low_honor": {
+    "sounds": [
+      "barganhe:low_honor"
+    ]
+  }
+}

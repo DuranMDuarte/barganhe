@@ -11,6 +11,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.entity.player.TradeWithVillagerEvent;
 
 /** Eventos do jogo que mudam a honra: matar villagers, defender raids e morrer. */
 public final class HonorEvents {
@@ -32,6 +33,13 @@ public final class HonorEvents {
                 HonorService.change(player, Config.HONOR_RAID_GAIN.get(), "Você defendeu a vila em uma raid");
             }
         }
+    }
+
+    /** Trocas normais com villagers (e comerciantes) aumentam um pouco a honra. */
+    @SubscribeEvent
+    public static void onTrade(TradeWithVillagerEvent event) {
+        if (!Config.HONOR_ENABLED.get() || !(event.getEntity() instanceof ServerPlayer player)) return;
+        HonorService.change(player, Config.HONOR_TRADE_GAIN.get(), "Você fez uma troca");
     }
 
     @SubscribeEvent

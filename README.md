@@ -75,8 +75,9 @@ A honra vai de **-100 a 100** e aparece na tabela de níveis abaixo.
 | 60 a 100 | Herói | ×1,0 | ×0,5 | sim |
 
 - Honra baixa deixa o villager mais grosso no tom das respostas, dificulta descontos e agrava ofensas. Honra alta deixa o villager simpático, tolerante e disposto a fiar.
-- **Ganha honra:** pagar um fiado (+10), matar invasores durante uma raid ativa perto da vila (+5).
+- **Ganha honra:** fazer trocas normais com villagers (+2), pagar um fiado (+10), matar invasores durante uma raid ativa perto da vila (+5).
 - **Perde honra:** ameaçar um villager (-8), assaltar (-25), matar um villager (-40).
+- **Honra muito baixa** (padrão: -60 ou menos): os villagers próximos entram em pânico e fogem de você, alertam os golems de ferro (que passam a te atacar) e recusam trocas e conversas.
 - A honra fica salva no jogador e é mantida ao morrer e ao voltar do End.
 - Tudo isso pode ser ajustado na aba **Honra** (ou ativar/desativar o sistema).
 
@@ -91,7 +92,7 @@ Só existe uma dívida por villager, e ela fica guardada no próprio villager (s
 
 ### Notificações na tela
 
-Cada mudança de honra mostra um aviso no canto superior direito no estilo GTA/RDR2: painel deslizante com ícone de **estrela dourada** (`+`) para ganho ou **caveira vermelha** (`-`) para perda, o motivo e a honra/nível atual. Quando você muda de nível, o aviso destaca o novo nível.
+Cada mudança de honra mostra um aviso no canto superior direito no estilo GTA/RDR2: painel deslizante com ícone de **estrela dourada** (`+`) para ganho ou **caveira vermelha** (`-`) para perda, o motivo e a honra/nível atual. Quando você muda de nível, o aviso destaca o novo nível. Ganhos tocam o som `high_honor.ogg` e perdas tocam `low_honor.ogg` (os arquivos `high-honor-rdr2.ogg` e `low-honor-rdr2.ogg` empacotados no mod).
 
 ## Regras da barganha (ajustáveis no config/menu)
 
@@ -132,6 +133,8 @@ ativada = true
 minima_fiado = 40
 ganho_raid = 5
 ganho_pagar_fiado = 10
+ganho_troca = 2
+limiar_hostil = -60
 perda_ameaca = 8
 perda_assalto = 25
 perda_matar_villager = 40

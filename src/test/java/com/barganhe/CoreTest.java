@@ -158,6 +158,10 @@ class CoreTest {
         assertEquals(-100, Honor.clamp(-250));
         assertTrue(Honor.canGetCredit(40, 40));
         assertFalse(Honor.canGetCredit(39, 40));
+        assertTrue(Honor.isHostile(-60, -60));
+        assertTrue(Honor.isHostile(-100, -60));
+        assertFalse(Honor.isHostile(-59, -60));
+        assertFalse(Honor.isHostile(0, -60));
         assertTrue(Honor.prompt(70, true).contains("fiado"));
         assertFalse(Honor.prompt(-80, false).contains("pode oferecer fiado"));
     }
