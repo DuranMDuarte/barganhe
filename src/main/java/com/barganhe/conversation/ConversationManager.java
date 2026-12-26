@@ -82,6 +82,10 @@ public final class ConversationManager {
     private static final Map<UUID, String> LAST_HEARD = new ConcurrentHashMap<>();
     private static final Map<UUID, Long> LAST_AUDIO = new ConcurrentHashMap<>();
 
+    public static String lastHeard(UUID player) {
+        return LAST_HEARD.get(player);
+    }
+
     /** Seguro para chamar de qualquer thread. */
     public static boolean isTalking(UUID player) {
         return ACTIVE.containsKey(player);
@@ -257,6 +261,7 @@ public final class ConversationManager {
         // Só ruído: não responde nem gasta rodada.
         if (heard.isBlank()) return;
         LAST_HEARD.put(player.getUUID(), heard);
+        Barganhe.LOG.debug("Fala entendida: {} ({}, {})", heard, reply.mood(), reply.request());
         boolean jobless = Lines.isJobless(professionId(villager));
         int honor = Config.HONOR_ENABLED.get() ? HonorStore.get(player) : 0;
         RegionalDialect.Region region = region(villager);

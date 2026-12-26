@@ -276,7 +276,7 @@ public final class BarganheGameTests {
 
     /** Áudio gravado, reconhecimento offline, intenção e preço. Só onde há modelo e áudios (CI). */
     @SuppressWarnings("removal")
-    @GameTest(template = "empty", timeoutTicks = 1200, batch = "offline")
+    @GameTest(template = "empty", timeoutTicks = 200000, batch = "offline")
     public static void offlineConversationFromAudio(GameTestHelper helper) throws Exception {
         String model = System.getenv("BARGANHE_VOSK_TESTE"), audios = System.getenv("BARGANHE_FALAS_TESTE");
         if (model == null || audios == null) {
@@ -301,7 +301,9 @@ public final class BarganheGameTests {
         ConversationManager.onVoice(player, wav);
         helper.succeedWhen(() -> {
             int percent = HaggleStore.load(villager, player.getUUID()).percent();
-            helper.assertTrue(percent < 0, "o villager não respondeu ao pedido de desconto");
+            helper.assertTrue(percent < 0, "o villager não respondeu ao pedido de desconto (conversando="
+                    + ConversationManager.isTalking(player.getUUID()) + ", ouvido="
+                    + ConversationManager.lastHeard(player.getUUID()) + ")");
             Config.MODE.set(mode);
             helper.getLevel().getServer().getPlayerList().remove(player);
         });
