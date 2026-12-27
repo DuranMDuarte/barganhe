@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.14.0] - 2026-12-27
+
+### Adicionado
+
+- As 347 falas pré-prontas gravadas com a voz de villager agora vêm dentro do `.jar`: o modo offline fala
+  com essa voz sem internet e sem chave.
+
 ## [0.13.0] - 2026-12-27
 
 ### Adicionado

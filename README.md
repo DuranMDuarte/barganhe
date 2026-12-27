@@ -125,7 +125,8 @@ Atrasar custa 15 de honra, uma vez, cobrada quando você passa perto ou conversa
 1. Coloque a chave do Fish Audio no menu (tecla K, aba Voz).
 2. `/barganhe gravar` mostra quantas falas faltam e o custo; `/barganhe gravar confirmar` grava.
 3. Os arquivos ficam em `config/barganhe/gravacoes`, com o nome da fala, e já são usados no jogo.
-4. Para irem dentro do mod, coloque-os em `src/main/resources/assets/barganhe/falas/` e compile.
+4. O mod já traz as falas gravadas em `src/main/resources/assets/barganhe/falas/`. Para trocar ou acrescentar,
+   coloque os arquivos novos nessa pasta e compile.
 
 ### Falas prontas
 

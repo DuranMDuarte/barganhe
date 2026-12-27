@@ -124,7 +124,9 @@ class CoreTest {
         String speech = "Uai! " + line + " " + curse;
         assertEquals(List.of("Uai!", line, curse), com.barganhe.speech.Recorded.parts(speech));
         assertTrue(com.barganhe.speech.Recorded.parts("Frase inventada pela IA.").isEmpty());
-        assertNull(com.barganhe.speech.Recorded.load(speech, folder));
+        assertNull(com.barganhe.speech.Recorded.load("Frase inventada pela IA.", folder));
+        // sem nada na pasta, toca a gravação que vem dentro do .jar; um arquivo na pasta vale mais que ela
+        assertTrue(com.barganhe.speech.Recorded.load(speech, folder).samples().length > 24000);
         for (String part : com.barganhe.speech.Recorded.parts(speech)) {
             java.nio.file.Files.write(folder.resolve(files.get(part)), Audio.toWav(new short[] {1, 2}, 24000));
         }
