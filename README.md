@@ -107,6 +107,13 @@ O fiado é pedido e pago **por voz**, na conversa (exige honra 40+; as vilas da 
 
 Atrasar custa 15 de honra, uma vez, cobrada quando você passa perto ou conversa com o villager, e ele não dá desconto até receber. Só existe uma dívida por villager.
 
+### Durante a conversa
+
+- O villager só diz um "oi" curto no começo; se você ficar calado por alguns segundos, ele puxa assunto.
+- Três pontos sobre a cabeça dele mostram que está pensando.
+- A legenda aparece na barra de ação junto com a voz (`geral.legendas`).
+- `geral.mostrar_origem = true` marca no chat se a fala é da IA ou pré-pronta.
+
 ### Falas prontas
 
 Nas situações previsíveis (cumprimento, pedido simples, ameaça, assalto, fiado, pagamento, despedida) o villager usa falas prontas. O áudio de cada uma é gerado uma vez e guardado em `config/barganhe/falas`, o que economiza voz. O Gemini ainda é chamado a cada fala sua, para ouvir e entender. Para desligar: `voz.falas_prontas = false`.

@@ -11,6 +11,11 @@ final class Conversation {
     volatile boolean thinking;
     volatile long deafUntil;
     long lastActivity = System.currentTimeMillis();
+    /** Muda a cada fala de um dos dois; uma abertura atrasada é descartada. */
+    int turn;
+    boolean playerSpoke;
+    /** Quando o villager puxa assunto se o jogador seguir calado (0 = não vai puxar). */
+    long promptAt;
 
     Conversation(Villager villager) {
         this.villager = villager;

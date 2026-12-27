@@ -14,11 +14,25 @@ import net.minecraft.world.entity.npc.Villager;
 public final class SpeechBubbles {
     static final String TAG = "barganhe_balao";
 
-    private record Bubble(Display.TextDisplay display, Villager villager, long until) {}
+    private record Bubble(Display.TextDisplay display, Villager villager, long until, boolean thinking) {}
 
     private static final Map<UUID, Bubble> ACTIVE = new ConcurrentHashMap<>();
 
+    /** Três pontos enquanto o villager pensa no que dizer; some quando a fala sai. */
+    static void thinking(Villager villager) {
+        put(villager, "...", 90 * 20, true); // o limite é só uma garantia
+    }
+
+    static void hideThinking(Villager villager) {
+        Bubble bubble = ACTIVE.get(villager.getUUID());
+        if (bubble != null && bubble.thinking) remove(villager.getUUID());
+    }
+
     static void show(Villager villager, String text) {
+        put(villager, text, Math.min(200, 60 + text.length()), false);
+    }
+
+    private static void put(Villager villager, String text, long ticks, boolean thinking) {
         if (!(villager.level() instanceof ServerLevel level)) return;
         remove(villager.getUUID());
         Display.TextDisplay display = EntityType.TEXT_DISPLAY.create(level);
@@ -31,8 +45,7 @@ public final class SpeechBubbles {
         display.addTag(TAG);
         place(display, villager);
         level.addFreshEntity(display);
-        long ticks = Math.min(200, 60 + text.length());
-        ACTIVE.put(villager.getUUID(), new Bubble(display, villager, level.getGameTime() + ticks));
+        ACTIVE.put(villager.getUUID(), new Bubble(display, villager, level.getGameTime() + ticks, thinking));
     }
 
     static void tick() {

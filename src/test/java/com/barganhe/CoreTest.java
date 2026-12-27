@@ -68,6 +68,18 @@ class CoreTest {
     }
 
     @Test
+    void subtitlesFollowTheVoiceAndGreetingsAreShort() {
+        var chunks = com.barganhe.speech.Subtitles.chunks("um dois três quatro cinco seis", 10);
+        assertEquals(List.of("um dois", "três", "quatro", "cinco seis"), chunks);
+        assertEquals("um dois", com.barganhe.speech.Subtitles.at(chunks, 0, 1000));
+        assertEquals("cinco seis", com.barganhe.speech.Subtitles.at(chunks, 999, 1000));
+        assertEquals("cinco seis", com.barganhe.speech.Subtitles.at(chunks, 5000, 1000));
+        for (var oi : List.of(Lines.Situation.OI, Lines.Situation.OI_SECO)) {
+            for (String line : oi.variants) assertTrue(line.length() <= 12);
+        }
+    }
+
+    @Test
     void cheapTradesStillGetDiscount() {
         assertEquals(-1, HaggleRules.priceDiff(3, -5));
         assertEquals(0, HaggleRules.priceDiff(1, 5));

@@ -37,6 +37,11 @@ public final class SpeechBuffer {
         lastVoice = 0;
     }
 
+    /** Há uma frase sendo dita. */
+    public boolean hasVoice() {
+        return voiced > 0;
+    }
+
     /** Devolve a frase terminada, ou null se ainda não há uma. */
     public short[] poll(long now) {
         if (voiced == 0 || samples < MAX_SAMPLES && now - lastVoice <= SILENCE_MILLIS) return null;

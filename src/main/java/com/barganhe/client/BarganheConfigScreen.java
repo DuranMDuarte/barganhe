@@ -50,6 +50,8 @@ public final class BarganheConfigScreen extends Screen {
             new Tab("Geral", List.of(
                     FieldDef.cycle("geral.modo", "Modo", List.of("auto", "ia", "offline")),
                     FieldDef.bool("geral.chat_limpo", "Chat limpo"),
+                    FieldDef.bool("geral.legendas", "Legendas com a voz"),
+                    FieldDef.bool("geral.mostrar_origem", "Mostrar IA ou pré-pronta"),
                     FieldDef.secret("gemini.chave", "Chave do Gemini"),
                     FieldDef.text("gemini.modelo", "Modelo do chat"),
                     FieldDef.text("gemini.idioma", "Idioma"),

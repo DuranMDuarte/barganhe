@@ -7,6 +7,7 @@ import com.barganhe.ai.GeminiBrain;
 import com.barganhe.ai.NegotiationBrain;
 import com.barganhe.haggle.Request;
 import com.barganhe.speech.Lines;
+import com.barganhe.speech.Subtitles;
 import com.barganhe.speech.VoiceCache;
 import com.barganhe.speech.Topic;
 import com.barganhe.offline.OfflineBrain;
@@ -48,6 +49,7 @@ import net.minecraft.commands.Commands;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -72,6 +74,30 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 public final class ConversationManager {
     private static final double MAX_DISTANCE = 7;
     private static final long IDLE_MILLIS = 90_000;
+    /** Silêncio do jogador, depois do "oi", até o villager puxar assunto. */
+    private static final long PROMPT_MILLIS = 6_000;
+    private static final int SUBTITLE_WIDTH = 60;
+
+    /** Legenda em andamento na barra de ação de um jogador. */
+    private static final class Caption {
+        final String speaker;
+        final List<String> chunks;
+        final long start = System.currentTimeMillis(), duration;
+        String shown = "";
+        int ticks;
+
+        Caption(String speaker, String speech, long duration) {
+            this.speaker = speaker;
+            this.chunks = Subtitles.chunks(speech, SUBTITLE_WIDTH);
+            this.duration = duration;
+        }
+    }
+
+    private static final Map<UUID, Caption> CAPTIONS = new ConcurrentHashMap<>();
+    private static final Map<UUID, Long> STATUS_AT = new ConcurrentHashMap<>();
+    private static final Map<UUID, String> STATUS = new ConcurrentHashMap<>();
+
+    private enum Kind { SAUDACAO, ASSUNTO, RESPOSTA }
     private static final Map<UUID, Conversation> ACTIVE = new ConcurrentHashMap<>();
     private static volatile boolean warnedFishFallback;
     private static final long VOICE_WARNING_COOLDOWN = 5 * 60_000L;
@@ -165,24 +191,41 @@ public final class ConversationManager {
         return FMLPaths.CONFIGDIR.get().resolve("barganhe/vosk");
     }
 
+    /** Só um "oi" curto, para não atropelar quem já chega falando. */
     private static void greet(ServerPlayer player, Conversation conversation) {
         Villager villager = conversation.villager;
         CreditService.penalizeIfOverdue(player, villager);
-        RegionalDialect.Region region = region(villager);
-        Lines.Situation situation;
-        if (Lines.isJobless(professionId(villager))) {
-            situation = Config.HONOR_ENABLED.get() && Honor.isLow(HonorStore.get(player))
-                    ? Lines.Situation.SEM_OFICIO_DESCONFIADO : Lines.Situation.SEM_OFICIO_SAUDACAO;
-        } else if (CreditService.isOverdue(player, villager)) situation = Lines.Situation.COBRANCA;
-        else if (Config.HONOR_ENABLED.get() && Honor.isLow(HonorStore.get(player))) {
-            situation = Lines.Situation.SAUDACAO_BAIXA_HONRA;
-        } else if (region.hostileToOutsiders) situation = Lines.Situation.SAUDACAO_FORASTEIRO;
-        else situation = Lines.Situation.SAUDACAO;
-        String speech = situation == Lines.Situation.SAUDACAO
-                ? Lines.greeting(professionId(villager), region, new java.util.Random())
-                : line(villager, situation);
+        boolean cold = !Lines.isJobless(professionId(villager)) && region(villager).hostileToOutsiders
+                || Config.HONOR_ENABLED.get() && Honor.isLow(HonorStore.get(player));
+        // Sem bordão regional: o cumprimento tem de ser curto.
+        String speech = Lines.pick(cold ? Lines.Situation.OI_SECO : Lines.Situation.OI, null, new java.util.Random());
         conversation.remember("Villager: " + speech);
-        say(player, conversation, speech, true, brain());
+        conversation.promptAt = System.currentTimeMillis() + 2_000 + PROMPT_MILLIS;
+        say(player, conversation, speech, true, brain(), Kind.SAUDACAO);
+    }
+
+    /** O jogador ficou calado depois do "oi": o villager puxa assunto, uma vez. */
+    private static void bringUpTopic(ServerPlayer player, Conversation conversation) {
+        Villager villager = conversation.villager;
+        RegionalDialect.Region region = region(villager);
+        boolean lowHonor = Config.HONOR_ENABLED.get() && Honor.isLow(HonorStore.get(player));
+        String speech;
+        if (Lines.isJobless(professionId(villager))) {
+            speech = line(villager, lowHonor ? Lines.Situation.SEM_OFICIO_DESCONFIADO : Lines.Situation.SEM_OFICIO_ASSUNTO);
+        } else if (CreditService.isOverdue(player, villager)) {
+            speech = line(villager, Lines.Situation.COBRANCA);
+        } else if (lowHonor) {
+            speech = line(villager, Lines.Situation.SAUDACAO_BAIXA_HONRA);
+        } else if (region.hostileToOutsiders) {
+            speech = line(villager, Lines.Situation.SAUDACAO_FORASTEIRO);
+        } else {
+            java.util.Random random = new java.util.Random();
+            speech = random.nextBoolean() ? Lines.greeting(professionId(villager), region, random)
+                    : line(villager, Lines.Situation.ASSUNTO);
+        }
+        conversation.remember("Villager: " + speech);
+        conversation.lastActivity = System.currentTimeMillis();
+        say(player, conversation, speech, true, brain(), Kind.ASSUNTO);
     }
 
     /** Fala captada pelo microfone (já no thread do servidor). */
@@ -199,7 +242,8 @@ public final class ConversationManager {
             return;
         }
         conversation.thinking = true;
-        player.displayClientMessage(Component.literal("O villager está pensando..."), true);
+        conversation.turn++;
+        SpeechBubbles.thinking(conversation.villager);
         conversation.lastActivity = System.currentTimeMillis();
 
         Villager villager = conversation.villager;
@@ -241,7 +285,9 @@ public final class ConversationManager {
             conversation.thinking = false;
             // A conversa pode ter acabado enquanto a IA respondia.
             if (ACTIVE.get(player.getUUID()) != conversation || !villager.isAlive()) return;
+            SpeechBubbles.hideThinking(villager);
             if (error != null) {
+                conversation.playerSpoke = true;
                 Barganhe.LOG.warn("Falha ao responder: {}", error.getMessage());
                 String why = offline ? "Não entendi sua voz agora; o reconhecimento ainda não está pronto."
                         : explain(error);
@@ -261,6 +307,7 @@ public final class ConversationManager {
         String heard = line.text() != null ? line.text() : reply.heard();
         // Só ruído: não responde nem gasta rodada.
         if (heard.isBlank()) return;
+        conversation.playerSpoke = true;
         LAST_HEARD.put(player.getUUID(), heard);
         Barganhe.LOG.debug("Fala entendida: {} ({}, {})", heard, reply.mood(), reply.request());
         boolean jobless = Lines.isJobless(professionId(villager));
@@ -314,7 +361,7 @@ public final class ConversationManager {
         if (!Config.CLEAN_CHAT.get()) {
             player.sendSystemMessage(Component.literal("Você: " + heard).withStyle(ChatFormatting.GRAY));
         }
-        say(player, conversation, speech, canned, brain);
+        say(player, conversation, speech, canned, brain, Kind.RESPOSTA);
         if (credit != null) tell(player, credit.message());
         if (after.percent() != before.percent()) {
             String total = after.percent() == 0 ? "preço normal"
@@ -408,32 +455,96 @@ public final class ConversationManager {
         return new GeminiBrain(Config.apiKey(), Config.CHAT_MODEL.get(), Config.TTS_MODEL.get());
     }
 
-    /** Legenda para quem está perto e, se ligada, a voz. */
+    /** Voz, legenda na barra de ação e a fala no chat, tudo ao mesmo tempo. */
     private static void say(ServerPlayer player, Conversation conversation, String speech, boolean canned,
-                            NegotiationBrain brain) {
+                            NegotiationBrain brain, Kind kind) {
         Villager villager = conversation.villager;
-        Component subtitle = Component.literal("<" + name(villager) + "> ").withStyle(ChatFormatting.GREEN)
-                .append(Component.literal(speech).withStyle(ChatFormatting.WHITE));
-        for (ServerPlayer nearby : ((ServerLevel) villager.level()).players()) {
-            if (Config.CLEAN_CHAT.get()) break;
-            if (nearby == player || nearby.distanceTo(villager) <= 16) nearby.sendSystemMessage(subtitle);
-        }
+        int turn = ++conversation.turn;
         if (!Config.VOICE_REPLY.get() || "nenhum".equals(Config.voiceProvider())) {
+            chatLine(player, villager, speech, canned);
             if (Config.CLEAN_CHAT.get()) SpeechBubbles.show(villager, speech);
             return;
         }
-        conversation.deafUntil = System.currentTimeMillis() + 4_000; // enquanto a voz fica pronta
+        if (kind == Kind.RESPOSTA) {
+            conversation.deafUntil = System.currentTimeMillis() + 4_000; // enquanto a voz fica pronta
+            SpeechBubbles.thinking(villager);
+        }
         speak(player, speech, Personality.voice(villager.getUUID()), brain, canned).whenComplete((pcm, error) -> {
             if (error != null) Barganhe.LOG.warn("Falha na voz do villager: {}", error.getMessage());
             player.server.execute(() -> {
+                // O "oi" e o assunto são descartados se o jogador começou a falar antes de ficarem prontos.
+                if (kind != Kind.RESPOSTA && (ACTIVE.get(player.getUUID()) != conversation
+                        || turn != conversation.turn || conversation.playerSpoke
+                        || BarganheVoicePlugin.isSpeaking(player.getUUID()))) {
+                    return;
+                }
+                if (!conversation.thinking) SpeechBubbles.hideThinking(villager);
                 if (error != null) warnVoice(player, "Não consegui gerar a voz; sigo só com legenda.");
                 long duration = pcm == null ? 0 : BarganheVoicePlugin.play(villager, pcm);
+                chatLine(player, villager, speech, canned);
+                if (duration > 0 && Config.SUBTITLES.get()) caption(player, villager, speech, duration);
                 if (duration == 0 && Config.CLEAN_CHAT.get()) SpeechBubbles.show(villager, speech);
                 if (pcm == null && villager.isAlive()) {
                     villager.playSound(SoundEvents.VILLAGER_AMBIENT, 0.6f, villager.getVoicePitch());
                 }
-                conversation.deafUntil = System.currentTimeMillis() + (duration == 0 ? 0 : duration + 600);
+                // No "oi" o microfone segue aberto, para quem já chega falando.
+                if (kind == Kind.SAUDACAO) {
+                    conversation.promptAt = System.currentTimeMillis() + duration + PROMPT_MILLIS;
+                } else {
+                    conversation.deafUntil = System.currentTimeMillis() + (duration == 0 ? 0 : duration + 600);
+                }
             });
+        });
+    }
+
+    /** A fala escrita no chat, com a origem (IA ou pré-pronta) se a opção estiver ligada. */
+    private static void chatLine(ServerPlayer player, Villager villager, String speech, boolean canned) {
+        boolean origin = Config.SHOW_ORIGIN.get();
+        if (Config.CLEAN_CHAT.get() && !origin) return;
+        MutableComponent text = Component.literal("<" + name(villager) + "> ")
+                .withStyle(ChatFormatting.GREEN);
+        if (origin) {
+            text.append(Component.literal(canned ? "[Pré-pronta] " : "[IA] ").withStyle(ChatFormatting.AQUA));
+        }
+        text.append(Component.literal(speech).withStyle(ChatFormatting.WHITE));
+        for (ServerPlayer nearby : ((ServerLevel) villager.level()).players()) {
+            if (nearby == player || !Config.CLEAN_CHAT.get() && nearby.distanceTo(villager) <= 16) {
+                nearby.sendSystemMessage(text);
+            }
+        }
+    }
+
+    private static void caption(ServerPlayer player, Villager villager, String speech, long duration) {
+        for (ServerPlayer nearby : ((ServerLevel) villager.level()).players()) {
+            if (nearby == player || nearby.distanceTo(villager) <= 16) {
+                CAPTIONS.put(nearby.getUUID(), new Caption(name(villager), speech, duration));
+            }
+        }
+    }
+
+    /** A barra de ação apaga sozinha, então a legenda é reenviada até a voz acabar. */
+    private static void tickCaptions(MinecraftServer server) {
+        CAPTIONS.forEach((id, caption) -> {
+            ServerPlayer player = server.getPlayerList().getPlayer(id);
+            long elapsed = System.currentTimeMillis() - caption.start;
+            if (player == null || elapsed > caption.duration + 300) {
+                CAPTIONS.remove(id, caption);
+                if (player != null) player.displayClientMessage(Component.empty(), true);
+                return;
+            }
+            String chunk = Subtitles.at(caption.chunks, elapsed, caption.duration);
+            if (chunk.equals(caption.shown) && ++caption.ticks < 20) return;
+            caption.shown = chunk;
+            caption.ticks = 0;
+            MutableComponent line = Component.empty();
+            // Com o chat limpo, o aviso de início ou fim da conversa não some atrás da legenda.
+            Long at = STATUS_AT.get(id);
+            if (at != null && System.currentTimeMillis() - at < 2_000) {
+                line.append(Component.literal(STATUS.get(id) + " | ").withStyle(ChatFormatting.GRAY));
+            }
+            line.append(Component.literal(caption.speaker + ": ").withStyle(ChatFormatting.GREEN))
+                    .append(Component.literal(chunk).withStyle(ChatFormatting.WHITE));
+            player.displayClientMessage(line, true);
         });
     }
 
@@ -544,6 +655,7 @@ public final class ConversationManager {
         HonorHostility.tick(event.getServer());
         collectDebts(event.getServer());
         SpeechBubbles.tick();
+        tickCaptions(event.getServer());
         for (Map.Entry<UUID, Conversation> entry : ACTIVE.entrySet()) {
             ServerPlayer player = event.getServer().getPlayerList().getPlayer(entry.getKey());
             Conversation c = entry.getValue();
@@ -555,9 +667,22 @@ public final class ConversationManager {
                     || c.villager.distanceTo(player) > MAX_DISTANCE
                     || !c.thinking && System.currentTimeMillis() - c.lastActivity > IDLE_MILLIS) {
                 end(player, "Conversa encerrada.");
-            } else if (!c.villager.isTrading()) {
-                c.villager.getNavigation().stop();
-                c.villager.getLookControl().setLookAt(player);
+            } else {
+                if (!c.villager.isTrading()) {
+                    c.villager.getNavigation().stop();
+                    c.villager.getLookControl().setLookAt(player);
+                }
+                long now = System.currentTimeMillis();
+                if (c.promptAt != 0 && now > c.promptAt) {
+                    if (c.playerSpoke || c.villager.isTrading()) {
+                        c.promptAt = 0;
+                    } else if (c.thinking || BarganheVoicePlugin.isSpeaking(entry.getKey())) {
+                        c.promptAt = now + 3_000; // pode ter sido só um ruído; espera mais um pouco
+                    } else {
+                        c.promptAt = 0;
+                        bringUpTopic(player, c);
+                    }
+                }
             }
         }
     }
@@ -683,10 +808,12 @@ public final class ConversationManager {
         GolemAlarm.clear();
         HonorHostility.clear();
         SpeechBubbles.clear();
+        CAPTIONS.clear();
     }
 
     private static void drop(UUID player) {
-        ACTIVE.remove(player);
+        Conversation conversation = ACTIVE.remove(player);
+        if (conversation != null && conversation.thinking) SpeechBubbles.hideThinking(conversation.villager);
         BarganheVoicePlugin.reset(player);
     }
 
@@ -698,7 +825,10 @@ public final class ConversationManager {
 
     /** Os três avisos que sempre aparecem na barra de ação quando o chat limpo está ligado. */
     private static void status(ServerPlayer player, String message) {
-        if (Config.CLEAN_CHAT.get()) player.displayClientMessage(Component.literal(message), true);
+        if (!Config.CLEAN_CHAT.get()) return;
+        STATUS.put(player.getUUID(), message);
+        STATUS_AT.put(player.getUUID(), System.currentTimeMillis());
+        player.displayClientMessage(Component.literal(message), true);
     }
 
     /** Resposta a um comando que o próprio jogador digitou. */

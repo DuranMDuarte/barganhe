@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.11.0] - 2026-12-27
+
+### Adicionado
+
+- Legendas na barra de ação, junto com a voz (opção `legendas`, ligada).
+- Opção `mostrar_origem`: o chat diz se a fala é da IA ou pré-pronta.
+
+### Mudado
+
+- Três pontos sobre o villager enquanto ele pensa, no lugar da mensagem na barra de ação.
+- A conversa começa com um "oi" curto; se você ficar calado, ele puxa assunto.
+- A fala aparece no chat quando a voz começa.
+
 ## [0.10.0] - 2026-12-26
 
 ### Mudado

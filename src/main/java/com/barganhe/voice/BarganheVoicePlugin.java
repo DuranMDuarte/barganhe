@@ -89,6 +89,15 @@ public final class BarganheVoicePlugin implements VoicechatPlugin {
         });
     }
 
+    /** O jogador está no meio de uma frase. */
+    public static boolean isSpeaking(UUID player) {
+        Recording recording = RECORDINGS.get(player);
+        if (recording == null) return false;
+        synchronized (recording) {
+            return recording.speech.hasVoice();
+        }
+    }
+
     public static void reset(UUID player) {
         Recording recording = RECORDINGS.remove(player);
         if (recording == null) return;
