@@ -311,6 +311,30 @@ public final class BarganheGameTests {
     }
 
     @SuppressWarnings("removal")
+    @GameTest(template = "empty")
+    public static void otherCoinsExistOnlyWhileTrading(GameTestHelper helper) {
+        Villager villager = helper.spawn(EntityType.VILLAGER, new BlockPos(1, 2, 1));
+        villager.setVillagerData(villager.getVillagerData().setProfession(VillagerProfession.FARMER));
+        villager.getOffers().clear();
+        villager.getOffers().add(new MerchantOffer(new ItemCost(Items.EMERALD, 10), new ItemStack(Items.BREAD), 16, 1, 0.05f));
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.moveTo(villager.position());
+        HaggleStore.save(villager, player.getUUID(), new HaggleRules.Deal(-30, 1, HaggleStore.today(villager)));
+        boolean talk = Config.TALK_ON_TRADE.get();
+        Config.TALK_ON_TRADE.set(false);
+
+        player.interactOn(villager, InteractionHand.MAIN_HAND);
+        helper.assertTrue(villager.getOffers().size() == 2, "sem a troca em ferro: " + villager.getOffers().size());
+        ItemStack iron = villager.getOffers().get(1).getCostA();
+        helper.assertTrue(iron.is(Items.IRON_INGOT) && iron.getCount() == 28, "preço em ferro " + iron);
+        player.closeContainer();
+        helper.assertTrue(villager.getOffers().size() == 1, "a troca extra ficou salva");
+        Config.TALK_ON_TRADE.set(talk);
+        helper.getLevel().getServer().getPlayerList().remove(player);
+        helper.succeed();
+    }
+
+    @SuppressWarnings("removal")
     private static void check(GameTestHelper helper, int percent, int expected) {
         Villager villager = helper.spawn(EntityType.VILLAGER, new BlockPos(1, 2, 1));
         villager.setVillagerData(villager.getVillagerData().setProfession(VillagerProfession.FARMER));
@@ -322,7 +346,10 @@ public final class BarganheGameTests {
         player.moveTo(villager.position());
         HaggleStore.save(villager, player.getUUID(), new HaggleRules.Deal(percent, 1, HaggleStore.today(villager)));
 
+        boolean talk = Config.TALK_ON_TRADE.get(); // aqui só o preço é testado
+        Config.TALK_ON_TRADE.set(false);
         player.interactOn(villager, InteractionHand.MAIN_HAND);
+        Config.TALK_ON_TRADE.set(talk);
         helper.assertTrue(offer.getCostA().getCount() == expected,
                 "preço " + offer.getCostA().getCount() + ", esperado " + expected);
         player.closeContainer();

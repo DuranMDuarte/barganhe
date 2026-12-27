@@ -114,6 +114,12 @@ Atrasar custa 15 de honra, uma vez, cobrada quando você passa perto ou conversa
 - A legenda aparece na barra de ação junto com a voz (`geral.legendas`).
 - `geral.mostrar_origem = true` marca no chat se a fala é da IA ou pré-pronta.
 
+### Truques de barganha
+
+- Chame o villager de amigo, patrão, chefe, parceiro ou campeão.
+- Taiga e neve: diga "sou gaúcho" ou use duas expressões locais ("bah", "tchê", "piá", "guri", "barbaridade"). Ele deixa de te tratar como forasteiro naquele dia. Soltar "uai" ou "oxente" entrega a farsa.
+- Cada venda aparece também em outra moeda: 1 esmeralda = 27 pepitas de ouro (preços de até 2), 4 barras de ferro (até 16) ou 3 barras de ouro (até 21).
+
 ### Falas prontas
 
 Nas situações previsíveis (cumprimento, pedido simples, ameaça, assalto, fiado, pagamento, despedida) o villager usa falas prontas. O áudio de cada uma é gerado uma vez e guardado em `config/barganhe/falas`, o que economiza voz. O Gemini ainda é chamado a cada fala sua, para ouvir e entender. Para desligar: `voz.falas_prontas = false`.

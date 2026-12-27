@@ -50,6 +50,8 @@ public final class BarganheConfigScreen extends Screen {
             new Tab("Geral", List.of(
                     FieldDef.cycle("geral.modo", "Modo", List.of("auto", "ia", "offline")),
                     FieldDef.bool("geral.chat_limpo", "Chat limpo"),
+                    FieldDef.bool("geral.palavroes", "Palavrões"),
+                    FieldDef.bool("geral.conversar_ao_trocar", "Conversar ao abrir trocas"),
                     FieldDef.bool("geral.legendas", "Legendas com a voz"),
                     FieldDef.bool("geral.mostrar_origem", "Mostrar IA ou pré-pronta"),
                     FieldDef.secret("gemini.chave", "Chave do Gemini"),
@@ -64,6 +66,7 @@ public final class BarganheConfigScreen extends Screen {
                     FieldDef.integer("barganha.variacao_por_fala", "Variação por fala (%)", 0, 100),
                     FieldDef.integer("barganha.rodadas_por_dia", "Falas por dia", 1, 100),
                     FieldDef.bool("barganha.permitir_assalto", "Permitir assalto"),
+                    FieldDef.bool("barganha.outras_moedas", "Vender por ferro e ouro"),
                     FieldDef.integer("barganha.chance_fuga_ataque", "Fugir após ataque (%)", 0, 100)
             )),
             new Tab("Voz", List.of(

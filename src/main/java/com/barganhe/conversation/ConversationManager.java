@@ -41,6 +41,9 @@ import java.util.concurrent.CompletionException;
 import java.util.function.Supplier;
 import java.util.concurrent.ConcurrentHashMap;
 import com.barganhe.audio.Audio;
+import com.barganhe.region.Disguise;
+import com.barganhe.haggle.OtherCoins;
+import com.barganhe.haggle.Charm;
 import com.barganhe.network.OpenConfigPayload;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.registration.NetworkRegistry;
@@ -68,6 +71,7 @@ import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerContainerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import net.neoforged.neoforge.event.entity.player.TradeWithVillagerEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
@@ -97,7 +101,24 @@ public final class ConversationManager {
     private static final Map<UUID, Long> STATUS_AT = new ConcurrentHashMap<>();
     private static final Map<UUID, String> STATUS = new ConcurrentHashMap<>();
 
-    private enum Kind { SAUDACAO, ASSUNTO, RESPOSTA }
+    /** AVULSA: fala fora de uma conversa (troca feita, agressão). */
+    private enum Kind { SAUDACAO, ASSUNTO, RESPOSTA, AVULSA }
+
+    /** Tela de trocas aberta por um jogador. */
+    private static final class Trading {
+        final Villager villager;
+        int percent;
+        boolean thanked;
+
+        Trading(Villager villager) {
+            this.villager = villager;
+        }
+    }
+
+    private static final Map<UUID, Trading> TRADING = new ConcurrentHashMap<>();
+    private static final Map<UUID, Long> LAST_HURT_LINE = new ConcurrentHashMap<>();
+    /** Dias do jogo em que o villager guarda raiva de quem o agrediu ou assaltou. */
+    private static final int GRUDGE_DAYS = 3;
     private static final Map<UUID, Conversation> ACTIVE = new ConcurrentHashMap<>();
     private static volatile boolean warnedFishFallback;
     private static final long VOICE_WARNING_COOLDOWN = 5 * 60_000L;
@@ -151,6 +172,10 @@ public final class ConversationManager {
             end(player, "Conversa encerrada.");
             return;
         }
+        start(player, villager, false);
+    }
+
+    private static void start(ServerPlayer player, Villager villager, boolean fromTrade) {
         if (villager.isBaby() || villager.isSleeping() || GolemAlarm.isFleeing(villager)) {
             tell(player, "Este villager não pode conversar agora.");
             return;
@@ -160,7 +185,9 @@ public final class ConversationManager {
             return;
         }
         BarganheVoicePlugin.reset(player.getUUID());
-        ACTIVE.put(player.getUUID(), new Conversation(villager));
+        Conversation started = new Conversation(villager);
+        started.fromTrade = fromTrade;
+        ACTIVE.put(player.getUUID(), started);
         status(player, "Conversa iniciada");
         tell(player, "Conversando com o " + name(villager) + ". Fale no microfone do chat de voz. "
                 + "Shift + clique direito de novo para encerrar.");
@@ -195,10 +222,12 @@ public final class ConversationManager {
     private static void greet(ServerPlayer player, Conversation conversation) {
         Villager villager = conversation.villager;
         CreditService.penalizeIfOverdue(player, villager);
-        boolean cold = !Lines.isJobless(professionId(villager)) && region(villager).hostileToOutsiders
+        boolean cold = !Lines.isJobless(professionId(villager)) && region(villager, player).hostileToOutsiders
                 || Config.HONOR_ENABLED.get() && Honor.isLow(HonorStore.get(player));
         // Sem bordão regional: o cumprimento tem de ser curto.
-        String speech = Lines.pick(cold ? Lines.Situation.OI_SECO : Lines.Situation.OI, null, new java.util.Random());
+        Lines.Situation hello = rude(player, villager) ? Lines.Situation.OI_BRAVO
+                : cold ? Lines.Situation.OI_SECO : Lines.Situation.OI;
+        String speech = Lines.pick(hello, null, new java.util.Random());
         conversation.remember("Villager: " + speech);
         conversation.promptAt = System.currentTimeMillis() + 2_000 + PROMPT_MILLIS;
         say(player, conversation, speech, true, brain(), Kind.SAUDACAO);
@@ -207,7 +236,7 @@ public final class ConversationManager {
     /** O jogador ficou calado depois do "oi": o villager puxa assunto, uma vez. */
     private static void bringUpTopic(ServerPlayer player, Conversation conversation) {
         Villager villager = conversation.villager;
-        RegionalDialect.Region region = region(villager);
+        RegionalDialect.Region region = region(villager, player);
         boolean lowHonor = Config.HONOR_ENABLED.get() && Honor.isLow(HonorStore.get(player));
         String speech;
         if (Lines.isJobless(professionId(villager))) {
@@ -223,6 +252,7 @@ public final class ConversationManager {
             speech = random.nextBoolean() ? Lines.greeting(professionId(villager), region, random)
                     : line(villager, Lines.Situation.ASSUNTO);
         }
+        if (rude(player, villager)) speech = Insults.curse(speech);
         conversation.remember("Villager: " + speech);
         conversation.lastActivity = System.currentTimeMillis();
         say(player, conversation, speech, true, brain(), Kind.ASSUNTO);
@@ -257,7 +287,7 @@ public final class ConversationManager {
         boolean offline = Config.offline();
         NegotiationBrain brain = offline ? new OfflineBrain() : brain();
         int honor = Config.HONOR_ENABLED.get() ? HonorStore.get(player) : 0;
-        RegionalDialect.Region region = region(villager);
+        RegionalDialect.Region region = region(villager, player);
         boolean creditEligible = Config.HONOR_ENABLED.get() && !region.hostileToOutsiders
                 && Honor.canGetCredit(honor, Config.HONOR_CREDIT_MIN.get());
         boolean lowHonor = Config.HONOR_ENABLED.get() && (Honor.isLow(honor) || HonorHostility.isHostile(player));
@@ -265,7 +295,7 @@ public final class ConversationManager {
                 profession(villager), Personality.trait(villager.getUUID()), trades(villager), deal.percent(),
                 rules.roundsPerDay() - deal.roundsUsed(), List.copyOf(conversation.history), Config.LANGUAGE.get(),
                 Robbery.robbedToday(villager), Intimidation.script(weapon, robberyRoll, canGive), honor, creditEligible,
-                lowHonor, region, Config.CANNED_LINES.get());
+                lowHonor || hasGrudge(player, villager), region, Config.CANNED_LINES.get());
 
         MinecraftServer server = player.server;
         CompletableFuture<NegotiationBrain.Reply> answering = brain.reply(context, line);
@@ -312,7 +342,31 @@ public final class ConversationManager {
         Barganhe.LOG.debug("Fala entendida: {} ({}, {})", heard, reply.mood(), reply.request());
         boolean jobless = Lines.isJobless(professionId(villager));
         int honor = Config.HONOR_ENABLED.get() ? HonorStore.get(player) : 0;
-        RegionalDialect.Region region = region(villager);
+        boolean angry = rude(player, villager);
+
+        // Amigo, patrão... e o sotaque fingido mexem na reação antes de calcular o preço.
+        Lines.Situation disguise = null;
+        boolean hostileMood = reply.mood() == Mood.AMEACADO || reply.mood() == Mood.ASSALTO
+                || reply.mood() == Mood.OFENDIDO;
+        if (!jobless && !hostileMood) {
+            Mood mood = reply.mood();
+            if (reply.request() == Request.NENHUM) {
+                mood = Charm.apply(mood, heard, reply.topic() == Topic.PEDIDO_DESCONTO, player.getRandom().nextInt(100));
+            }
+            if (region(villager).hostileToOutsiders && !angry && reply.request() == Request.NENHUM) {
+                Disguise.Event event = hearAccent(player, villager, heard);
+                if (event == Disguise.Event.ENGANOU) {
+                    disguise = Lines.Situation.DISFARCE_OK;
+                    mood = Mood.AGRADADO;
+                } else if (event == Disguise.Event.DESMASCARADO) {
+                    disguise = Lines.Situation.DISFARCE_CAIU;
+                    mood = Mood.OFENDIDO;
+                }
+            }
+            reply = new NegotiationBrain.Reply(reply.heard(), reply.speech(), mood, reply.request(), reply.item(),
+                    reply.topic());
+        }
+        RegionalDialect.Region region = region(villager, player);
         boolean lowHonor = Config.HONOR_ENABLED.get() && (Honor.isLow(honor) || HonorHostility.isHostile(player));
         boolean intimidation = reply.mood() == Mood.AMEACADO || reply.mood() == Mood.ASSALTO;
         // Sob ameaça não se conversa sobre fiado nem despedida.
@@ -346,7 +400,8 @@ public final class ConversationManager {
             if (reply.speech().isBlank() || Config.CANNED_LINES.get() && intimidation) {
                 situation = joblessSituation(reply);
             }
-        } else if (credit != null) situation = credit.situation();
+        } else if (disguise != null) situation = disguise;
+        else if (credit != null) situation = credit.situation();
         else if (request == Request.TCHAU) situation = Lines.Situation.DESPEDIDA;
         else if (overdue && wantsDiscount) situation = Lines.Situation.COBRANCA;
         else if (Config.CANNED_LINES.get() && intimidation) situation = situationFor(reply, outcome, before, after, rules);
@@ -354,7 +409,8 @@ public final class ConversationManager {
 
         boolean canned = situation != null;
         String speech = canned ? line(villager, situation) : reply.speech();
-        if (reply.mood() == Mood.OFENDIDO || lowHonor) speech = Insults.ensure(speech, region);
+        if (Config.SWEARING.get() && (angry || reply.mood() == Mood.ASSALTO)) speech = Insults.curse(speech);
+        else if (reply.mood() == Mood.OFENDIDO || lowHonor) speech = Insults.ensure(speech, region);
         conversation.remember("Jogador: " + heard);
         conversation.remember("Villager: " + speech);
 
@@ -368,11 +424,13 @@ public final class ConversationManager {
                     : after.percent() < 0 ? -after.percent() + "% de desconto" : after.percent() + "% mais caro";
             tell(player, (after.percent() < before.percent() ? "O preço melhorou: " : "O preço piorou: ") + total);
         }
+        refreshPrices(player, villager);
         if (request == Request.NENHUM) react(villager, reply.mood());
         if (outcome == Intimidation.PEITA && !jobless) tell(player, "Ele não se intimidou.");
         if (outcome == Intimidation.ENTREGA_E_FOGE && Robbery.handOver(villager, player) > 0) {
             tell(player, "O villager entregou tudo!");
         }
+        if (reply.mood() == Mood.ASSALTO) holdGrudge(player, villager);
         if (Config.HONOR_ENABLED.get()) {
             if (reply.mood() == Mood.AMEACADO) {
                 HonorService.change(player, -Config.HONOR_THREAT_LOSS.get(), "Você ameaçou um villager");
@@ -384,6 +442,7 @@ public final class ConversationManager {
             // Corre até um golem; sem golem possível, só foge para longe.
             boolean golem = GolemAlarm.start(villager, player) != null;
             if (!golem) HonorHostility.fleeFromAttack(villager, player);
+            if (TRADING.containsKey(player.getUUID())) player.closeContainer();
             end(player, golem ? "O villager fugiu para chamar um golem de ferro!" : "O villager fugiu!");
         } else if (request == Request.TCHAU) {
             end(player, "Conversa encerrada.");
@@ -473,7 +532,7 @@ public final class ConversationManager {
             if (error != null) Barganhe.LOG.warn("Falha na voz do villager: {}", error.getMessage());
             player.server.execute(() -> {
                 // O "oi" e o assunto são descartados se o jogador começou a falar antes de ficarem prontos.
-                if (kind != Kind.RESPOSTA && (ACTIVE.get(player.getUUID()) != conversation
+                if ((kind == Kind.SAUDACAO || kind == Kind.ASSUNTO) && (ACTIVE.get(player.getUUID()) != conversation
                         || turn != conversation.turn || conversation.playerSpoke
                         || BarganheVoicePlugin.isSpeaking(player.getUUID()))) {
                     return;
@@ -633,19 +692,117 @@ public final class ConversationManager {
         return "Não consegui falar com o Gemini (detalhes no log do servidor).";
     }
 
-    /** Aplica o acordo quando a tela de trocas abre; o jogo desfaz sozinho ao fechar. */
+    /** Ao abrir as trocas: moedas extras, acordo aplicado e conversa iniciada. */
     @SubscribeEvent
     public static void onTradeScreen(PlayerContainerEvent.Open event) {
         if (!(event.getContainer() instanceof MerchantMenu) || !(event.getEntity() instanceof ServerPlayer player)) return;
         for (Villager villager : player.level().getEntitiesOfClass(Villager.class,
                 player.getBoundingBox().inflate(16), v -> v.getTradingPlayer() == player)) {
-            int percent = Config.rules()
-                    .current(HaggleStore.load(villager, player.getUUID()), HaggleStore.today(villager)).percent();
-            if (percent == 0) continue;
+            Trading trading = new Trading(villager);
+            if (Config.OTHER_COINS.get()) OtherCoins.add(villager);
+            trading.percent = dealPercent(player, villager);
             for (MerchantOffer offer : villager.getOffers()) {
-                offer.addToSpecialPriceDiff(HaggleRules.priceDiff(offer.getBaseCostA().getCount(), percent));
+                offer.addToSpecialPriceDiff(HaggleRules.priceDiff(offer.getBaseCostA().getCount(), trading.percent));
+            }
+            TRADING.put(player.getUUID(), trading);
+            Conversation current = ACTIVE.get(player.getUUID());
+            if (Config.TALK_ON_TRADE.get() && (current == null || current.villager != villager)
+                    && !HonorHostility.isHostile(player) && (Config.offline() || !Config.apiKey().isEmpty())) {
+                if (current != null) drop(player.getUUID());
+                start(player, villager, true);
             }
         }
+    }
+
+    @SubscribeEvent
+    public static void onTradeClose(PlayerContainerEvent.Close event) {
+        if (!(event.getContainer() instanceof MerchantMenu) || !(event.getEntity() instanceof ServerPlayer player)) return;
+        Trading trading = TRADING.remove(player.getUUID());
+        if (trading == null) return;
+        OtherCoins.remove(trading.villager);
+        Conversation conversation = ACTIVE.get(player.getUUID());
+        if (conversation != null && conversation.villager == trading.villager && conversation.fromTrade) {
+            end(player, "Conversa encerrada.");
+        }
+    }
+
+    /** Troca feita: uma frase pronta e a conversa se fecha. */
+    @SubscribeEvent
+    public static void onTraded(TradeWithVillagerEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer player)
+                || !(event.getAbstractVillager() instanceof Villager villager)) return;
+        OtherCoins.shareStock(villager, event.getMerchantOffer());
+        Trading trading = TRADING.get(player.getUUID());
+        if (trading == null || trading.thanked) return; // várias trocas seguidas: uma frase só
+        trading.thanked = true;
+        Conversation conversation = ACTIVE.get(player.getUUID());
+        if (conversation != null && conversation.villager == villager) {
+            end(player, "Negócio fechado. Conversa encerrada.");
+        }
+        boolean angry = rude(player, villager);
+        String speech = line(villager, angry ? Lines.Situation.VENDA_BRAVO : Lines.Situation.VENDA);
+        say(player, new Conversation(villager), speech, true, brain(), Kind.AVULSA);
+    }
+
+    private static int dealPercent(ServerPlayer player, Villager villager) {
+        return Config.rules()
+                .current(HaggleStore.load(villager, player.getUUID()), HaggleStore.today(villager)).percent();
+    }
+
+    /** O preço muda na tela de trocas aberta, sem precisar fechar. */
+    private static void refreshPrices(ServerPlayer player, Villager villager) {
+        Trading trading = TRADING.get(player.getUUID());
+        if (trading == null || trading.villager != villager
+                || !(player.containerMenu instanceof MerchantMenu menu)) return;
+        int percent = dealPercent(player, villager);
+        for (MerchantOffer offer : villager.getOffers()) {
+            int base = offer.getBaseCostA().getCount();
+            offer.addToSpecialPriceDiff(HaggleRules.priceDiff(base, percent) - HaggleRules.priceDiff(base, trading.percent));
+        }
+        trading.percent = percent;
+        menu.slotsChanged(player.getInventory());
+        player.sendMerchantOffers(menu.containerId, villager.getOffers(), villager.getVillagerData().getLevel(),
+                villager.getVillagerXp(), villager.showProgressBar(), villager.canRestock());
+    }
+
+    private static String grudgeKey(ServerPlayer player) {
+        return "barganhe_rancor_" + player.getUUID();
+    }
+
+    private static void holdGrudge(ServerPlayer player, Villager villager) {
+        villager.getPersistentData().putLong(grudgeKey(player), HaggleStore.today(villager));
+    }
+
+    private static boolean hasGrudge(ServerPlayer player, Villager villager) {
+        return villager.getPersistentData().contains(grudgeKey(player))
+                && HaggleStore.today(villager) - villager.getPersistentData().getLong(grudgeKey(player)) < GRUDGE_DAYS;
+    }
+
+    /** O villager xinga este jogador? */
+    private static boolean rude(ServerPlayer player, Villager villager) {
+        return Config.SWEARING.get() && (hasGrudge(player, villager)
+                || Config.HONOR_ENABLED.get() && Honor.isLow(HonorStore.get(player)));
+    }
+
+    private static Disguise.Event hearAccent(ServerPlayer player, Villager villager, String heard) {
+        Disguise.Result result = Disguise.hear(disguiseState(player, villager), heard);
+        var data = villager.getPersistentData();
+        data.putString("barganhe_sotaque_" + player.getUUID(),
+                HaggleStore.today(villager) + ";" + result.state().write());
+        return result.event();
+    }
+
+    private static Disguise.State disguiseState(ServerPlayer player, Villager villager) {
+        String stored = villager.getPersistentData().getString("barganhe_sotaque_" + player.getUUID());
+        String today = HaggleStore.today(villager) + ";";
+        return stored.startsWith(today) ? Disguise.State.read(stored.substring(today.length())) : Disguise.State.NONE;
+    }
+
+    /** A região como o villager a vive com este jogador (enganado = sem hostilidade). */
+    public static RegionalDialect.Region region(Villager villager, ServerPlayer player) {
+        RegionalDialect.Region region = region(villager);
+        return region == RegionalDialect.Region.TAIGA && disguiseState(player, villager).fooled()
+                ? RegionalDialect.Region.GAUCHO : region;
     }
 
     @SubscribeEvent
@@ -792,6 +949,15 @@ public final class ConversationManager {
 
     /** Bater no villager encerra a conversa/troca e interrompe o que estiver aberto. */
     public static void onVillagerAttacked(ServerPlayer player, Villager villager) {
+        if (villager.isAlive()) {
+            holdGrudge(player, villager);
+            long now = System.currentTimeMillis();
+            if (Config.SWEARING.get() && now - LAST_HURT_LINE.getOrDefault(villager.getUUID(), 0L) > 4_000) {
+                LAST_HURT_LINE.put(villager.getUUID(), now);
+                say(player, new Conversation(villager), line(villager, Lines.Situation.XINGA_AGRESSAO), true,
+                        brain(), Kind.AVULSA);
+            }
+        }
         Conversation conversation = ACTIVE.get(player.getUUID());
         if (conversation != null && conversation.villager == villager) {
             end(player, villager.isAlive() ? "O villager fugiu depois de ser atacado!" : "A conversa terminou.");
@@ -809,6 +975,7 @@ public final class ConversationManager {
         HonorHostility.clear();
         SpeechBubbles.clear();
         CAPTIONS.clear();
+        TRADING.clear();
     }
 
     private static void drop(UUID player) {
@@ -869,6 +1036,7 @@ public final class ConversationManager {
     private static List<String> trades(Villager villager) {
         List<String> out = new ArrayList<>();
         for (MerchantOffer offer : villager.getOffers()) {
+            if (OtherCoins.isAlternative(villager.getOffers(), offer)) continue;
             String cost = item(offer.getBaseCostA());
             if (!offer.getCostB().isEmpty()) cost += " e " + item(offer.getCostB());
             out.add((out.size() + 1) + ") cobra " + cost + " por " + item(offer.getResult()));

@@ -27,6 +27,8 @@ public final class RegionalDialect {
         TAIGA("Vila da Taiga", List.of(
                 "Piá", "Baita", "Tchê", "Bah", "Capaz", "Égua", "Tanso"),
                 0.75, 1.25, true),
+        /** Vila da taiga que acredita que o jogador é conterrâneo. */
+        GAUCHO("Vila da Taiga", List.of("Piá", "Baita", "Tchê", "Bah", "Capaz", "Tanso"), 1.0, 1.0, false),
         OTHER("Vila", List.of(), 1.0, 1.0, false);
 
         public final String label;

@@ -16,6 +16,8 @@ final class Conversation {
     boolean playerSpoke;
     /** Quando o villager puxa assunto se o jogador seguir calado (0 = não vai puxar). */
     long promptAt;
+    /** Aberta pela tela de trocas: fecha junto com ela. */
+    boolean fromTrade;
 
     Conversation(Villager villager) {
         this.villager = villager;

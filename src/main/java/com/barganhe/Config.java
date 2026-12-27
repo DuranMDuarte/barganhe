@@ -45,6 +45,9 @@ public final class Config {
     public static final ModConfigSpec.BooleanValue CLEAN_CHAT;
     public static final ModConfigSpec.BooleanValue SUBTITLES;
     public static final ModConfigSpec.BooleanValue SHOW_ORIGIN;
+    public static final ModConfigSpec.BooleanValue SWEARING;
+    public static final ModConfigSpec.BooleanValue TALK_ON_TRADE;
+    public static final ModConfigSpec.BooleanValue OTHER_COINS;
     public static final ModConfigSpec.BooleanValue MODEL_DOWNLOAD;
     public static final ModConfigSpec.BooleanValue OFFLINE_MAKE_VOICE;
 
@@ -57,6 +60,10 @@ public final class Config {
         SUBTITLES = b.comment("Legenda do villager na barra de ação, junto com a voz.").define("legendas", true);
         SHOW_ORIGIN = b.comment("Mostra no chat se cada frase do villager é da IA ou pré-pronta.",
                 "Vale mesmo com o chat limpo.").define("mostrar_origem", false);
+        SWEARING = b.comment("Villagers falam palavrão com honra baixa ou depois de agressão ou assalto.")
+                .define("palavroes", true);
+        TALK_ON_TRADE = b.comment("Abrir a tela de trocas já inicia a conversa (o microfone passa a ser ouvido).")
+                .define("conversar_ao_trocar", true);
         b.pop().push("offline");
         MODEL_DOWNLOAD = b.comment("Baixa o modelo de reconhecimento de voz (cerca de 31 MB) no primeiro uso.",
                 "Para instalar à mão, extraia o modelo em config/barganhe/vosk.").define("baixar_modelo", true);
@@ -76,6 +83,8 @@ public final class Config {
         STEP = b.comment("Variação máxima por fala, em %.").defineInRange("variacao_por_fala", 10, 0, 100);
         ROUNDS_PER_DAY = b.comment("Falas que podem mudar o preço, por jogador, por villager, por dia do jogo.")
                 .defineInRange("rodadas_por_dia", 5, 1, 100);
+        OTHER_COINS = b.comment("Mostra as vendas também com preço em ferro, ouro ou pepitas de ouro.")
+                .define("outras_moedas", true);
         ROBBERY = b.comment("Num assalto armado o villager pode entregar tudo antes de fugir (1 vez por dia).")
                 .define("permitir_assalto", true);
         ATTACK_FLEE_CHANCE = b.comment("Chance, em %, de o villager entrar em pânico e fugir depois de ser atacado por um jogador.")

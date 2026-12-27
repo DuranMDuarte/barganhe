@@ -80,6 +80,39 @@ class CoreTest {
     }
 
     @Test
+    void friendlyWordsAndFakeAccent() {
+        assertTrue(com.barganhe.haggle.Charm.friendly("Ô, patrão! Faz mais barato?"));
+        assertFalse(com.barganhe.haggle.Charm.friendly("está caro"));
+        assertEquals(Mood.AGRADADO, com.barganhe.haggle.Charm.apply(Mood.NEUTRO, "desconto, amigo", true, 99));
+        assertEquals(Mood.CONVENCIDO, com.barganhe.haggle.Charm.apply(Mood.AGRADADO, "chefe", false, 0));
+        assertEquals(Mood.OFENDIDO, com.barganhe.haggle.Charm.apply(Mood.OFENDIDO, "amigo burro", false, 0));
+
+        var none = com.barganhe.region.Disguise.State.NONE;
+        var one = com.barganhe.region.Disguise.hear(none, "Bah, que frio");
+        assertEquals(com.barganhe.region.Disguise.Event.NADA, one.event());
+        var two = com.barganhe.region.Disguise.hear(one.state(), "tchê, faz um preço");
+        assertEquals(com.barganhe.region.Disguise.Event.ENGANOU, two.event());
+        assertEquals(com.barganhe.region.Disguise.Event.ENGANOU,
+                com.barganhe.region.Disguise.hear(none, "sou gaúcho").event());
+        assertEquals(com.barganhe.region.Disguise.Event.NADA,
+                com.barganhe.region.Disguise.hear(none, "não sou gaúcho").event());
+        var saved = com.barganhe.region.Disguise.State.read(two.state().write());
+        assertTrue(saved.fooled());
+        assertEquals(com.barganhe.region.Disguise.Event.DESMASCARADO,
+                com.barganhe.region.Disguise.hear(saved, "uai, sô").event());
+    }
+
+    @Test
+    void emeraldPricesInOtherCoins() {
+        assertEquals(27, com.barganhe.haggle.Currency.of(1).count());
+        assertEquals(40, com.barganhe.haggle.Currency.of(10).count());
+        assertEquals(64, com.barganhe.haggle.Currency.of(16).count());
+        assertEquals(63, com.barganhe.haggle.Currency.of(21).count());
+        assertNull(com.barganhe.haggle.Currency.of(40));
+        assertTrue(Insults.curse("Sai daqui.").length() > "Sai daqui.".length());
+    }
+
+    @Test
     void cheapTradesStillGetDiscount() {
         assertEquals(-1, HaggleRules.priceDiff(3, -5));
         assertEquals(0, HaggleRules.priceDiff(1, 5));

@@ -4,6 +4,7 @@ import com.barganhe.Config;
 import com.barganhe.conversation.ConversationManager;
 import com.barganhe.haggle.HaggleRules;
 import com.barganhe.haggle.HaggleStore;
+import com.barganhe.haggle.OtherCoins;
 import com.barganhe.speech.Lines;
 import java.util.ArrayList;
 import java.util.List;
@@ -34,7 +35,7 @@ public final class CreditService {
             return new Result(false, Lines.Situation.FIADO_DIVIDA_ABERTA,
                     text("Você já deve ").append(describe(existing)).append(" a este villager."));
         }
-        if (ConversationManager.region(villager).hostileToOutsiders) {
+        if (ConversationManager.region(villager, player).hostileToOutsiders) {
             return no(Lines.Situation.FIADO_FORASTEIRO, "Esta vila não vende fiado para forasteiros.");
         }
         int honor = HonorStore.get(player);
@@ -47,7 +48,8 @@ public final class CreditService {
         if (item >= 1 && item <= villager.getOffers().size()) {
             if (sellable(villager.getOffers().get(item - 1))) chosen = villager.getOffers().get(item - 1);
         } else {
-            List<MerchantOffer> options = villager.getOffers().stream().filter(CreditService::sellable).toList();
+            List<MerchantOffer> options = villager.getOffers().stream()
+                    .filter(o -> sellable(o) && !OtherCoins.isAlternative(villager.getOffers(), o)).toList();
             if (options.size() == 1) chosen = options.get(0);
             if (options.size() > 1) {
                 MutableComponent names = text("Fiado disponível: ");

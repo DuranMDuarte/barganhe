@@ -24,7 +24,7 @@ public final class Robbery {
         if (robbedToday(villager)) return 0;
         int given = 0;
         for (MerchantOffer offer : villager.getOffers()) {
-            if (offer.isOutOfStock()) continue;
+            if (offer.isOutOfStock() || OtherCoins.isAlternative(villager.getOffers(), offer)) continue;
             BehaviorUtils.throwItem(villager, offer.assemble(), player.position());
             offer.increaseUses(); // gasta o estoque, como em uma troca
             given++;

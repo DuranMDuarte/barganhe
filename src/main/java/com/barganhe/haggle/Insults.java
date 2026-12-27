@@ -30,6 +30,19 @@ public final class Insults {
         return clean.isEmpty() ? insult : clean + " " + insult;
     }
 
+    private static final List<String> CURSES = List.of(
+            "Vai se foder!", "Vai tomar no cu!", "Filho da puta!", "Vai à merda!", "Seu arrombado!",
+            "Seu desgraçado, vai se foder!", "Some daqui, porra!", "Vai pra puta que pariu!");
+    private static final Pattern CURSED = Pattern.compile("\\b(foder|cu|puta|merda|porra|arrombado|caralho)\\b");
+
+    /** Garante um palavrão na fala. */
+    public static String curse(String speech) {
+        String clean = speech == null ? "" : speech.trim();
+        if (CURSED.matcher(clean.toLowerCase(Locale.ROOT)).find()) return clean;
+        String curse = CURSES.get(ThreadLocalRandom.current().nextInt(CURSES.size()));
+        return clean.isEmpty() ? curse : clean + " " + curse;
+    }
+
     static boolean containsInsult(String speech) {
         if (speech == null || speech.isBlank()) return false;
         String normalized = Normalizer.normalize(speech.toLowerCase(Locale.ROOT), Normalizer.Form.NFD)
@@ -48,7 +61,7 @@ public final class Insults {
                 case DESERT -> { pool.add("Oxente, seu abestado!"); pool.add("Arriégua, seu sem-vergonha!"); }
                 case SAVANNA -> { pool.add("Seu bocó de fivela!"); pool.add("Vai pastar, seu trouxa!"); }
                 case PLAINS -> { pool.add("Mermão, você é muito folgado!"); pool.add("Mano, não enche o saco!"); }
-                case TAIGA -> { pool.add("Bah, tchê, tu é um baita de um tanso!"); pool.add("Capaz, seu piá folgado!"); }
+                case TAIGA, GAUCHO -> { pool.add("Bah, tchê, tu é um baita de um tanso!"); pool.add("Capaz, seu piá folgado!"); }
                 default -> { }
             }
         }

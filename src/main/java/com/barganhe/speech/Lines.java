@@ -73,6 +73,19 @@ public final class Lines {
                 "Repetindo assim eu decoro."),
         OI("Ei!", "Oi!", "E aí?", "Opa!", "Olá!"),
         OI_SECO("Hum.", "O que foi?", "Fala."),
+        OI_BRAVO("Que merda você quer?", "Ah, não, esse filho da puta.", "Fala logo, porra.",
+                "Vai se foder. O que é?"),
+        XINGA_AGRESSAO("Ai! Vai se foder!", "Tá maluco, porra?!", "Filho da puta, isso dói!",
+                "Vai tomar no cu!", "Seu desgraçado, sai de perto de mim!"),
+        VENDA("Negócio fechado! Volte sempre.", "Boa compra! Até a próxima.", "Feito. Faça bom proveito.",
+                "Obrigado pela preferência!", "Fechado! Cuide bem disso."),
+        VENDA_BRAVO("Pegou? Então some, porra.", "Tá pago. Agora vai à merda.", "Leva essa merda e não volta."),
+        DISFARCE_OK("Bah, por que não disse antes? Conterrâneo tem preço de conterrâneo!",
+                "Tchê, é dos nossos! Chega mais, piá.",
+                "Capaz! Um gaúcho por aqui? Então a conversa é outra."),
+        DISFARCE_CAIU("Gaúcho coisa nenhuma! Tentou me enganar, seu tanso?",
+                "Bah, esse sotaque não é daqui. Mentiroso!",
+                "Peguei a farsa, tchê. Agora ficou mais caro."),
         ASSUNTO("Vai ficar aí parado? Tenho coisa boa hoje.",
                 "Sabe o que eu notei? Ninguém pede desconto com educação.",
                 "Está procurando alguma coisa em especial?",
@@ -317,7 +330,7 @@ public final class Lines {
             case DESERT -> "Oxente";
             case SAVANNA -> "Rensga";
             case PLAINS -> "Uai";
-            case TAIGA -> "Bah";
+            case TAIGA, GAUCHO -> "Bah";
             default -> "";
         };
         return prefix.isEmpty() || random.nextBoolean() ? line : prefix + "! " + line;

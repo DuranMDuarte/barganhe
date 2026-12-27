@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.12.0] - 2026-12-27
+
+### Adicionado
+
+- Palavrões com honra baixa ou depois de agressão ou assalto (opção `palavroes`).
+- Abrir as trocas inicia a conversa (opção `conversar_ao_trocar`); o preço muda com a tela aberta.
+- Frase ao concluir uma troca, encerrando a conversa.
+- Chamar de amigo, patrão, chefe etc. aumenta a chance de desconto.
+- Na taiga e na neve, dá para fingir ser da região.
+- Vendas também por ferro, ouro e pepitas de ouro (opção `outras_moedas`).
+
 ## [0.11.0] - 2026-12-27
 
 ### Adicionado
