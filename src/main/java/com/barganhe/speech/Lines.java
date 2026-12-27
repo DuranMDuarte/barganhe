@@ -433,7 +433,7 @@ public final class Lines {
     /** Metade das vezes o cumprimento fala do ofício. */
     public static String greeting(String profession, RegionalDialect.Region region, Random random) {
         List<String> own = PROFESSION_GREETINGS.get(profession);
-        if (own != null && random.nextBoolean()) return own.get(random.nextInt(own.size()));
+        if (own != null && random.nextBoolean()) return OWN.computeIfAbsent(profession, p -> new Recent()).pick(own, random);
         return pick(Situation.SAUDACAO, region, random);
     }
 
@@ -467,6 +467,8 @@ public final class Lines {
     }
 
     private static final Map<Situation, Recent> RECENT = new ConcurrentHashMap<>();
+
+    private static final Map<String, Recent> OWN = new ConcurrentHashMap<>();
 
     private Lines() {}
 }

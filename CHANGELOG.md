@@ -12,7 +12,7 @@
 
 ### Mudado
 
-- Honra baixa xinga no máximo uma em cada três falas, e falas e xingamentos não se repetem em seguida.
+- Honra baixa xinga no máximo uma em cada três falas, e nenhuma fala ou xingamento se repete logo em seguida.
 - Fechar a tela de trocas não encerra mais a conversa.
 
 ### Corrigido

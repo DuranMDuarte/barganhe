@@ -168,6 +168,15 @@ class CoreTest {
             assertTrue(!now.equals(last), now);
             last = now;
         }
+        String greeted = "", insulted = "";
+        for (int i = 0; i < 200; i++) {
+            String greeting = Lines.greeting("farmer", null, random);
+            assertTrue(!greeting.equals(greeted), greeting);
+            greeted = greeting;
+            String insult = com.barganhe.haggle.Insults.ensure("", null);
+            assertTrue(!insult.equals(insulted), insult);
+            insulted = insult;
+        }
     }
 
     @Test

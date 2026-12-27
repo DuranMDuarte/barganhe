@@ -51,6 +51,7 @@ public final class Insults {
                 "Vai se lascar, seu corno!",
                 "Some, porra, some!");
     private static final Recent RECENT = new Recent();
+    private static final Recent MILD = new Recent();
     private static final Pattern CURSED = Pattern.compile("\\b(foder|cu|puta|merda|porra|arrombado|caralho)\\b");
 
     /** Garante um palavrão na fala. */
@@ -82,7 +83,7 @@ public final class Insults {
     static String pick(RegionalDialect.Region region) {
         List<String> pool = new ArrayList<>(GENERIC);
         if (region != null) pool.addAll(regional(region));
-        return pool.get(ThreadLocalRandom.current().nextInt(pool.size()));
+        return MILD.pick(pool, ThreadLocalRandom.current());
     }
 
     private static List<String> regional(RegionalDialect.Region region) {
