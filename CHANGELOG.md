@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.16.0] - 2026-12-27
+
+### Adicionado
+
+- Invasão: os villagers perto dos jogadores gritam (voz e balão), não conversam e comemoram a vitória.
+- O villager pergunta se o jogador quer comprar; se a resposta for não, ele se afasta.
+- Matar saqueadores (e outros illagers) aumenta a honra (`honra.ganho_saqueador`, teto diário
+  `honra.limite_saqueador_dia`).
+- Sotaques mais fortes: bordões antes e depois das falas e falas inteiras de cada região.
+- Gravações das 127 falas da 0.15.0 dentro do `.jar`.
+
+### Mudado
+
+- Um bordão ou xingamento ainda sem gravação não deixa mais a frase inteira muda.
+
 ## [0.15.0] - 2026-12-27
 
 ### Adicionado

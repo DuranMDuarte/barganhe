@@ -95,6 +95,8 @@ public final class BarganheConfigScreen extends Screen {
                     FieldDef.integer("honra.limite_trocas_dia", "Teto diário: trocas", 0, 100),
                     FieldDef.integer("honra.limite_monstros_dia", "Teto diário: monstros", 0, 100),
                     FieldDef.integer("honra.limite_raid_dia", "Teto diário: raids", 0, 200),
+                    FieldDef.integer("honra.ganho_saqueador", "Ganho: saqueador", 0, 50),
+                    FieldDef.integer("honra.limite_saqueador_dia", "Teto diário: saqueadores", 0, 100),
                     FieldDef.integer("honra.prazo_fiado_dias", "Prazo do fiado (dias)", 1, 100),
                     FieldDef.integer("honra.perda_calote", "Perda por atraso", 0, 100)
             ))

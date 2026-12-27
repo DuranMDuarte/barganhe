@@ -38,6 +38,8 @@ public final class Config {
     public static final ModConfigSpec.IntValue HONOR_TRADE_CAP;
     public static final ModConfigSpec.IntValue HONOR_MONSTER_CAP;
     public static final ModConfigSpec.IntValue HONOR_RAID_CAP;
+    public static final ModConfigSpec.IntValue HONOR_PILLAGER_GAIN;
+    public static final ModConfigSpec.IntValue HONOR_PILLAGER_CAP;
     public static final ModConfigSpec.IntValue CREDIT_DAYS;
     public static final ModConfigSpec.IntValue HONOR_DEFAULT_LOSS;
     public static final ModConfigSpec.BooleanValue CANNED_LINES;
@@ -137,6 +139,10 @@ public final class Config {
                 .defineInRange("limite_monstros_dia", 10, 0, 100);
         HONOR_RAID_CAP = b.comment("Máximo de honra ganha em raids por dia do jogo.")
                 .defineInRange("limite_raid_dia", 30, 0, 200);
+        HONOR_PILLAGER_GAIN = b.comment("Honra ganha ao matar um saqueador (pillager ou outro illager).")
+                .defineInRange("ganho_saqueador", 3, 0, 50);
+        HONOR_PILLAGER_CAP = b.comment("Máximo de honra ganha matando saqueadores por dia do jogo.")
+                .defineInRange("limite_saqueador_dia", 15, 0, 100);
         CREDIT_DAYS = b.comment("Dias do jogo para pagar o fiado.")
                 .defineInRange("prazo_fiado_dias", 3, 1, 100);
         HONOR_DEFAULT_LOSS = b.comment("Honra perdida (uma vez) ao atrasar o fiado.")

@@ -394,6 +394,35 @@ public final class Lines {
                 "Por aqui mesmo, perto do sino.",
                 "Minha cama é meu reino.",
                 "Não dou endereço para qualquer um."),
+        OFERTA("Vai querer comprar alguma coisa?",
+                "E então, vai levar algo ou não?",
+                "Quer fazer uma troca?",
+                "Vai querer alguma coisa hoje?",
+                "Vamos negociar ou você só veio olhar?",
+                "Posso separar alguma coisa para você?"),
+        ACEITOU("Ótimo! Abra as trocas e escolha.",
+                "Assim que eu gosto. Pode escolher.",
+                "Fique à vontade, está tudo na banca.",
+                "Boa! Veja as ofertas."),
+        RECUSOU("Então dá licença, que eu tenho o que fazer.",
+                "Sem compra, sem papo. Vou indo.",
+                "Tudo bem. Vou cuidar da minha vida.",
+                "Só olhando? Então olhe sozinho.",
+                "Fica para a próxima. Até mais."),
+        INVASAO("Invasão! Corram para dentro!",
+                "Socorro! Os saqueadores chegaram!",
+                "Toquem o sino! Toquem o sino!",
+                "Fechem as portas! Estão vindo!",
+                "Ai, minha nossa, eles têm machado!",
+                "Alguém chame o golem!",
+                "Minhas esmeraldas! Escondam tudo!",
+                "Para casa, todo mundo!",
+                "Eu sou novo demais para isso!",
+                "Pelo amor de tudo, ajudem a gente!"),
+        INVASAO_VITORIA("Eles fugiram! A vila está salva!",
+                "Acabou! Ainda estou tremendo.",
+                "Vencemos! Toquem o sino de alegria!",
+                "Ufa. Pensei que era o nosso fim."),
         DESPEDIDA("Até mais. Volte sempre.",
                 "Vai com calma por aí.",
                 "Falou! Até a próxima.",
@@ -423,8 +452,72 @@ public final class Lines {
             Map.entry("mason", List.of("Pedra talhada a mão. O que vai construir?", "Tijolo bom segura casa por anos.")),
             Map.entry("cartographer", List.of("Vai explorar? Tenho mapas.", "O mundo é grande. Leve um mapa.")));
 
-    /** Bordões que podem vir antes da fala, um por região. */
-    public static final List<String> PREFIXES = List.of("Égua", "Oxente", "Rensga", "Uai", "Bah");
+    /** Bordões que podem vir antes da fala. Cada um é gravado à parte e juntado na hora. */
+    private static final Map<RegionalDialect.Region, List<String>> BEFORE = Map.of(
+            RegionalDialect.Region.JUNGLE, List.of("Égua!", "Égua, mano!", "Olha já!"),
+            RegionalDialect.Region.DESERT, List.of("Oxente!", "Oxe, meu rei!", "Eita preula!"),
+            RegionalDialect.Region.SAVANNA, List.of("Rensga!", "Ô, trem bão!", "Ara!"),
+            RegionalDialect.Region.PLAINS, List.of("Uai!", "Ô, parceiro!", "Ô, Zé!", "Ô, tio!", "Uai, sô!", "Aí, mano!"),
+            RegionalDialect.Region.TAIGA, List.of("Bah!", "Bah, tchê!", "Capaz!"));
+
+    /** Bordões que podem fechar a fala. */
+    private static final Map<RegionalDialect.Region, List<String>> AFTER = Map.of(
+            RegionalDialect.Region.JUNGLE, List.of("Tu é doido!", "Te mete!"),
+            RegionalDialect.Region.DESERT, List.of("Visse?", "Meu rei!", "Arretado!"),
+            RegionalDialect.Region.SAVANNA, List.of("Bão demais da conta!", "Moço do céu!"),
+            RegionalDialect.Region.PLAINS, List.of("Sô!", "Tá ligado?", "Viu, parceiro?", "Falou, tio!", "Que trem!"),
+            RegionalDialect.Region.TAIGA, List.of("Tchê!", "Mas bah!"));
+
+    public static final List<String> PREFIXES = flatten(BEFORE);
+    public static final List<String> SUFFIXES = flatten(AFTER);
+
+    private static List<String> flatten(Map<RegionalDialect.Region, List<String>> map) {
+        return map.values().stream().flatMap(List::stream).sorted().toList();
+    }
+
+    /** Falas inteiras no jeito de cada região, sorteadas metade das vezes. */
+    private static final Map<RegionalDialect.Region, Map<Situation, List<String>>> LOCAL = Map.ofEntries(
+            Map.entry(RegionalDialect.Region.PLAINS, Map.ofEntries(
+                    Map.entry(Situation.OI, List.of("Uai, oi!", "Ô, parceiro!", "E aí, tio?", "Fala, Zé!", "Opa, sô!")),
+                    Map.entry(Situation.SAUDACAO, List.of("Uai, chega mais, parceiro! Vai querer o quê?", "Ô, Zé, hoje tem trem bão na banca, sô.", "Fala, tio! Chegou na hora, tá ligado?", "Opa, meu parceiro! Bora fazer um rolo?")),
+                    Map.entry(Situation.OFERTA, List.of("Uai, vai levar um trem ou não vai, sô?", "E aí, parceiro, vai querer alguma coisa?", "Ô, tio, bora fechar um negócio, tá ligado?")),
+                    Map.entry(Situation.ASSUNTO, List.of("Uai, sô, ficou mudo? Proseia comigo.", "Cê viu o trem que apareceu perto do poço, Zé?", "Tá ligado que o pão daqui é o melhor, né, parceiro?")),
+                    Map.entry(Situation.NEUTRO, List.of("Uai, e que mais, sô?", "Pode crer, parceiro. Manda o resto.", "Sei como é, Zé. E aí?")),
+                    Map.entry(Situation.DESPEDIDA, List.of("Falou, parceiro! Vai na fé.", "Inté, sô! Volta pra tomar um café.", "É nóis, tio. Aparece aí, tá ligado?")),
+                    Map.entry(Situation.VENDA, List.of("Fechou, parceiro! Trem bão esse, viu?", "É isso, tio! Negócio feito, tá ligado?")),
+                    Map.entry(Situation.SEM_OFICIO_SAUDACAO, List.of("Uai, sô, tô aqui de bobeira.", "E aí, parceiro? Tô só de boa na praça.")),
+                    Map.entry(Situation.SEM_OFICIO_PAPO, List.of("Uai, sei não, sô.", "Pode crer, parceiro. A vida é um trem doido.")))),
+            Map.entry(RegionalDialect.Region.DESERT, Map.ofEntries(
+                    Map.entry(Situation.OI, List.of("Oxe, oi!", "Diga, meu rei!")),
+                    Map.entry(Situation.SAUDACAO, List.of("Oxente, chegue mais, meu rei! Vai querer o quê?")),
+                    Map.entry(Situation.OFERTA, List.of("E aí, meu rei, vai levar alguma coisinha, visse?")),
+                    Map.entry(Situation.DESPEDIDA, List.of("Vá pela sombra, meu rei.")))),
+            Map.entry(RegionalDialect.Region.SAVANNA, Map.ofEntries(
+                    Map.entry(Situation.OI, List.of("Opa, moço!", "Bão?")),
+                    Map.entry(Situation.SAUDACAO, List.of("Bão demais? Chega pra cá, que tem coisa boa.")),
+                    Map.entry(Situation.OFERTA, List.of("Vai carcar uma comprinha hoje, moço?")),
+                    Map.entry(Situation.DESPEDIDA, List.of("Vai com Deus, moço. Vou pegar o beco.")))),
+            Map.entry(RegionalDialect.Region.JUNGLE, Map.ofEntries(
+                    Map.entry(Situation.OI, List.of("Égua, oi!", "Fala, mana!")),
+                    Map.entry(Situation.SAUDACAO, List.of("Égua, chega mais! Tem coisa de rocha hoje.")),
+                    Map.entry(Situation.OFERTA, List.of("Vai levar ou tu vai ficar só de bubuia?")),
+                    Map.entry(Situation.DESPEDIDA, List.of("Vai pela sombra, que o sol tá de rachar.")))),
+            Map.entry(RegionalDialect.Region.TAIGA, Map.ofEntries(
+                    Map.entry(Situation.OI, List.of("Bah, oi!", "Fala, vivente!")),
+                    Map.entry(Situation.SAUDACAO, List.of("Bah, chega mais, vivente. O que tu quer?")),
+                    Map.entry(Situation.OFERTA, List.of("Vai comprar alguma coisa ou só veio matear, tchê?")),
+                    Map.entry(Situation.DESPEDIDA, List.of("Te cuida, piá. Capaz que neve.")))));
+
+    static List<String> localLines() {
+        return LOCAL.values().stream().flatMap(map -> map.values().stream()).flatMap(List::stream).sorted().toList();
+    }
+
+    /** O villager acabou de perguntar se o jogador quer comprar? */
+    public static boolean isOffer(String line) {
+        if (Situation.OFERTA.variants.stream().anyMatch(line::contains)) return true;
+        return LOCAL.values().stream().flatMap(map -> map.getOrDefault(Situation.OFERTA, List.of()).stream())
+                .anyMatch(line::contains);
+    }
 
     static List<String> professionGreetings() {
         return PROFESSION_GREETINGS.values().stream().flatMap(List::stream).sorted().toList();
@@ -433,7 +526,9 @@ public final class Lines {
     /** Metade das vezes o cumprimento fala do ofício. */
     public static String greeting(String profession, RegionalDialect.Region region, Random random) {
         List<String> own = PROFESSION_GREETINGS.get(profession);
-        if (own != null && random.nextBoolean()) return OWN.computeIfAbsent(profession, p -> new Recent()).pick(own, random);
+        if (own != null && random.nextBoolean()) {
+            return decorate(recent("oficio " + profession).pick(own, random), region, random);
+        }
         return pick(Situation.SAUDACAO, region, random);
     }
 
@@ -454,21 +549,39 @@ public final class Lines {
     }
 
     public static String pick(Situation situation, RegionalDialect.Region region, Random random) {
-        String line = RECENT.computeIfAbsent(situation, s -> new Recent()).pick(situation.variants, random);
-        String prefix = region == null ? "" : switch (region) {
-            case JUNGLE -> "Égua";
-            case DESERT -> "Oxente";
-            case SAVANNA -> "Rensga";
-            case PLAINS -> "Uai";
-            case TAIGA, GAUCHO -> "Bah";
-            default -> "";
+        RegionalDialect.Region accent = accent(region);
+        List<String> local = accent == null ? null : LOCAL.getOrDefault(accent, Map.of()).get(situation);
+        if (local != null && random.nextBoolean()) {
+            return recent(accent + " " + situation).pick(local, random);
+        }
+        String line = recent(situation.name()).pick(situation.variants, random);
+        // O "oi" fica curto e o "hmmm" fica puro.
+        return switch (situation) {
+            case OI, OI_SECO, OI_BRAVO, PENSANDO -> line;
+            default -> decorate(line, region, random);
         };
-        return prefix.isEmpty() || random.nextBoolean() ? line : prefix + "! " + line;
     }
 
-    private static final Map<Situation, Recent> RECENT = new ConcurrentHashMap<>();
+    /** A vila gaúcha fala como a taiga. */
+    private static RegionalDialect.Region accent(RegionalDialect.Region region) {
+        return region == RegionalDialect.Region.GAUCHO ? RegionalDialect.Region.TAIGA : region;
+    }
 
-    private static final Map<String, Recent> OWN = new ConcurrentHashMap<>();
+    /** Na maioria das vezes, um bordão da região antes ou depois. */
+    private static String decorate(String line, RegionalDialect.Region region, Random random) {
+        RegionalDialect.Region accent = accent(region);
+        if (accent == null || !BEFORE.containsKey(accent)) return line;
+        int roll = random.nextInt(100);
+        if (roll < 40) return recent("antes " + accent).pick(BEFORE.get(accent), random) + " " + line;
+        if (roll < 75) return line + " " + recent("depois " + accent).pick(AFTER.get(accent), random);
+        return line;
+    }
+
+    private static Recent recent(String key) {
+        return RECENT.computeIfAbsent(key, k -> new Recent());
+    }
+
+    private static final Map<String, Recent> RECENT = new ConcurrentHashMap<>();
 
     private Lines() {}
 }

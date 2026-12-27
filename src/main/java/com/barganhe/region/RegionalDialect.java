@@ -23,7 +23,7 @@ public final class RegionalDialect {
                 1.0, 1.0, false),
         PLAINS("Vila das Planícies", List.of(
                 "Pocar", "Gastura", "Uai", "Trem", "Sô", "Caô", "Mermão", "Já é",
-                "Mano", "Rolê", "Padoca"), 1.0, 1.0, false),
+                "Mano", "Rolê", "Padoca", "Parceiro", "Zé", "Tio", "Tá ligado"), 1.0, 1.0, false),
         TAIGA("Vila da Taiga", List.of(
                 "Piá", "Baita", "Tchê", "Bah", "Capaz", "Égua", "Tanso"),
                 0.75, 1.25, true),

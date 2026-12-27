@@ -59,6 +59,10 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.ai.memory.MemoryModuleType;
+import net.minecraft.world.entity.ai.memory.WalkTarget;
+import net.minecraft.world.entity.ai.util.LandRandomPos;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.entity.npc.VillagerProfession;
@@ -116,6 +120,9 @@ public final class ConversationManager {
         }
     }
 
+    private record Leaving(Villager villager, Vec3 to, long until) {}
+
+    private static final Map<UUID, Leaving> LEAVING = new ConcurrentHashMap<>();
     private static final Map<UUID, Trading> TRADING = new ConcurrentHashMap<>();
     private static final Map<UUID, Long> LAST_HURT_LINE = new ConcurrentHashMap<>();
     /** Dias do jogo em que o villager guarda raiva de quem o agrediu ou assaltou. */
@@ -185,6 +192,11 @@ public final class ConversationManager {
             tell(player, "Falta a chave do Gemini. Coloque a chave ou mude o modo para offline no menu (tecla K).");
             return;
         }
+        if (RaidAlarm.underAttack(villager)) {
+            RaidAlarm.shout(villager, Lines.Situation.INVASAO);
+            tell(player, "O villager está em pânico com a invasão.");
+            return;
+        }
         BarganheVoicePlugin.reset(player.getUUID());
         ACTIVE.put(player.getUUID(), new Conversation(villager));
         status(player, "Conversa iniciada");
@@ -223,10 +235,9 @@ public final class ConversationManager {
         CreditService.penalizeIfOverdue(player, villager);
         boolean cold = !Lines.isJobless(professionId(villager)) && region(villager, player).hostileToOutsiders
                 || Config.HONOR_ENABLED.get() && Honor.isLow(HonorStore.get(player));
-        // Sem bordão regional: o cumprimento tem de ser curto.
         Lines.Situation hello = rude(player, villager) ? Lines.Situation.OI_BRAVO
                 : cold ? Lines.Situation.OI_SECO : Lines.Situation.OI;
-        String speech = Lines.pick(hello, null, new java.util.Random());
+        String speech = Lines.pick(hello, region(villager, player), new java.util.Random());
         if (hello == Lines.Situation.OI_BRAVO) conversation.sinceSwear = 0;
         conversation.remember("Villager: " + speech);
         conversation.promptAt = System.currentTimeMillis() + 2_000 + PROMPT_MILLIS;
@@ -249,8 +260,10 @@ public final class ConversationManager {
             speech = line(villager, Lines.Situation.SAUDACAO_FORASTEIRO);
         } else {
             java.util.Random random = new java.util.Random();
-            speech = random.nextBoolean() ? Lines.greeting(professionId(villager), region, random)
-                    : line(villager, Lines.Situation.ASSUNTO);
+            int roll = random.nextInt(100);
+            speech = roll < 60 ? line(villager, Lines.Situation.OFERTA, region)
+                    : roll < 80 ? Lines.greeting(professionId(villager), region, random)
+                    : line(villager, Lines.Situation.ASSUNTO, region);
         }
         if (rude(player, villager) && conversation.maySwear(player.getRandom().nextInt(100))) {
             speech = Insults.curse(speech);
@@ -434,6 +447,8 @@ public final class ConversationManager {
             }
         } else if (disguise != null) situation = disguise;
         else if (credit != null) situation = credit.situation();
+        else if (request == Request.NAO_QUER) situation = Lines.Situation.RECUSOU;
+        else if (request == Request.QUER) situation = Lines.Situation.ACEITOU;
         else if (request == Request.TCHAU) situation = Lines.Situation.DESPEDIDA;
         else if (overdue && wantsDiscount) situation = Lines.Situation.COBRANCA;
         else if (Config.CANNED_LINES.get() && intimidation) situation = situationFor(reply, outcome, before, after, rules);
@@ -483,9 +498,29 @@ public final class ConversationManager {
             if (!golem) HonorHostility.fleeFromAttack(villager, player);
             if (TRADING.containsKey(player.getUUID())) player.closeContainer();
             end(player, golem ? "O villager fugiu para chamar um golem de ferro!" : "O villager fugiu!");
+        } else if (request == Request.NAO_QUER) {
+            if (TRADING.containsKey(player.getUUID())) player.closeContainer();
+            walkAway(villager, player);
+            end(player, "O villager foi embora.");
         } else if (request == Request.TCHAU) {
             end(player, "Conversa encerrada.");
         }
+    }
+
+    /** Sem negócio, o villager se afasta do jogador andando. */
+    private static void walkAway(Villager villager, ServerPlayer player) {
+        Vec3 away = LandRandomPos.getPosAway(villager, 10, 7, player.position());
+        if (away != null) LEAVING.put(villager.getUUID(), new Leaving(villager, away, villager.level().getGameTime() + 100));
+    }
+
+    /** O destino é repetido por alguns segundos, senão a rotina do villager o troca. */
+    private static void tickLeaving() {
+        LEAVING.values().removeIf(leaving -> {
+            Villager villager = leaving.villager();
+            if (!villager.isAlive() || villager.level().getGameTime() > leaving.until()) return true;
+            villager.getBrain().setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(leaving.to(), 0.5f, 1));
+            return false;
+        });
     }
 
     private static Lines.Situation joblessSituation(NegotiationBrain.Reply reply) {
@@ -520,7 +555,8 @@ public final class ConversationManager {
         Topic topic = reply.topic();
         if (mood == Mood.NEUTRO) {
             return switch (topic) {
-                case CUMPRIMENTO -> Lines.Situation.CUMPRIMENTO;
+                case CUMPRIMENTO -> java.util.concurrent.ThreadLocalRandom.current().nextBoolean()
+                        ? Lines.Situation.OFERTA : Lines.Situation.CUMPRIMENTO;
                 case COMO_VAI -> Lines.Situation.COMO_VAI;
                 case QUEM_E -> Lines.Situation.QUEM_E;
                 case ESTOQUE -> Lines.Situation.ESTOQUE;
@@ -857,6 +893,8 @@ public final class ConversationManager {
     @SubscribeEvent
     public static void onTick(ServerTickEvent.Post event) {
         BarganheVoicePlugin.flushFinished(event.getServer());
+        RaidAlarm.tick(event.getServer());
+        tickLeaving();
         GolemAlarm.tick(event.getServer());
         HonorHostility.tick(event.getServer());
         collectDebts(event.getServer());
@@ -867,6 +905,8 @@ public final class ConversationManager {
             Conversation c = entry.getValue();
             if (player == null) {
                 drop(entry.getKey());
+            } else if (RaidAlarm.underAttack(c.villager)) {
+                end(player, "Invasão! O villager está em pânico.");
             } else if (HonorHostility.isHostile(player)) {
                 end(player, "O villager fugiu de você por causa da sua honra baixa.");
             } else if (!c.villager.isAlive() || c.villager.level() != player.level()
@@ -1053,6 +1093,8 @@ public final class ConversationManager {
         GolemAlarm.clear();
         HonorHostility.clear();
         SpeechBubbles.clear();
+        RaidAlarm.clear();
+        LEAVING.clear();
         CAPTIONS.clear();
         TRADING.clear();
     }

@@ -49,7 +49,8 @@ public final class GeminiJson {
                 Se o áudio só tiver silêncio, ruído ou fala incompreensível, deixe "ouvido" e "resposta" vazios e use NEUTRO.
                 Nunca invente uma fala que não ouviu.
                 Em "pedido": FIADO se ele quer levar agora e pagar depois (ou está respondendo qual mercadoria
-                quer fiado); PAGAR se quer quitar o que deve; TCHAU se está se despedindo; senão NENHUM.
+                quer fiado); PAGAR se quer quitar o que deve; TCHAU se está se despedindo; NAO_QUER se diz que não quer
+                comprar nem trocar; QUER se aceita a sua pergunta se quer comprar; senão NENHUM.
                 Em "assunto": o que melhor descreve a fala, para o jogo escolher uma resposta pronta. Use DESCULPA para
                 pedido de desculpas, PORQUE_BRAVO quando ele pergunta por que você está xingando ou nervoso,
                 PAQUERA para cantadas, e os assuntos pessoais (ORIENTACAO, CASADO, IDADE, NARIZ, PIADA etc.)

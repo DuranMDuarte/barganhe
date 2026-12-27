@@ -183,12 +183,44 @@ class CoreTest {
     void onlyNewOrChosenLinesAreRecordedAgain() {
         String old = com.barganhe.speech.Recorded.files().get("Vai tomar no cu!");
         assertTrue(com.barganhe.speech.Recorded.bundled(old));
-        String fresh = com.barganhe.speech.Recorded.files().get("Hmmm.");
-        assertTrue(!com.barganhe.speech.Recorded.bundled(fresh));
+        assertTrue(com.barganhe.speech.Recorded.bundled(com.barganhe.speech.Recorded.files().get("Hmmm.")));
+        assertTrue(!com.barganhe.speech.Recorded.bundled("fala que ainda não existe.wav"));
         assertEquals(List.of("Vai tomar no cu!"),
                 List.copyOf(com.barganhe.speech.Recorded.matching("tomar no CU").keySet()));
         assertEquals(2, com.barganhe.speech.Recorded.matching("tomar no cu; hmmmm").size());
         assertTrue(com.barganhe.speech.Recorded.matching(" ; ").isEmpty());
+    }
+
+    @Test
+    void villagersSpeakWithTheirRegionAccent() {
+        var random = new java.util.Random(3);
+        var region = com.barganhe.region.RegionalDialect.Region.PLAINS;
+        int accented = 0;
+        for (int i = 0; i < 200; i++) {
+            String line = Lines.pick(Lines.Situation.NEUTRO, region, random);
+            assertTrue(!com.barganhe.speech.Recorded.parts(line).isEmpty(), line);
+            if (!Lines.Situation.NEUTRO.variants.contains(line)) accented++;
+        }
+        assertTrue(accented > 100, "" + accented);
+        String speech = "Ô, Zé! " + Lines.Situation.NEUTRO.variants.get(0) + " Sô! Vai tomar no cu!";
+        assertEquals(List.of("Ô, Zé!", Lines.Situation.NEUTRO.variants.get(0), "Sô!", "Vai tomar no cu!"),
+                com.barganhe.speech.Recorded.parts(speech));
+        // bordão ainda sem gravação: toca o resto
+        assertTrue(com.barganhe.speech.Recorded.load(speech, null) != null);
+    }
+
+    @Test
+    void refusingToBuyIsUnderstood() {
+        for (String no : List.of("não", "não, obrigado", "agora não")) {
+            assertEquals(Request.NAO_QUER, IntentClassifier.classify(no, List.of(), false, true, false).request(), no);
+        }
+        assertEquals(Request.NAO_QUER,
+                IntentClassifier.classify("não quero comprar nada", List.of(), false, false, false).request());
+        assertEquals(Request.QUER, IntentClassifier.classify("quero sim", List.of(), false, true, false).request());
+        assertEquals(Request.NENHUM, IntentClassifier.classify("não", List.of(), false, false, false).request());
+        assertEquals(Request.NENHUM,
+                IntentClassifier.classify("não quero comprar caro assim", List.of(), false, true, false).request());
+        assertTrue(Lines.isOffer("Villager: Uai! " + Lines.Situation.OFERTA.variants.get(0)));
     }
 
     @Test

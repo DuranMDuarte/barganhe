@@ -33,8 +33,10 @@ public final class Recorded {
         Set<String> texts = new LinkedHashSet<>();
         for (Lines.Situation situation : Lines.Situation.values()) texts.addAll(situation.variants);
         texts.addAll(Lines.professionGreetings());
-        for (String prefix : Lines.PREFIXES) texts.add(prefix + "!");
+        texts.addAll(Lines.PREFIXES);
         texts.addAll(Insults.all());
+        texts.addAll(Lines.SUFFIXES);
+        texts.addAll(Lines.localLines());
         Map<String, String> files = new LinkedHashMap<>();
         Set<String> used = new HashSet<>();
         for (String text : texts) {
@@ -75,38 +77,43 @@ public final class Recorded {
 
     /** Divide a fala nos trechos gravados (bordão, frase, xingamento); vazio se não for pré-pronta. */
     public static List<String> parts(String speech) {
-        List<String> parts = new ArrayList<>();
-        String rest = speech;
+        if (FILES.containsKey(speech)) return List.of(speech);
         for (String prefix : Lines.PREFIXES) {
-            if (!FILES.containsKey(rest) && rest.startsWith(prefix + "! ")) {
-                parts.add(prefix + "!");
-                rest = rest.substring(prefix.length() + 2);
-                break;
+            if (speech.startsWith(prefix + " ")) {
+                List<String> rest = parts(speech.substring(prefix.length() + 1));
+                if (!rest.isEmpty()) return join(List.of(prefix), rest);
             }
         }
-        if (FILES.containsKey(rest)) {
-            parts.add(rest);
-            return parts;
-        }
-        for (String insult : Insults.all()) {
-            if (rest.endsWith(" " + insult)) {
-                String line = rest.substring(0, rest.length() - insult.length() - 1);
-                if (FILES.containsKey(line)) {
-                    parts.add(line);
-                    parts.add(insult);
-                    return parts;
-                }
+        for (String tail : tails()) {
+            if (speech.endsWith(" " + tail)) {
+                List<String> head = parts(speech.substring(0, speech.length() - tail.length() - 1));
+                if (!head.isEmpty()) return join(head, List.of(tail));
             }
         }
         return List.of();
     }
 
-    /** @param folder pasta das gravações no computador, que vale mais que o .jar. Null se faltar trecho. */
+    private static List<String> tails() {
+        List<String> tails = new ArrayList<>(Lines.SUFFIXES);
+        tails.addAll(Insults.all());
+        return tails;
+    }
+
+    private static List<String> join(List<String> first, List<String> second) {
+        List<String> all = new ArrayList<>(first);
+        all.addAll(second);
+        return all;
+    }
+
+    /** @param folder pasta das gravações no computador, que vale mais que o .jar. Null se faltar a frase. */
     public static Audio.Pcm load(String speech, Path folder) {
         List<Audio.Pcm> clips = new ArrayList<>();
         int length = 0, rate = 0;
-        for (String part : parts(speech)) {
+        List<String> parts = parts(speech);
+        for (String part : parts) {
             byte[] data = read(FILES.get(part), folder);
+            // Bordão ou xingamento sem gravação não cala a frase.
+            if (data == null && parts.size() > 1 && (Lines.PREFIXES.contains(part) || tails().contains(part))) continue;
             if (data == null) return null;
             Audio.Pcm clip;
             try {

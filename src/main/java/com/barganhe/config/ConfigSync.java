@@ -63,6 +63,8 @@ public final class ConfigSync {
         o.addProperty("honra.limite_trocas_dia", Config.HONOR_TRADE_CAP.get());
         o.addProperty("honra.limite_monstros_dia", Config.HONOR_MONSTER_CAP.get());
         o.addProperty("honra.limite_raid_dia", Config.HONOR_RAID_CAP.get());
+        o.addProperty("honra.ganho_saqueador", Config.HONOR_PILLAGER_GAIN.get());
+        o.addProperty("honra.limite_saqueador_dia", Config.HONOR_PILLAGER_CAP.get());
         o.addProperty("honra.prazo_fiado_dias", Config.CREDIT_DAYS.get());
         o.addProperty("honra.perda_calote", Config.HONOR_DEFAULT_LOSS.get());
         return o;
@@ -116,6 +118,8 @@ public final class ConfigSync {
         intVal(o, "honra.limite_trocas_dia", 0, 100, Config.HONOR_TRADE_CAP);
         intVal(o, "honra.limite_monstros_dia", 0, 100, Config.HONOR_MONSTER_CAP);
         intVal(o, "honra.limite_raid_dia", 0, 200, Config.HONOR_RAID_CAP);
+        intVal(o, "honra.ganho_saqueador", 0, 50, Config.HONOR_PILLAGER_GAIN);
+        intVal(o, "honra.limite_saqueador_dia", 0, 100, Config.HONOR_PILLAGER_CAP);
         intVal(o, "honra.prazo_fiado_dias", 1, 100, Config.CREDIT_DAYS);
         intVal(o, "honra.perda_calote", 0, 100, Config.HONOR_DEFAULT_LOSS);
 

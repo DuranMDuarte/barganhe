@@ -64,6 +64,16 @@ public final class IntentClassifier {
             + "|\\b(para de (me )?xingar|que bicho te mordeu|o que (foi que )?eu (te )?fiz|(voce )?(ta|esta) "
             + "(tao )?(nervos[oa]|brav[oa]|irritad[oa]|estressad[oa]|com raiva))\\b");
 
+    private static final Pattern REFUSE = words("nao (quero|vou) (comprar|trocar|levar|nada|fazer (nenhuma )?trocas?)",
+            "nao quero nao", "so (estou |to |tava |estava )?(olhando|de passagem|passando)",
+            "nao (estou|to) interessad[oa]", "sem interesse");
+    /** Só valem como resposta à pergunta "vai querer comprar?". */
+    private static final Pattern NO = Pattern.compile("(nao|nem|nada|negativo|hoje nao|agora nao)"
+            + "( quero| obrigad[oa]| valeu| nada| nao| por enquanto| mesmo| hoje| agora)*");
+    private static final Pattern YES = Pattern.compile("^(sim|quero|vou querer|claro|bora|vamos|pode ser|com certeza"
+            + "|aham|demorou)\\b.*");
+    private static final Pattern HAGGLING = words("desconto", "abaixa", "abaixar", "barato", "caro");
+
     /** Perguntas e cantadas que têm resposta própria. A ordem resolve quando cabem duas. */
     private static final Object[][] CHAT = {
             {Topic.ORIENTACAO, words("gay", "viado", "bicha", "lesbica", "bissexual", "hetero", "gosta de homem",
@@ -118,6 +128,12 @@ public final class IntentClassifier {
      * @param repeated o jogador repetiu a fala anterior.
      */
     public static Intent classify(String speech, List<String> results, boolean askedWhichItem, boolean repeated) {
+        return classify(speech, results, askedWhichItem, false, repeated);
+    }
+
+    /** @param askedToBuy o villager acabou de perguntar se o jogador quer comprar. */
+    public static Intent classify(String speech, List<String> results, boolean askedWhichItem, boolean askedToBuy,
+                                  boolean repeated) {
         String text = normalize(speech);
         if (text.isEmpty()) return intent(Mood.NEUTRO, Topic.NAO_ENTENDI);
         if (has(ROBBERY, text) && !has(NOT_ROBBERY, text)) return intent(Mood.ASSALTO, Topic.NENHUM);
@@ -131,6 +147,12 @@ public final class IntentClassifier {
         if (has(SORRY, text) && !has(DISCOUNT, text)) return intent(Mood.NEUTRO, Topic.DESCULPA);
         if (has(INSULT, text)) return intent(Mood.OFENDIDO, Topic.NENHUM);
         if (has(BYE, text)) return new Intent(Mood.NEUTRO, Request.TCHAU, 0, Topic.NENHUM);
+        if (!has(HAGGLING, text) && (has(REFUSE, text) || askedToBuy && NO.matcher(text).matches())) {
+            return new Intent(Mood.NEUTRO, Request.NAO_QUER, 0, Topic.NENHUM);
+        }
+        if (askedToBuy && !has(HAGGLING, text) && YES.matcher(text).matches()) {
+            return new Intent(Mood.NEUTRO, Request.QUER, 0, Topic.NENHUM);
+        }
         if (repeated) return intent(Mood.NEUTRO, Topic.REPETIDO);
         if (has(IRRITATING, text)) return intent(Mood.IRRITADO, Topic.NENHUM);
         if (has(BULK, text)) return intent(Mood.CONVENCIDO, Topic.COMPRA_GRANDE);

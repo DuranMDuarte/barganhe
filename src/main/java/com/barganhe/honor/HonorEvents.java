@@ -5,6 +5,7 @@ import com.barganhe.conversation.ConversationManager;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.monster.AbstractIllager;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.entity.raid.Raid;
@@ -42,6 +43,12 @@ public final class HonorEvents {
                     return;
                 }
             }
+        }
+        // Saqueadores e outros illagers contam em qualquer lugar, não só perto da vila.
+        if (killed instanceof AbstractIllager) {
+            HonorService.changeCapped(player, "saqueador", Config.HONOR_PILLAGER_GAIN.get(),
+                    Config.HONOR_PILLAGER_CAP.get(), "Você derrotou um saqueador");
+            return;
         }
         if (killed instanceof Enemy && nearVillager(killed)) {
             HonorService.changeCapped(player, "monstro", Config.HONOR_MONSTER_KILL_GAIN.get(),

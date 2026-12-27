@@ -33,7 +33,8 @@ public final class OfflineBrain implements NegotiationBrain {
             results.add(matcher.find() ? matcher.group(1) : "");
         }
         IntentClassifier.Intent intent = IntentClassifier.classify(text, results,
-                askedWhichItem(context.history()), repeated(context.history(), text));
+                askedWhichItem(context.history()), askedToBuy(context.history()),
+                repeated(context.history(), text));
         return new Reply(text, "", intent.mood(), intent.request(), intent.item(), intent.topic());
     }
 
@@ -41,6 +42,10 @@ public final class OfflineBrain implements NegotiationBrain {
         if (history.isEmpty()) return false;
         String last = history.get(history.size() - 1);
         return Lines.Situation.FIADO_QUAL.variants.stream().anyMatch(last::contains);
+    }
+
+    private static boolean askedToBuy(List<String> history) {
+        return !history.isEmpty() && Lines.isOffer(history.get(history.size() - 1));
     }
 
     private static boolean repeated(List<String> history, String text) {
