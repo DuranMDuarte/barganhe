@@ -43,6 +43,14 @@ public final class Insults {
         return clean.isEmpty() ? curse : clean + " " + curse;
     }
 
+    /** Todos os xingamentos que podem ser acrescentados a uma fala, para gravar. */
+    public static List<String> all() {
+        List<String> all = new ArrayList<>(GENERIC);
+        all.addAll(CURSES);
+        for (RegionalDialect.Region region : RegionalDialect.Region.values()) all.addAll(regional(region));
+        return all.stream().distinct().toList();
+    }
+
     static boolean containsInsult(String speech) {
         if (speech == null || speech.isBlank()) return false;
         String normalized = Normalizer.normalize(speech.toLowerCase(Locale.ROOT), Normalizer.Form.NFD)
@@ -55,17 +63,19 @@ public final class Insults {
 
     static String pick(RegionalDialect.Region region) {
         List<String> pool = new ArrayList<>(GENERIC);
-        if (region != null) {
-            switch (region) {
-                case JUNGLE -> { pool.add("Arrecho, seu abestado!"); pool.add("Égua, seu moleque folgado!"); }
-                case DESERT -> { pool.add("Oxente, seu abestado!"); pool.add("Arriégua, seu sem-vergonha!"); }
-                case SAVANNA -> { pool.add("Seu bocó de fivela!"); pool.add("Vai pastar, seu trouxa!"); }
-                case PLAINS -> { pool.add("Mermão, você é muito folgado!"); pool.add("Mano, não enche o saco!"); }
-                case TAIGA, GAUCHO -> { pool.add("Bah, tchê, tu é um baita de um tanso!"); pool.add("Capaz, seu piá folgado!"); }
-                default -> { }
-            }
-        }
+        if (region != null) pool.addAll(regional(region));
         return pool.get(ThreadLocalRandom.current().nextInt(pool.size()));
+    }
+
+    private static List<String> regional(RegionalDialect.Region region) {
+        return switch (region) {
+            case JUNGLE -> List.of("Arrecho, seu abestado!", "Égua, seu moleque folgado!");
+            case DESERT -> List.of("Oxente, seu abestado!", "Arriégua, seu sem-vergonha!");
+            case SAVANNA -> List.of("Seu bocó de fivela!", "Vai pastar, seu trouxa!");
+            case PLAINS -> List.of("Mermão, você é muito folgado!", "Mano, não enche o saco!");
+            case TAIGA, GAUCHO -> List.of("Bah, tchê, tu é um baita de um tanso!", "Capaz, seu piá folgado!");
+            default -> List.of();
+        };
     }
 
     private Insults() {}

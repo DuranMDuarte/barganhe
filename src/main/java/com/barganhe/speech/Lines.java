@@ -311,6 +311,13 @@ public final class Lines {
             Map.entry("mason", List.of("Pedra talhada a mão. O que vai construir?", "Tijolo bom segura casa por anos.")),
             Map.entry("cartographer", List.of("Vai explorar? Tenho mapas.", "O mundo é grande. Leve um mapa.")));
 
+    /** Bordões que podem vir antes da fala, um por região. */
+    public static final List<String> PREFIXES = List.of("Égua", "Oxente", "Rensga", "Uai", "Bah");
+
+    static List<String> professionGreetings() {
+        return PROFESSION_GREETINGS.values().stream().flatMap(List::stream).sorted().toList();
+    }
+
     /** Metade das vezes o cumprimento fala do ofício. */
     public static String greeting(String profession, RegionalDialect.Region region, Random random) {
         List<String> own = PROFESSION_GREETINGS.get(profession);

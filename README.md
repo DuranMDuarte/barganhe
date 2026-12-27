@@ -120,6 +120,13 @@ Atrasar custa 15 de honra, uma vez, cobrada quando você passa perto ou conversa
 - Taiga e neve: diga "sou gaúcho" ou use duas expressões locais ("bah", "tchê", "piá", "guri", "barbaridade"). Ele deixa de te tratar como forasteiro naquele dia. Soltar "uai" ou "oxente" entrega a farsa.
 - Cada venda aparece também em outra moeda: 1 esmeralda = 27 pepitas de ouro (preços de até 2), 4 barras de ferro (até 16) ou 3 barras de ouro (até 21).
 
+### Gravar as falas com a voz de villager
+
+1. Coloque a chave do Fish Audio no menu (tecla K, aba Voz).
+2. `/barganhe gravar` mostra quantas falas faltam e o custo; `/barganhe gravar confirmar` grava.
+3. Os arquivos ficam em `config/barganhe/gravacoes`, com o nome da fala, e já são usados no jogo.
+4. Para irem dentro do mod, coloque-os em `src/main/resources/assets/barganhe/falas/` e compile.
+
 ### Falas prontas
 
 Nas situações previsíveis (cumprimento, pedido simples, ameaça, assalto, fiado, pagamento, despedida) o villager usa falas prontas. O áudio de cada uma é gerado uma vez e guardado em `config/barganhe/falas`, o que economiza voz. O Gemini ainda é chamado a cada fala sua, para ouvir e entender. Para desligar: `voz.falas_prontas = false`.

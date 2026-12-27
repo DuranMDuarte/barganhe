@@ -113,6 +113,25 @@ class CoreTest {
     }
 
     @Test
+    void recordedLinesHaveSafeNamesAndArePlayedInParts(@TempDir java.nio.file.Path folder) throws Exception {
+        var files = com.barganhe.speech.Recorded.files();
+        assertEquals(files.size(), files.values().stream().map(n -> n.toLowerCase()).distinct().count());
+        for (String name : files.values()) {
+            assertTrue(name.matches("[\\p{L}\\p{N} ,'-]+\\.wav"), name);
+        }
+        String line = Lines.Situation.AMEACA_RECUSA.variants.get(0);
+        String curse = Insults.all().get(8);
+        String speech = "Uai! " + line + " " + curse;
+        assertEquals(List.of("Uai!", line, curse), com.barganhe.speech.Recorded.parts(speech));
+        assertTrue(com.barganhe.speech.Recorded.parts("Frase inventada pela IA.").isEmpty());
+        assertNull(com.barganhe.speech.Recorded.load(speech, folder));
+        for (String part : com.barganhe.speech.Recorded.parts(speech)) {
+            java.nio.file.Files.write(folder.resolve(files.get(part)), Audio.toWav(new short[] {1, 2}, 24000));
+        }
+        assertEquals(6, com.barganhe.speech.Recorded.load(speech, folder).samples().length);
+    }
+
+    @Test
     void cheapTradesStillGetDiscount() {
         assertEquals(-1, HaggleRules.priceDiff(3, -5));
         assertEquals(0, HaggleRules.priceDiff(1, 5));

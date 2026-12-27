@@ -1,0 +1,126 @@
+package com.barganhe.speech;
+
+import com.barganhe.audio.Audio;
+import com.barganhe.haggle.Insults;
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.file.Files;
+import java.nio.file.InvalidPathException;
+import java.nio.file.Path;
+import java.text.Normalizer;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+
+/**
+ * Falas pré-prontas gravadas, um arquivo WAV por trecho com o nome da própria fala. Bordão regional e
+ * xingamento são trechos à parte, juntados na hora, para não gravar cada combinação.
+ */
+public final class Recorded {
+    /** Pasta dentro do .jar (src/main/resources). */
+    public static final String RESOURCES = "assets/barganhe/falas/";
+    private static final int MAX_NAME = 100;
+    private static final Map<String, String> FILES = files();
+
+    /** Trecho → nome do arquivo, na ordem de gravação. */
+    public static Map<String, String> files() {
+        Set<String> texts = new LinkedHashSet<>();
+        for (Lines.Situation situation : Lines.Situation.values()) texts.addAll(situation.variants);
+        texts.addAll(Lines.professionGreetings());
+        for (String prefix : Lines.PREFIXES) texts.add(prefix + "!");
+        texts.addAll(Insults.all());
+        Map<String, String> files = new LinkedHashMap<>();
+        Set<String> used = new HashSet<>();
+        for (String text : texts) {
+            String base = baseName(text), name = base;
+            for (int n = 2; !used.add(name.toLowerCase(Locale.ROOT)); n++) name = base + " " + n;
+            files.put(text, name + ".wav");
+        }
+        return files;
+    }
+
+    /** Sem pontuação que o Windows ou o .jar não aceitam. */
+    private static String baseName(String text) {
+        String name = Normalizer.normalize(text, Normalizer.Form.NFC)
+                .replaceAll("[^\\p{L}\\p{N} ,'-]+", " ").replaceAll(" +", " ").trim();
+        if (name.length() > MAX_NAME) name = name.substring(0, MAX_NAME).trim();
+        return name.isEmpty() ? "fala" : name;
+    }
+
+    /** Divide a fala nos trechos gravados (bordão, frase, xingamento); vazio se não for pré-pronta. */
+    public static List<String> parts(String speech) {
+        List<String> parts = new ArrayList<>();
+        String rest = speech;
+        for (String prefix : Lines.PREFIXES) {
+            if (!FILES.containsKey(rest) && rest.startsWith(prefix + "! ")) {
+                parts.add(prefix + "!");
+                rest = rest.substring(prefix.length() + 2);
+                break;
+            }
+        }
+        if (FILES.containsKey(rest)) {
+            parts.add(rest);
+            return parts;
+        }
+        for (String insult : Insults.all()) {
+            if (rest.endsWith(" " + insult)) {
+                String line = rest.substring(0, rest.length() - insult.length() - 1);
+                if (FILES.containsKey(line)) {
+                    parts.add(line);
+                    parts.add(insult);
+                    return parts;
+                }
+            }
+        }
+        return List.of();
+    }
+
+    /** @param folder pasta das gravações no computador, que vale mais que o .jar. Null se faltar trecho. */
+    public static Audio.Pcm load(String speech, Path folder) {
+        List<Audio.Pcm> clips = new ArrayList<>();
+        int length = 0, rate = 0;
+        for (String part : parts(speech)) {
+            byte[] data = read(FILES.get(part), folder);
+            if (data == null) return null;
+            Audio.Pcm clip;
+            try {
+                clip = Audio.decode(data, 24000);
+            } catch (RuntimeException e) {
+                return null; // arquivo estragado
+            }
+            if (rate == 0) rate = clip.rate();
+            short[] samples = Audio.resample(clip.samples(), clip.rate(), rate);
+            clips.add(new Audio.Pcm(samples, rate));
+            length += samples.length;
+        }
+        if (length == 0) return null;
+        short[] all = new short[length];
+        int at = 0;
+        for (Audio.Pcm clip : clips) {
+            System.arraycopy(clip.samples(), 0, all, at, clip.samples().length);
+            at += clip.samples().length;
+        }
+        return new Audio.Pcm(all, rate);
+    }
+
+    private static byte[] read(String name, Path folder) {
+        try {
+            Path file = folder == null ? null : folder.resolve(name);
+            if (file != null && Files.isRegularFile(file)) return Files.readAllBytes(file);
+        } catch (IOException | InvalidPathException e) {
+            // Tenta o .jar.
+        }
+        try (InputStream in = Recorded.class.getResourceAsStream("/" + RESOURCES + name)) {
+            return in == null ? null : in.readAllBytes();
+        } catch (IOException e) {
+            return null;
+        }
+    }
+
+    private Recorded() {}
+}

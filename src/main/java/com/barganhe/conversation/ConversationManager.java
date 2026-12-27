@@ -7,6 +7,7 @@ import com.barganhe.ai.GeminiBrain;
 import com.barganhe.ai.NegotiationBrain;
 import com.barganhe.haggle.Request;
 import com.barganhe.speech.Lines;
+import com.barganhe.speech.Recorded;
 import com.barganhe.speech.Subtitles;
 import com.barganhe.speech.VoiceCache;
 import com.barganhe.speech.Topic;
@@ -610,6 +611,12 @@ public final class ConversationManager {
     /** Fish Audio se configurado, com o Gemini de reserva quando falta chave ou o pedido falha. */
     private static CompletableFuture<Audio.Pcm> speak(ServerPlayer player, String text, String geminiVoice,
                                                       NegotiationBrain brain, boolean canned) {
+        // Fala gravada (na pasta de gravações ou no .jar): de graça e na hora, com a voz padrão de villager.
+        if (canned && (Config.offline() || "fish".equals(Config.voiceProvider())
+                && Config.FISH_VOICE.get().trim().equals(Config.FISH_VOICE.getDefault()))) {
+            Audio.Pcm recorded = Recorded.load(text, Recorder.folder());
+            if (recorded != null) return CompletableFuture.completedFuture(recorded);
+        }
         // Offline sem permissão para gerar: só toca o que já está guardado.
         boolean mayGenerate = !Config.offline() || Config.OFFLINE_MAKE_VOICE.get();
         Supplier<CompletableFuture<Audio.Pcm>> gemini = () -> cached(canned,
@@ -870,6 +877,21 @@ public final class ConversationManager {
                                 return 0;
                             }
                             submit(player, new NegotiationBrain.PlayerLine(null, StringArgumentType.getString(ctx, "texto")));
+                            return 1;
+                        })))
+                .then(Commands.literal("gravar")
+                        .requires(source -> source.hasPermission(2) || source.getPlayer() != null
+                                && source.getServer().isSingleplayerOwner(source.getPlayer().getGameProfile()))
+                        .executes(ctx -> {
+                            ServerPlayer player = ctx.getSource().getPlayerOrException();
+                            reply(player, Recorder.summary());
+                            reply(player, "Para começar, digite /barganhe gravar confirmar");
+                            return 1;
+                        })
+                        .then(Commands.literal("confirmar").executes(ctx -> {
+                            ServerPlayer player = ctx.getSource().getPlayerOrException();
+                            reply(player, "Gravando. Leva alguns minutos; pode continuar jogando.");
+                            Recorder.record(player.server, message -> reply(player, message));
                             return 1;
                         })))
                 .then(Commands.literal("diagnostico").executes(ctx -> {

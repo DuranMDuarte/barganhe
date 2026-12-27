@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.13.0] - 2026-12-27
+
+### Adicionado
+
+- `/barganhe gravar`: gera no Fish Audio todas as falas pré-prontas, um WAV por fala.
+- O mod toca essas gravações (da pasta `config/barganhe/gravacoes` ou de dentro do `.jar`).
+
 ## [0.12.0] - 2026-12-27
 
 ### Adicionado
