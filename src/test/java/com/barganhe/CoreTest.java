@@ -120,7 +120,7 @@ class CoreTest {
             assertTrue(name.matches("[\\p{L}\\p{N} ,'-]+\\.wav"), name);
         }
         String line = Lines.Situation.AMEACA_RECUSA.variants.get(0);
-        String curse = Insults.all().get(8);
+        String curse = "Vai tomar no cu!";
         String speech = "Uai! " + line + " " + curse;
         assertEquals(List.of("Uai!", line, curse), com.barganhe.speech.Recorded.parts(speech));
         assertTrue(com.barganhe.speech.Recorded.parts("Frase inventada pela IA.").isEmpty());
@@ -131,6 +131,55 @@ class CoreTest {
             java.nio.file.Files.write(folder.resolve(files.get(part)), Audio.toWav(new short[] {1, 2}, 24000));
         }
         assertEquals(6, com.barganhe.speech.Recorded.load(speech, folder).samples().length);
+    }
+
+    @Test
+    void questionsApologiesAndFlirtsHaveTheirOwnAnswers() {
+        var expected = java.util.Map.ofEntries(
+                java.util.Map.entry("por que você está me xingando", Topic.PORQUE_BRAVO),
+                java.util.Map.entry("tá nervoso?", Topic.PORQUE_BRAVO),
+                java.util.Map.entry("me desculpa, foi sem querer", Topic.DESCULPA),
+                java.util.Map.entry("você é gay?", Topic.ORIENTACAO),
+                java.util.Map.entry("oi, quer namorar comigo?", Topic.PAQUERA),
+                java.util.Map.entry("você é casado?", Topic.CASADO),
+                java.util.Map.entry("quantos anos você tem", Topic.IDADE),
+                java.util.Map.entry("conta uma piada", Topic.PIADA),
+                java.util.Map.entry("que nariz grande", Topic.NARIZ),
+                java.util.Map.entry("onde você mora", Topic.MORADIA),
+                java.util.Map.entry("me faz um desconto, camarada", Topic.PEDIDO_DESCONTO),
+                java.util.Map.entry("como vai", Topic.COMO_VAI));
+        expected.forEach((speech, topic) -> assertEquals(topic,
+                IntentClassifier.classify(speech, List.of(), false, false).topic(), speech));
+        for (Topic topic : Topic.values()) {
+            for (boolean angry : new boolean[] {false, true}) {
+                assertEquals(topic.isChat(), Lines.chat(topic, angry) != null, topic.name());
+            }
+        }
+    }
+
+    @Test
+    void linesAndCursesDoNotRepeatRightAway() {
+        var recent = new com.barganhe.speech.Recent();
+        var options = Lines.Situation.PIADA.variants;
+        var random = new java.util.Random(1);
+        String last = "";
+        for (int i = 0; i < 50; i++) {
+            String now = recent.pick(options, random);
+            assertTrue(!now.equals(last), now);
+            last = now;
+        }
+    }
+
+    @Test
+    void onlyNewOrChosenLinesAreRecordedAgain() {
+        String old = com.barganhe.speech.Recorded.files().get("Vai tomar no cu!");
+        assertTrue(com.barganhe.speech.Recorded.bundled(old));
+        String fresh = com.barganhe.speech.Recorded.files().get("Hmmm.");
+        assertTrue(!com.barganhe.speech.Recorded.bundled(fresh));
+        assertEquals(List.of("Vai tomar no cu!"),
+                List.copyOf(com.barganhe.speech.Recorded.matching("tomar no CU").keySet()));
+        assertEquals(2, com.barganhe.speech.Recorded.matching("tomar no cu; hmmmm").size());
+        assertTrue(com.barganhe.speech.Recorded.matching(" ; ").isEmpty());
     }
 
     @Test

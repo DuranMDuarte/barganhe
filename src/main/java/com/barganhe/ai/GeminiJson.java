@@ -49,7 +49,10 @@ public final class GeminiJson {
                 Nunca invente uma fala que não ouviu.
                 Em "pedido": FIADO se ele quer levar agora e pagar depois (ou está respondendo qual mercadoria
                 quer fiado); PAGAR se quer quitar o que deve; TCHAU se está se despedindo; senão NENHUM.
-                Em "assunto": o que melhor descreve a fala, para o jogo escolher uma resposta pronta.
+                Em "assunto": o que melhor descreve a fala, para o jogo escolher uma resposta pronta. Use DESCULPA para
+                pedido de desculpas, PORQUE_BRAVO quando ele pergunta por que você está xingando ou nervoso,
+                PAQUERA para cantadas, e os assuntos pessoais (ORIENTACAO, CASADO, IDADE, NARIZ, PIADA etc.)
+                para perguntas desse tipo.
                 Em "item": o número da troca que ele quer fiado, ou 0 se não disse qual. Quem decide se há
                 fiado é o jogo, não você.
                 %s
@@ -58,12 +61,12 @@ public final class GeminiJson {
                 """.formatted(c.profession(), c.personality(), String.join("; ", c.trades()), price, c.roundsLeft(),
                 c.robbed() ? " Você já foi assaltado hoje e não tem mais nada para entregar." : "",
                 Honor.prompt(c.honor(), c.creditEligible()),
-                c.lowHonor() ? "\nHonra muito baixa: trate o jogador com desprezo e xingue-o durante toda a conversa." : "",
+                c.lowHonor() ? "\nHonra muito baixa: trate o jogador com desprezo; xingue só de vez em quando (no máximo uma fala em cada três), sem repetir o mesmo palavrão." : "",
                 c.region() == null ? "" : c.region().prompt(), c.language(), jobless(c), c.weaponScript(),
                 c.cannedLines() ? """
                 Para economizar, o jogo tem falas prontas. Deixe "resposta" vazia quando a fala do jogador for
                 corriqueira: cumprimento, pedido simples de desconto, elogio curto, insistência, insulto, ameaça,
-                assalto, fiado, pagamento ou despedida. Escreva "resposta" só quando ele fizer uma pergunta,
+                assalto, fiado, pagamento, despedida, pedido de desculpas, cantada ou pergunta pessoal comum. Escreva "resposta" só quando ele fizer uma pergunta,
                 contar uma história ou der um argumento específico que mereça réplica.""" : "",
                 String.join("\n", c.history()));
     }

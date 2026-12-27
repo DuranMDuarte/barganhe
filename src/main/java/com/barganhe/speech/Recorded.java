@@ -1,6 +1,7 @@
 package com.barganhe.speech;
 
 import com.barganhe.audio.Audio;
+import com.barganhe.haggle.Charm;
 import com.barganhe.haggle.Insults;
 import java.io.IOException;
 import java.io.InputStream;
@@ -50,6 +51,26 @@ public final class Recorded {
                 .replaceAll("[^\\p{L}\\p{N} ,'-]+", " ").replaceAll(" +", " ").trim();
         if (name.length() > MAX_NAME) name = name.substring(0, MAX_NAME).trim();
         return name.isEmpty() ? "fala" : name;
+    }
+
+    /** O .jar já traz esta gravação? */
+    public static boolean bundled(String name) {
+        return Recorded.class.getResource("/" + RESOURCES + name) != null;
+    }
+
+    /**
+     * Falas que contêm algum dos trechos (separados por ";"), sem ligar para acentos, maiúsculas e pontuação.
+     */
+    public static Map<String, String> matching(String query) {
+        Map<String, String> found = new LinkedHashMap<>();
+        for (String wanted : query.split(";")) {
+            String part = Charm.normalize(wanted);
+            if (part.isEmpty()) continue;
+            files().forEach((text, name) -> {
+                if (Charm.normalize(text).contains(part)) found.put(text, name);
+            });
+        }
+        return found;
     }
 
     /** Divide a fala nos trechos gravados (bordão, frase, xingamento); vazio se não for pré-pronta. */

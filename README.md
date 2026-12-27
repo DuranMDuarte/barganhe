@@ -123,10 +123,14 @@ Atrasar custa 15 de honra, uma vez, cobrada quando você passa perto ou conversa
 ### Gravar as falas com a voz de villager
 
 1. Coloque a chave do Fish Audio no menu (tecla K, aba Voz).
-2. `/barganhe gravar` mostra quantas falas faltam e o custo; `/barganhe gravar confirmar` grava.
-3. Os arquivos ficam em `config/barganhe/gravacoes`, com o nome da fala, e já são usados no jogo.
-4. O mod já traz as falas gravadas em `src/main/resources/assets/barganhe/falas/`. Para trocar ou acrescentar,
-   coloque os arquivos novos nessa pasta e compile.
+2. `/barganhe gravar` mostra quantas falas novas faltam (as que já vêm no `.jar` não contam) e o custo;
+   `/barganhe gravar confirmar` grava.
+3. `/barganhe regravar <trecho>` mostra as falas que contêm o trecho; `/barganhe regravar confirmar <trecho>`
+   grava de novo só essas. Vários trechos podem ser separados por `;`.
+4. Os arquivos ficam em `config/barganhe/gravacoes`, com o nome da fala, valem mais que os do `.jar` e já são
+   usados no jogo. Para irem dentro do mod, coloque-os em `src/main/resources/assets/barganhe/falas/` e compile.
+
+Fechar a tela de trocas não encerra a conversa; para encerrar, use Shift + clique direito, diga tchau ou se afaste.
 
 ### Falas prontas
 

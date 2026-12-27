@@ -57,6 +57,39 @@ public final class IntentClassifier {
     private static final Pattern PRICE = words("quanto custa", "quanto e", "qual o preco", "quanto que e",
             "quanto ta", "quanto sai");
 
+    private static final Pattern SORRY = words("desculpa", "desculpe", "desculpas", "foi mal", "perdao",
+            "me perdoa", "me perdoe", "sinto muito", "nao foi por querer", "nao foi minha intencao");
+    private static final Pattern WHY_ANGRY = Pattern.compile("\\b(por ?que|pq|pra que)\\b.*\\b(xing\\w*|nervos[oa]"
+            + "|brav[oa]|irritad[oa]|put[oa]|raiva|estressad[oa]|gross[oa]|grosseria|mal educad[oa])\\b"
+            + "|\\b(para de (me )?xingar|que bicho te mordeu|o que (foi que )?eu (te )?fiz|(voce )?(ta|esta) "
+            + "(tao )?(nervos[oa]|brav[oa]|irritad[oa]|estressad[oa]|com raiva))\\b");
+
+    /** Perguntas e cantadas que têm resposta própria. A ordem resolve quando cabem duas. */
+    private static final Object[][] CHAT = {
+            {Topic.ORIENTACAO, words("gay", "viado", "bicha", "lesbica", "bissexual", "hetero", "gosta de homem",
+                    "gosta de mulher")},
+            {Topic.PAQUERA, words("gostoso", "gostosa", "te amo", "amo voce", "casa comigo", "casar comigo",
+                    "namora comigo", "namorar comigo", "quer namorar", "um beijo", "beijinho", "sair comigo",
+                    "fica comigo", "ficar comigo", "apaixonado por voce", "apaixonada por voce", "meu crush",
+                    "que gato voce", "coisa linda", "solteiro", "solteira")},
+            {Topic.CASADO, words("casado", "casada", "tem esposa", "tem marido", "tem namorada", "tem namorado",
+                    "tem filhos", "voce tem familia")},
+            {Topic.IDADE, words("quantos anos", "sua idade", "que idade")},
+            {Topic.NARIZ, words("nariz", "narigao")},
+            {Topic.BRACOS, words("bracos cruzados", "braco cruzado", "descruza", "seus bracos")},
+            {Topic.ROBO, words("robo", "inteligencia artificial", "voce e uma ia", "voce e real",
+                    "voce e de verdade", "npc", "programado")},
+            {Topic.PIADA, words("piada", "me faz rir", "algo engracado")},
+            {Topic.ESMERALDA, words("por que esmeralda", "porque esmeralda", "gosta de esmeralda",
+                    "tanta esmeralda", "serve esmeralda")},
+            {Topic.MEDO, words("tem medo", "medo de que", "zumbi", "zumbis", "creeper", "creepers", "saqueador")},
+            {Topic.GOLEM, words("golem")},
+            {Topic.FUTEBOL, words("futebol", "que time", "qual time", "torce para", "torce pra")},
+            {Topic.POLITICA, words("politica", "eleicao", "presidente", "em quem voce vota")},
+            {Topic.COMIDA, words("comida favorita", "gosta de comer", "o que voce come", "voce come")},
+            {Topic.SONHO, words("seu sonho", "voce sonha", "quer ser quando")},
+            {Topic.MORADIA, words("onde voce mora", "onde mora", "sua casa")}};
+
     /** Mercadoria em português e o trecho do nome interno que ela procura. */
     private static final String[][] ITEMS = {
             {"pao", "bread"}, {"torta", "pumpkin_pie"}, {"biscoito", "cookie"}, {"maca", "apple"}, {"bolo", "cake"},
@@ -94,6 +127,8 @@ public final class IntentClassifier {
         if (has(CREDIT, text) || askedWhichItem && item > 0) {
             return new Intent(Mood.NEUTRO, Request.FIADO, item, Topic.NENHUM);
         }
+        if (has(WHY_ANGRY, text)) return intent(Mood.NEUTRO, Topic.PORQUE_BRAVO);
+        if (has(SORRY, text) && !has(DISCOUNT, text)) return intent(Mood.NEUTRO, Topic.DESCULPA);
         if (has(INSULT, text)) return intent(Mood.OFENDIDO, Topic.NENHUM);
         if (has(BYE, text)) return new Intent(Mood.NEUTRO, Request.TCHAU, 0, Topic.NENHUM);
         if (repeated) return intent(Mood.NEUTRO, Topic.REPETIDO);
@@ -101,6 +136,9 @@ public final class IntentClassifier {
         if (has(BULK, text)) return intent(Mood.CONVENCIDO, Topic.COMPRA_GRANDE);
         if (has(STORY, text)) return intent(Mood.AGRADADO, Topic.HISTORIA);
         if (has(DISCOUNT, text)) return intent(Mood.AGRADADO, Topic.PEDIDO_DESCONTO);
+        for (Object[] chat : CHAT) {
+            if (has((Pattern) chat[1], text)) return intent(Mood.NEUTRO, (Topic) chat[0]);
+        }
         if (has(EXPENSIVE, text)) return intent(Mood.NEUTRO, Topic.RECLAMACAO);
         if (has(STOCK, text)) return intent(Mood.NEUTRO, Topic.ESTOQUE);
         if (has(PRICE, text)) return intent(Mood.NEUTRO, Topic.PRECO);

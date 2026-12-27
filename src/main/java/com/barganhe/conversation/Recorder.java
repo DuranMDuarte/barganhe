@@ -9,8 +9,10 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Consumer;
@@ -27,19 +29,47 @@ final class Recorder {
 
     private static Map<String, String> missing() {
         Map<String, String> missing = new LinkedHashMap<>(Recorded.files());
-        missing.values().removeIf(name -> Files.isRegularFile(folder().resolve(name)));
+        missing.values().removeIf(name -> Recorded.bundled(name) || Files.isRegularFile(folder().resolve(name)));
         return missing;
     }
 
     /** O que falta gravar e quanto custa (1 crédito por byte de texto). */
     static String summary() {
         Map<String, String> missing = missing();
-        int credits = missing.keySet().stream().mapToInt(t -> t.getBytes(StandardCharsets.UTF_8).length).sum();
-        return missing.size() + " de " + Recorded.files().size() + " falas por gravar, cerca de " + credits
+        return missing.size() + " de " + Recorded.files().size() + " falas por gravar, cerca de " + credits(missing)
                 + " créditos do Fish Audio. Pasta: " + folder().toAbsolutePath();
     }
 
+    private static int credits(Map<String, String> lines) {
+        return lines.keySet().stream().mapToInt(t -> t.getBytes(StandardCharsets.UTF_8).length).sum();
+    }
+
+    /** O que o /barganhe regravar vai refazer, antes de gastar créditos. */
+    static List<String> preview(String query) {
+        Map<String, String> found = Recorded.matching(query);
+        if (found.isEmpty()) return List.of("Nenhuma fala tem esse trecho.");
+        List<String> out = new ArrayList<>();
+        out.add(found.size() + " falas, cerca de " + credits(found) + " créditos do Fish Audio:");
+        found.keySet().stream().limit(10).forEach(text -> out.add("- " + text));
+        if (found.size() > 10) out.add("... e mais " + (found.size() - 10) + ".");
+        out.add("Para regravar, digite /barganhe regravar confirmar " + query);
+        return out;
+    }
+
+    static void redo(MinecraftServer server, String query, Consumer<String> report) {
+        Map<String, String> found = Recorded.matching(query);
+        if (found.isEmpty()) {
+            report.accept("Nenhuma fala tem esse trecho.");
+            return;
+        }
+        run(server, found, report);
+    }
+
     static void record(MinecraftServer server, Consumer<String> report) {
+        run(server, missing(), report);
+    }
+
+    private static void run(MinecraftServer server, Map<String, String> lines, Consumer<String> report) {
         String key = Config.fishApiKey();
         if (key.isEmpty()) {
             report.accept("Falta a chave do Fish Audio. Coloque no menu (tecla K), aba Voz.");
@@ -50,14 +80,14 @@ final class Recorder {
             return;
         }
         FishAudio fish = new FishAudio(key, Config.FISH_MODEL.get(), Config.FISH_VOICE.getDefault(), "pt", "normal");
-        Map<String, String> missing = missing();
         Path folder = folder();
+        report.accept("Gravando " + lines.size() + " falas; pode continuar jogando.");
         Thread thread = new Thread(() -> {
             int done = 0;
             String result;
             try {
                 Files.createDirectories(folder);
-                for (Map.Entry<String, String> line : missing.entrySet()) {
+                for (Map.Entry<String, String> line : lines.entrySet()) {
                     if (!server.isRunning()) return;
                     Audio.Pcm pcm = trim(speak(fish, line.getKey()));
                     // Arquivo temporário: uma gravação interrompida não fica pela metade.
@@ -65,7 +95,7 @@ final class Recorder {
                     Files.write(temp, Audio.toWav(pcm.samples(), pcm.rate()));
                     Files.move(temp, folder.resolve(line.getValue()), StandardCopyOption.REPLACE_EXISTING);
                     if (++done % 25 == 0) {
-                        String progress = "Gravadas " + done + " de " + missing.size() + "...";
+                        String progress = "Gravadas " + done + " de " + lines.size() + "...";
                         server.execute(() -> report.accept(progress));
                     }
                 }
@@ -74,7 +104,7 @@ final class Recorder {
                 Barganhe.LOG.warn("Falha ao gravar as falas", e);
                 Throwable cause = e.getCause() != null ? e.getCause() : e;
                 result = "Parei depois de " + done + " falas: " + cause.getMessage()
-                        + ". Rode o comando de novo para continuar de onde parou.";
+                        + ". Rode o comando de novo para terminar.";
             } finally {
                 RUNNING.set(false);
             }

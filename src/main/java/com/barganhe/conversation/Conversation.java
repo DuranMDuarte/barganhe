@@ -16,11 +16,23 @@ final class Conversation {
     boolean playerSpoke;
     /** Quando o villager puxa assunto se o jogador seguir calado (0 = não vai puxar). */
     long promptAt;
-    /** Aberta pela tela de trocas: fecha junto com ela. */
-    boolean fromTrade;
+    /** Falas desde o último xingamento; começa liberado. */
+    int sinceSwear = 2;
+    /** Quando termina o "hmmm" que está tocando. */
+    long humUntil;
 
     Conversation(Villager villager) {
         this.villager = villager;
+    }
+
+    /** Honra baixa xinga no máximo uma em cada três falas. @param roll sorteio de 0 a 99 */
+    boolean maySwear(int roll) {
+        if (sinceSwear >= 2 && roll < 60) {
+            sinceSwear = 0;
+            return true;
+        }
+        sinceSwear++;
+        return false;
     }
 
     void remember(String line) {

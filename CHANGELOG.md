@@ -1,5 +1,24 @@
 # Changelog
 
+## [0.15.0] - 2026-12-27
+
+### Adicionado
+
+- Respostas prontas para "por que está xingando/nervoso?", pedidos de desculpas, cantadas e perguntas
+  pessoais (se é gay, casado, idade, nariz, piada, esmeraldas, medo, golem, onde mora e outras).
+- "Hmmm" enquanto o villager pensa na resposta da IA.
+- `/barganhe regravar <trecho>`: mostra e, com `confirmar`, grava de novo só as falas escolhidas.
+- Mais xingamentos e falas irritadas.
+
+### Mudado
+
+- Honra baixa xinga no máximo uma em cada três falas, e falas e xingamentos não se repetem em seguida.
+- Fechar a tela de trocas não encerra mais a conversa.
+
+### Corrigido
+
+- `/barganhe gravar` não cobra de novo as falas que já vêm no `.jar`.
+
 ## [0.14.0] - 2026-12-27
 
 ### Adicionado

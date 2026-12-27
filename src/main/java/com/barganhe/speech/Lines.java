@@ -4,6 +4,7 @@ import com.barganhe.region.RegionalDialect;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Falas prontas para momentos previsíveis. A IA não precisa escrevê-las e o áudio de cada
@@ -74,12 +75,24 @@ public final class Lines {
         OI("Ei!", "Oi!", "E aí?", "Opa!", "Olá!"),
         OI_SECO("Hum.", "O que foi?", "Fala."),
         OI_BRAVO("Que merda você quer?", "Ah, não, esse filho da puta.", "Fala logo, porra.",
-                "Vai se foder. O que é?"),
+                "Vai se foder. O que é?",
+                "Lá vem a praga.",
+                "Não tinha ninguém melhor para aparecer?",
+                "Desembucha, que meu dia estava bom.",
+                "Ih, o encosto voltou."),
         XINGA_AGRESSAO("Ai! Vai se foder!", "Tá maluco, porra?!", "Filho da puta, isso dói!",
-                "Vai tomar no cu!", "Seu desgraçado, sai de perto de mim!"),
+                "Vai tomar no cu!", "Seu desgraçado, sai de perto de mim!",
+                "Ai, meu nariz, seu animal!",
+                "Bateu por quê, infeliz?",
+                "Cacete, que ódio!",
+                "Encosta de novo pra você ver!",
+                "Para com isso, seu doido!"),
         VENDA("Negócio fechado! Volte sempre.", "Boa compra! Até a próxima.", "Feito. Faça bom proveito.",
                 "Obrigado pela preferência!", "Fechado! Cuide bem disso."),
-        VENDA_BRAVO("Pegou? Então some, porra.", "Tá pago. Agora vai à merda.", "Leva essa merda e não volta."),
+        VENDA_BRAVO("Pegou? Então some, porra.", "Tá pago. Agora vai à merda.", "Leva essa merda e não volta.",
+                "Pronto, agora some da minha frente.",
+                "Levou? Já vai tarde.",
+                "Toma e não me aparece tão cedo."),
         DISFARCE_OK("Bah, por que não disse antes? Conterrâneo tem preço de conterrâneo!",
                 "Tchê, é dos nossos! Chega mais, piá.",
                 "Capaz! Um gaúcho por aqui? Então a conversa é outra."),
@@ -282,6 +295,105 @@ public final class Lines {
                 "Cadê o meu pagamento? O prazo já passou.",
                 "Sem desconto para caloteiro. Pague o que deve.",
                 "Eu confiei em você. Pague o atrasado."),
+        PENSANDO("Hmmm.",
+                "Hmmmm...",
+                "Huuum..."),
+        DESCULPA("Que isso, está tudo certo.",
+                "Sem problema. Já passou.",
+                "Desculpas aceitas. Vamos em frente.",
+                "Gente que pede desculpa eu respeito.",
+                "Tudo bem. Todo mundo tem um dia ruim."),
+        DESCULPA_BRAVO("Desculpa não conserta o que você fez.",
+                "Hum. Vou pensar se acredito.",
+                "Agora pede desculpa, né?",
+                "Está bem. Mas estou de olho em você.",
+                "Desculpa é fácil. Quero ver melhorar.",
+                "Aceito, mas não esqueço tão cedo."),
+        PORQUE_BRAVO("Porque sua fama chegou antes de você.",
+                "Ainda pergunta? Lembra do que você aprontou?",
+                "Porque você não é flor que se cheire.",
+                "Toda a vila sabe o que você andou fazendo.",
+                "Faça coisa boa por aqui e eu mudo o tom.",
+                "Porque confiança se perde rápido e volta devagar.",
+                "Depois do que você fez, queria um abraço?"),
+        PORQUE_CALMO("Bravo, eu? Estou na paz.",
+                "Não estou nervoso, não. É o meu jeito.",
+                "Que nada. Hoje acordei bem.",
+                "Nervoso fico quando vejo creeper.",
+                "Impressão sua. Está tudo tranquilo."),
+        PAQUERA("Ih, assim eu fico vermelho até o nariz.",
+                "Sou um villager sério. Mas pode continuar.",
+                "Meu coração já é das esmeraldas.",
+                "Que ousadia! Nem me pagou um bolo ainda.",
+                "Calma lá, a gente mal se conhece.",
+                "Namorar? Minha mãe quer me apresentar primeiro.",
+                "Você diz isso para todo villager, confessa.",
+                "Fico lisonjeado. O golem está com ciúmes."),
+        PAQUERA_BRAVO("Depois de tudo que você fez? Nem vem.",
+                "Guarde o charme. Comigo não cola.",
+                "Prefiro namorar um zumbi.",
+                "Sai para lá com esse papo."),
+        ORIENTACAO("Disso cuido eu. Na vila, cada um ama quem quiser.",
+                "Amor é amor, vizinho. Mas minha vida é particular.",
+                "Curioso, hein? Gosto de quem me trata bem.",
+                "Isso não é ofensa nem da sua conta.",
+                "Meu coração é reservado. Próxima pergunta."),
+        CASADO("Solteiro. Meu nariz assusta os pretendentes.",
+                "Casado com o serviço, dizem.",
+                "Filhos? Só se aparecer cama e pão sobrando.",
+                "Isso é história longa e envolve um pão."),
+        IDADE("Idade eu não conto. Conto dias de jogo.",
+                "Velho o bastante para lembrar da primeira esmeralda.",
+                "Nasci ontem? Às vezes parece.",
+                "Mais velho que aquele poço ali."),
+        NARIZ("Meu nariz é um charme de família.",
+                "É para sentir cheiro de encrenca de longe.",
+                "Grande? Proporcional à sabedoria.",
+                "Cuidado com o que fala do meu nariz."),
+        BRACOS("Braço cruzado é elegância.",
+                "Se eu descruzar, a vila se assusta.",
+                "É assim que um villager pensa melhor.",
+                "Nunca perguntei. Nasci assim."),
+        ROBO("Robô? Eu sou de carne, osso e nariz.",
+                "Sou tão real quanto a sua picareta.",
+                "Que conversa estranha. Hmm é coisa de gente.",
+                "Se eu fosse programado, saberia contar piada."),
+        PIADA("Por que o creeper não faz amigos? Ele explode de ciúmes.",
+                "O esqueleto não briga com ninguém. Falta estômago.",
+                "Por que o enderman some? Não gosta que encarem.",
+                "O que o zumbi disse? Nada que se entenda."),
+        ESMERALDA("Esmeralda brilha, não apodrece e cabe no bolso.",
+                "Porque pão vence e esmeralda não.",
+                "Sem esmeralda a vila para. É tradição.",
+                "Verde é a cor da felicidade, ora."),
+        MEDO("Zumbi de noite, admito que dá um frio.",
+                "Creeper. Aquele silêncio me arrepia.",
+                "Saqueador com estandarte é o pior.",
+                "Medo? Só quando a tocha apaga."),
+        GOLEM("O golem é nosso guardião. Não mexa com ele.",
+                "Aquele grandão já me deu uma flor.",
+                "Com o golem por perto, durmo tranquilo.",
+                "Ele fala pouco e bate muito."),
+        FUTEBOL("Torço para o time que não perde esmeralda.",
+                "Aqui a gente só joga bola de neve.",
+                "Futebol? Meus braços cruzados não ajudam.",
+                "Sou da Vila Esmeralda, claro."),
+        POLITICA("Política eu não discuto, dá briga na vila.",
+                "Aqui quem manda é o sino.",
+                "Se o golem se candidatar, a gente conversa.",
+                "Melhor mudar de assunto, vizinho."),
+        COMIDA("Pão quentinho ganha de qualquer coisa.",
+                "Gosto de cenoura, batata e beterraba.",
+                "Bolo, mas só em dia de festa.",
+                "Comida crua não é comigo."),
+        SONHO("Sonho com uma casa sem goteira.",
+                "Queria ver o mar um dia.",
+                "Meu sonho é uma noite sem zumbi.",
+                "Juntar um bloco inteiro de esmeralda."),
+        MORADIA("Moro ali, na casa que ainda tem porta.",
+                "Por aqui mesmo, perto do sino.",
+                "Minha cama é meu reino.",
+                "Não dou endereço para qualquer um."),
         DESPEDIDA("Até mais. Volte sempre.",
                 "Vai com calma por aí.",
                 "Falou! Até a próxima.",
@@ -325,13 +437,24 @@ public final class Lines {
         return pick(Situation.SAUDACAO, region, random);
     }
 
+    /** A resposta pronta para o papo, ou null se o assunto não for papo. Nenhuma fala de venda: serve a todos. */
+    public static Situation chat(Topic topic, boolean angry) {
+        if (!topic.isChat()) return null;
+        return switch (topic) {
+            case DESCULPA -> angry ? Situation.DESCULPA_BRAVO : Situation.DESCULPA;
+            case PORQUE_BRAVO -> angry ? Situation.PORQUE_BRAVO : Situation.PORQUE_CALMO;
+            case PAQUERA -> angry ? Situation.PAQUERA_BRAVO : Situation.PAQUERA;
+            default -> Situation.valueOf(topic.name());
+        };
+    }
+
     /** Desempregados e bobos não vendem nada. */
     public static boolean isJobless(String profession) {
         return profession.equals("none") || profession.equals("nitwit");
     }
 
     public static String pick(Situation situation, RegionalDialect.Region region, Random random) {
-        String line = situation.variants.get(random.nextInt(situation.variants.size()));
+        String line = RECENT.computeIfAbsent(situation, s -> new Recent()).pick(situation.variants, random);
         String prefix = region == null ? "" : switch (region) {
             case JUNGLE -> "Égua";
             case DESERT -> "Oxente";
@@ -342,6 +465,8 @@ public final class Lines {
         };
         return prefix.isEmpty() || random.nextBoolean() ? line : prefix + "! " + line;
     }
+
+    private static final Map<Situation, Recent> RECENT = new ConcurrentHashMap<>();
 
     private Lines() {}
 }

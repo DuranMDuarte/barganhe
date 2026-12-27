@@ -173,10 +173,10 @@ public final class ConversationManager {
             end(player, "Conversa encerrada.");
             return;
         }
-        start(player, villager, false);
+        start(player, villager);
     }
 
-    private static void start(ServerPlayer player, Villager villager, boolean fromTrade) {
+    private static void start(ServerPlayer player, Villager villager) {
         if (villager.isBaby() || villager.isSleeping() || GolemAlarm.isFleeing(villager)) {
             tell(player, "Este villager não pode conversar agora.");
             return;
@@ -186,9 +186,7 @@ public final class ConversationManager {
             return;
         }
         BarganheVoicePlugin.reset(player.getUUID());
-        Conversation started = new Conversation(villager);
-        started.fromTrade = fromTrade;
-        ACTIVE.put(player.getUUID(), started);
+        ACTIVE.put(player.getUUID(), new Conversation(villager));
         status(player, "Conversa iniciada");
         tell(player, "Conversando com o " + name(villager) + ". Fale no microfone do chat de voz. "
                 + "Shift + clique direito de novo para encerrar.");
@@ -229,6 +227,7 @@ public final class ConversationManager {
         Lines.Situation hello = rude(player, villager) ? Lines.Situation.OI_BRAVO
                 : cold ? Lines.Situation.OI_SECO : Lines.Situation.OI;
         String speech = Lines.pick(hello, null, new java.util.Random());
+        if (hello == Lines.Situation.OI_BRAVO) conversation.sinceSwear = 0;
         conversation.remember("Villager: " + speech);
         conversation.promptAt = System.currentTimeMillis() + 2_000 + PROMPT_MILLIS;
         say(player, conversation, speech, true, brain(), Kind.SAUDACAO);
@@ -253,7 +252,9 @@ public final class ConversationManager {
             speech = random.nextBoolean() ? Lines.greeting(professionId(villager), region, random)
                     : line(villager, Lines.Situation.ASSUNTO);
         }
-        if (rude(player, villager)) speech = Insults.curse(speech);
+        if (rude(player, villager) && conversation.maySwear(player.getRandom().nextInt(100))) {
+            speech = Insults.curse(speech);
+        }
         conversation.remember("Villager: " + speech);
         conversation.lastActivity = System.currentTimeMillis();
         say(player, conversation, speech, true, brain(), Kind.ASSUNTO);
@@ -275,6 +276,7 @@ public final class ConversationManager {
         conversation.thinking = true;
         conversation.turn++;
         SpeechBubbles.thinking(conversation.villager);
+        if (!Config.offline()) hum(conversation);
         conversation.lastActivity = System.currentTimeMillis();
 
         Villager villager = conversation.villager;
@@ -331,6 +333,25 @@ public final class ConversationManager {
         }));
     }
 
+    /** "Hmmm" enquanto a IA pensa. Gravado com a voz padrão; com outra voz, o murmúrio do próprio jogo. */
+    private static void hum(Conversation conversation) {
+        Villager villager = conversation.villager;
+        if (!Config.VOICE_REPLY.get() || "nenhum".equals(Config.voiceProvider())) return;
+        Audio.Pcm pcm = null;
+        if (defaultVoice()) {
+            pcm = Recorded.load(line(villager, Lines.Situation.PENSANDO, null), Recorder.folder());
+            if (pcm == null) pcm = Recorded.load("Hum.", Recorder.folder());
+        }
+        long duration = pcm == null ? 0 : BarganheVoicePlugin.play(villager, pcm);
+        if (duration == 0) villager.playSound(SoundEvents.VILLAGER_AMBIENT, 0.6f, villager.getVoicePitch());
+        conversation.humUntil = System.currentTimeMillis() + duration;
+    }
+
+    private static boolean defaultVoice() {
+        return "fish".equals(Config.voiceProvider())
+                && Config.FISH_VOICE.get().trim().equals(Config.FISH_VOICE.getDefault());
+    }
+
     private static void answer(ServerPlayer player, Conversation conversation, NegotiationBrain.PlayerLine line,
                                NegotiationBrain.Reply reply, NegotiationBrain brain,
                                Weapon weapon, int robberyRoll, boolean canGive) {
@@ -367,6 +388,13 @@ public final class ConversationManager {
             reply = new NegotiationBrain.Reply(reply.heard(), reply.speech(), mood, reply.request(), reply.item(),
                     reply.topic());
         }
+        // Desculpa, cantada e perguntas pessoais não mexem no preço.
+        boolean chatting = reply.topic().isChat() && reply.request() == Request.NENHUM && disguise == null
+                && (reply.mood() == Mood.AGRADADO || reply.mood() == Mood.CONVENCIDO || reply.mood() == Mood.NEUTRO);
+        if (chatting) {
+            reply = new NegotiationBrain.Reply(reply.heard(), reply.speech(), Mood.NEUTRO, reply.request(),
+                    reply.item(), reply.topic());
+        }
         RegionalDialect.Region region = region(villager, player);
         boolean lowHonor = Config.HONOR_ENABLED.get() && (Honor.isLow(honor) || HonorHostility.isHostile(player));
         boolean intimidation = reply.mood() == Mood.AMEACADO || reply.mood() == Mood.ASSALTO;
@@ -397,7 +425,10 @@ public final class ConversationManager {
 
         // Fiado, ameaça e despedida têm resultado decidido pelo jogo: a fala pronta nunca o contradiz.
         Lines.Situation situation = null;
-        if (jobless) {
+        boolean upset = angry || lowHonor || hasGrudge(player, villager);
+        if (chatting && (reply.speech().isBlank() || reply.topic() == Topic.PORQUE_BRAVO && Config.CANNED_LINES.get())) {
+            situation = Lines.chat(reply.topic(), upset);
+        } else if (jobless) {
             if (reply.speech().isBlank() || Config.CANNED_LINES.get() && intimidation) {
                 situation = joblessSituation(reply);
             }
@@ -410,8 +441,15 @@ public final class ConversationManager {
 
         boolean canned = situation != null;
         String speech = canned ? line(villager, situation) : reply.speech();
-        if (Config.SWEARING.get() && (angry || reply.mood() == Mood.ASSALTO)) speech = Insults.curse(speech);
-        else if (reply.mood() == Mood.OFENDIDO || lowHonor) speech = Insults.ensure(speech, region);
+        // Assalto e insulto sempre têm troco; só a honra baixa xinga de vez em quando.
+        if (Config.SWEARING.get() && (reply.mood() == Mood.ASSALTO || angry && reply.mood() == Mood.OFENDIDO)) {
+            speech = Insults.curse(speech);
+            conversation.sinceSwear = 0;
+        } else if (reply.mood() == Mood.OFENDIDO) {
+            speech = Insults.ensure(speech, region);
+        } else if ((angry || lowHonor) && !chatting && conversation.maySwear(player.getRandom().nextInt(100))) {
+            speech = angry ? Insults.curse(speech) : Insults.ensure(speech, region);
+        }
         conversation.remember("Jogador: " + heard);
         conversation.remember("Villager: " + speech);
 
@@ -507,6 +545,10 @@ public final class ConversationManager {
         };
     }
 
+    private static String line(Villager villager, Lines.Situation situation, RegionalDialect.Region region) {
+        return Lines.pick(situation, region, new java.util.Random());
+    }
+
     private static String line(Villager villager, Lines.Situation situation) {
         return Lines.pick(situation, region(villager), new java.util.Random());
     }
@@ -529,7 +571,10 @@ public final class ConversationManager {
             conversation.deafUntil = System.currentTimeMillis() + 4_000; // enquanto a voz fica pronta
             SpeechBubbles.thinking(villager);
         }
-        speak(player, speech, Personality.voice(villager.getUUID()), brain, canned).whenComplete((pcm, error) -> {
+        // A resposta espera o "hmmm" terminar, para as duas vozes não se atropelarem.
+        long wait = kind == Kind.RESPOSTA ? Math.max(0, conversation.humUntil - System.currentTimeMillis()) : 0;
+        speak(player, speech, Personality.voice(villager.getUUID()), brain, canned)
+                .whenCompleteAsync((pcm, error) -> {
             if (error != null) Barganhe.LOG.warn("Falha na voz do villager: {}", error.getMessage());
             player.server.execute(() -> {
                 // O "oi" e o assunto são descartados se o jogador começou a falar antes de ficarem prontos.
@@ -554,7 +599,7 @@ public final class ConversationManager {
                     conversation.deafUntil = System.currentTimeMillis() + (duration == 0 ? 0 : duration + 600);
                 }
             });
-        });
+        }, CompletableFuture.delayedExecutor(wait, java.util.concurrent.TimeUnit.MILLISECONDS));
     }
 
     /** A fala escrita no chat, com a origem (IA ou pré-pronta) se a opção estiver ligada. */
@@ -716,7 +761,7 @@ public final class ConversationManager {
             if (Config.TALK_ON_TRADE.get() && (current == null || current.villager != villager)
                     && !HonorHostility.isHostile(player) && (Config.offline() || !Config.apiKey().isEmpty())) {
                 if (current != null) drop(player.getUUID());
-                start(player, villager, true);
+                start(player, villager);
             }
         }
     }
@@ -726,11 +771,8 @@ public final class ConversationManager {
         if (!(event.getContainer() instanceof MerchantMenu) || !(event.getEntity() instanceof ServerPlayer player)) return;
         Trading trading = TRADING.remove(player.getUUID());
         if (trading == null) return;
+        // A conversa continua depois de fechar as trocas.
         OtherCoins.remove(trading.villager);
-        Conversation conversation = ACTIVE.get(player.getUUID());
-        if (conversation != null && conversation.villager == trading.villager && conversation.fromTrade) {
-            end(player, "Conversa encerrada.");
-        }
     }
 
     /** Troca feita: uma frase pronta e a conversa se fecha. */
@@ -890,8 +932,23 @@ public final class ConversationManager {
                         })
                         .then(Commands.literal("confirmar").executes(ctx -> {
                             ServerPlayer player = ctx.getSource().getPlayerOrException();
-                            reply(player, "Gravando. Leva alguns minutos; pode continuar jogando.");
                             Recorder.record(player.server, message -> reply(player, message));
+                            return 1;
+                        })))
+                .then(Commands.literal("regravar")
+                        .requires(source -> source.hasPermission(2) || source.getPlayer() != null
+                                && source.getServer().isSingleplayerOwner(source.getPlayer().getGameProfile()))
+                        .then(Commands.literal("confirmar")
+                                .then(Commands.argument("trecho", StringArgumentType.greedyString()).executes(ctx -> {
+                                    ServerPlayer player = ctx.getSource().getPlayerOrException();
+                                    Recorder.redo(player.server, StringArgumentType.getString(ctx, "trecho"),
+                                            message -> reply(player, message));
+                                    return 1;
+                                })))
+                        .then(Commands.argument("trecho", StringArgumentType.greedyString()).executes(ctx -> {
+                            ServerPlayer player = ctx.getSource().getPlayerOrException();
+                            Recorder.preview(StringArgumentType.getString(ctx, "trecho"))
+                                    .forEach(message -> reply(player, message));
                             return 1;
                         })))
                 .then(Commands.literal("diagnostico").executes(ctx -> {

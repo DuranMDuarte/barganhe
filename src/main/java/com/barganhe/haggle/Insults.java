@@ -1,6 +1,7 @@
 package com.barganhe.haggle;
 
 import com.barganhe.region.RegionalDialect;
+import com.barganhe.speech.Recent;
 import java.text.Normalizer;
 import java.util.ArrayList;
 import java.util.List;
@@ -12,7 +13,13 @@ import java.util.regex.Pattern;
 public final class Insults {
     private static final List<String> GENERIC = List.of(
             "Seu boca-aberta!", "Seu folgado!", "Seu sem-vergonha!", "Some daqui, seu pé-rapado!",
-            "Você é um baita de um cafajeste!", "Seu pilantra!", "Não enche, seu trouxa!");
+            "Você é um baita de um cafajeste!", "Seu pilantra!", "Não enche, seu trouxa!",
+                "Seu cabeça de bagre!",
+                "Ô criatura sem noção!",
+                "Você não presta, viu?",
+                "Seu mão-leve!",
+                "Que sujeitinho, hein?",
+                "Vai caçar o que fazer!");
 
     private static final List<String> MARKERS = List.of(
             "idiota", "imbecil", "burro", "burra", "otario", "otaria", "bosta", "merda", "droga",
@@ -32,14 +39,25 @@ public final class Insults {
 
     private static final List<String> CURSES = List.of(
             "Vai se foder!", "Vai tomar no cu!", "Filho da puta!", "Vai à merda!", "Seu arrombado!",
-            "Seu desgraçado, vai se foder!", "Some daqui, porra!", "Vai pra puta que pariu!");
+            "Seu desgraçado, vai se foder!", "Some daqui, porra!", "Vai pra puta que pariu!",
+                "Vai catar coquinho, porra!",
+                "Caralho, que sujeito chato!",
+                "Puta merda, que encosto!",
+                "Vai encher o saco do diabo, porra!",
+                "Seu filho de um creeper!",
+                "Vai lamber sabão, caralho!",
+                "Seu merda!",
+                "Que porra de freguês!",
+                "Vai se lascar, seu corno!",
+                "Some, porra, some!");
+    private static final Recent RECENT = new Recent();
     private static final Pattern CURSED = Pattern.compile("\\b(foder|cu|puta|merda|porra|arrombado|caralho)\\b");
 
     /** Garante um palavrão na fala. */
     public static String curse(String speech) {
         String clean = speech == null ? "" : speech.trim();
         if (CURSED.matcher(clean.toLowerCase(Locale.ROOT)).find()) return clean;
-        String curse = CURSES.get(ThreadLocalRandom.current().nextInt(CURSES.size()));
+        String curse = RECENT.pick(CURSES, ThreadLocalRandom.current());
         return clean.isEmpty() ? curse : clean + " " + curse;
     }
 
