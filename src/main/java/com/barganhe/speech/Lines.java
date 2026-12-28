@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Predicate;
 
 /**
  * Falas prontas para momentos previsíveis. A IA não precisa escrevê-las e o áudio de cada
@@ -170,7 +171,10 @@ public final class Lines {
                 "Fale de novo, que meu ouvido não é dos melhores.",
                 "Hein? Repete aí.",
                 "Não peguei essa. Diga de outro jeito.",
-                "O galo cantou bem na hora. Pode repetir?"),
+                "O galo cantou bem na hora. Pode repetir?",
+                "Perdi o fio da conversa. Fala outra vez?",
+                "Com essa eu me enrolei. Quer falar de troca?",
+                "Não ouvi direito. Era desconto que você queria?"),
         REPETIDO("Você já disse isso.",
                 "De novo essa conversa?",
                 "Repetir não abaixa preço.",
@@ -182,7 +186,11 @@ public final class Lines {
                 "Estou ouvindo.",
                 "Entendi. E então?",
                 "Pois é. Vamos negociar?",
-                "Ah, é? Continue."),
+                "Ah, é? Continue.",
+                "Interessante. Me conte mais.",
+                "Hum, é mesmo? E depois?",
+                "Se quiser ver as ofertas, é só abrir.",
+                "Gosto de prosa. Continue."),
         AGRADADO("Está bem, faço um precinho melhor.",
                 "Como você pediu com jeito, eu abaixo um pouco.",
                 "Fechado, dou um descontinho.",
@@ -423,6 +431,35 @@ public final class Lines {
                 "Acabou! Ainda estou tremendo.",
                 "Vencemos! Toquem o sino de alegria!",
                 "Ufa. Pensei que era o nosso fim."),
+        CLIMA("Tempo bom para plantar.",
+                "Se chover, eu entro. Nariz molhado não dá.",
+                "Céu limpo. Só não gosto quando escurece.",
+                "Frio ou calor, a banca não fecha."),
+        DIA("O dia está rendendo. E o seu?",
+                "Acordei, trabalhei e não vi creeper. Ótimo dia.",
+                "Um dia de cada vez, vizinho.",
+                "Já tive dias piores. Hoje está bom."),
+        TRABALHO("Meu serviço é cuidar da vila e fazer hmm.",
+                "Trabalho duro, do sino até o sol cair.",
+                "Cada um tem seu ofício. O meu dá calo.",
+                "Se não trabalhar, não tem pão."),
+        NOVIDADE("Dizem que viram um enderman perto do rio.",
+                "A novidade é que o golem aprendeu a dar flor.",
+                "Ouvi falar de saqueadores rondando por aí.",
+                "Nasceu mais um villager. A vila está crescendo."),
+        LUGAR("Você está na melhor vila que existe.",
+                "Aqui é a vila. Ali o poço, acolá o sino.",
+                "Siga o sino que você acha o centro.",
+                "Se anoitecer, procure uma porta."),
+        AMIZADE("Amizade se constrói. Comece não quebrando nada.",
+                "Pode ser. Amigo meu ganha bom dia todo dia.",
+                "Vamos devagar, mas gostei da ideia.",
+                "Quem protege a vila já é meio amigo."),
+        PERGUNTA("Boa pergunta. Essa eu não sei responder.",
+                "Vou pensar e te conto outro dia.",
+                "Disso eu não entendo. Pergunte de outro jeito.",
+                "Sei lá. Nunca saí da vila.",
+                "Quem deve saber é o bibliotecário."),
         DESPEDIDA("Até mais. Volte sempre.",
                 "Vai com calma por aí.",
                 "Falou! Até a próxima.",
@@ -548,13 +585,31 @@ public final class Lines {
         return profession.equals("none") || profession.equals("nitwit");
     }
 
+    /** Quais falas têm voz. Sem como gerar áudio, só elas são sorteadas, para o villager não ficar mudo. */
+    private static volatile Predicate<String> voiced = line -> true;
+
+    public static void onlyVoiced(Predicate<String> test) {
+        voiced = test;
+    }
+
+    /** Há pelo menos uma fala desta situação que pode ser ouvida? */
+    public static boolean hasVoice(Situation situation) {
+        return situation.variants.stream().anyMatch(voiced);
+    }
+
+    /** As que têm voz, ou todas se nenhuma tiver. */
+    private static List<String> audible(List<String> lines) {
+        List<String> some = lines.stream().filter(voiced).toList();
+        return some.isEmpty() ? lines : some;
+    }
+
     public static String pick(Situation situation, RegionalDialect.Region region, Random random) {
         RegionalDialect.Region accent = accent(region);
         List<String> local = accent == null ? null : LOCAL.getOrDefault(accent, Map.of()).get(situation);
         if (local != null && random.nextBoolean()) {
-            return recent(accent + " " + situation).pick(local, random);
+            return recent(accent + " " + situation).pick(audible(local), random);
         }
-        String line = recent(situation.name()).pick(situation.variants, random);
+        String line = recent(situation.name()).pick(audible(situation.variants), random);
         // O "oi" fica curto e o "hmmm" fica puro.
         return switch (situation) {
             case OI, OI_SECO, OI_BRAVO, PENSANDO -> line;

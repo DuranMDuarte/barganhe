@@ -10,12 +10,16 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.time.Duration;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.stream.Stream;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.vosk.LibVosk;
@@ -68,16 +72,35 @@ public final class VoiceModel {
 
     /** @param pcm áudio mono de 16 kHz. */
     public static CompletableFuture<String> transcribe(short[] pcm) {
+        return hypotheses(pcm).thenApply(all -> all.isEmpty() ? "" : all.get(0));
+    }
+
+    /** O que pode ter sido dito, do mais ao menos provável. */
+    public static CompletableFuture<List<String>> hypotheses(short[] pcm) {
         return CompletableFuture.supplyAsync(() -> {
             if (state != State.PRONTO) throw new IllegalStateException("reconhecimento de voz não está pronto");
             try (Recognizer recognizer = new Recognizer(model, 16000f)) {
+                recognizer.setMaxAlternatives(5);
                 recognizer.acceptWaveForm(pcm, pcm.length);
-                return com.google.gson.JsonParser.parseString(recognizer.getFinalResult())
-                        .getAsJsonObject().get("text").getAsString();
+                return texts(recognizer.getFinalResult());
             } catch (IOException e) {
                 throw new IllegalStateException(e);
             }
         }, WORKER);
+    }
+
+    /** Lê o resultado do Vosk, com ou sem alternativas; descarta os vazios. */
+    public static List<String> texts(String json) {
+        JsonObject result = JsonParser.parseString(json).getAsJsonObject();
+        List<String> texts = new ArrayList<>();
+        if (result.has("alternatives")) {
+            result.getAsJsonArray("alternatives").forEach(one ->
+                    texts.add(one.getAsJsonObject().get("text").getAsString().trim()));
+        } else if (result.has("text")) {
+            texts.add(result.get("text").getAsString().trim());
+        }
+        texts.removeIf(String::isEmpty);
+        return texts;
     }
 
     private static Path find(Path folder) throws IOException {

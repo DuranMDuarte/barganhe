@@ -34,6 +34,11 @@ final class Recorder {
     }
 
     /** O que falta gravar e quanto custa (1 crédito por byte de texto). */
+    static boolean has(String text) {
+        String name = Recorded.files().get(text);
+        return name != null && (Recorded.bundled(name) || Files.isRegularFile(folder().resolve(name)));
+    }
+
     static String summary() {
         Map<String, String> missing = missing();
         return missing.size() + " de " + Recorded.files().size() + " falas por gravar, cerca de " + credits(missing)

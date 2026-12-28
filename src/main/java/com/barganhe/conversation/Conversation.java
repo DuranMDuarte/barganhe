@@ -18,6 +18,8 @@ final class Conversation {
     long promptAt;
     /** Falas desde o último xingamento; começa liberado. */
     int sinceSwear = 2;
+    /** Já pediu para repetir depois de um ruído. */
+    boolean missed;
     /** Quando termina o "hmmm" que está tocando. */
     long humUntil;
 

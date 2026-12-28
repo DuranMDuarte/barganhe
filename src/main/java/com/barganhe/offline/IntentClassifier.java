@@ -25,7 +25,8 @@ public final class IntentClassifier {
             "aqui esta o pagamento", "vou pagar o que devo", "toma o que te devo");
     private static final Pattern CREDIT = words("fiado", "pago depois", "depois eu pago", "eu pago depois",
             "pagar depois", "no caderninho", "me fia", "pendura", "pagar amanha", "pago amanha");
-    private static final Pattern BYE = words("tchau", "ate mais", "ate logo", "ate a proxima", "adeus",
+    private static final Pattern BYE = words("ja vou", "ate breve", "to indo", "vou nessa", "boa noite pra voce", "inte",
+            "tchau", "ate mais", "ate logo", "ate a proxima", "adeus",
             "vou embora", "vou indo", "falou valeu", "fui nessa");
     private static final Pattern INSULT = words("idiota", "burro", "burra", "imbecil", "otario", "otaria",
             "lixo", "inutil", "feio", "feia", "trouxa", "babaca", "safado", "ladrao", "pilantra", "vagabundo",
@@ -39,22 +40,31 @@ public final class IntentClassifier {
     private static final Pattern STORY = words("sou pobre", "estou pobre", "sem dinheiro", "pouco dinheiro",
             "minha familia", "meus filhos", "passando fome", "estou com fome", "perdi tudo", "preciso muito",
             "me ajuda", "me ajude", "dificuldade", "um creeper explodiu");
-    private static final Pattern DISCOUNT = words("desconto", "mais barato", "abaixa", "abaixar", "faz por menos",
+    private static final Pattern DISCOUNT = words("mais em conta", "em conta", "promocao", "baixa o preco", "abaixa o preco", "baixa ai", "ajuda no preco", "faz um agrado", "da um jeito", "pode ser menos", "por menos",
+            "desconto", "mais barato", "abaixa", "abaixar", "faz por menos",
             "faz um preco", "preco melhor", "melhora o preco", "negociar", "camarada", "uma forca",
             "diminui o preco", "quebra essa");
-    private static final Pattern EXPENSIVE = words("caro", "cara demais", "carissimo", "que roubo", "um roubo",
+    private static final Pattern EXPENSIVE = words("salgado", "puxado", "preco alto", "muito dinheiro",
+            "caro", "cara demais", "carissimo", "que roubo", "um roubo",
             "absurdo");
-    private static final Pattern PRAISE = words("bonito", "bonita", "lindo", "linda", "o melhor", "a melhor",
+    private static final Pattern PRAISE = words("massa", "show", "top", "muito bom", "muito boa", "legal", "bacana", "arrasou", "caprichado",
+            "bonito", "bonita", "lindo", "linda", "o melhor", "a melhor",
             "gostei", "parabens", "excelente", "otimo", "otima", "maravilha", "incrivel", "gente boa",
             "simpatico", "simpatica", "adoro sua", "adorei", "belo trabalho");
-    private static final Pattern THANKS = words("obrigado", "obrigada", "valeu", "agradeco");
-    private static final Pattern GREETING = words("oi", "ola", "bom dia", "boa tarde", "boa noite", "eai",
+    private static final Pattern THANKS = words("brigado", "brigada", "muito grato", "gratidao",
+            "obrigado", "obrigada", "valeu", "agradeco");
+    private static final Pattern GREETING = words("fala ai", "beleza", "e ae", "alo", "hello", "bao",
+            "oi", "ola", "bom dia", "boa tarde", "boa noite", "eai",
             "e ai", "salve", "opa");
-    private static final Pattern HOW = words("tudo bem", "tudo bom", "como vai", "como voce esta", "como esta");
-    private static final Pattern WHO = words("quem e voce", "quem voce e", "seu nome", "como voce se chama");
-    private static final Pattern STOCK = words("o que voce vende", "o que vende", "o que tem", "tem o que",
+    private static final Pattern HOW = words("como voce ta", "como ta", "tudo certo", "tudo joia", "ta bem", "tranquilo", "suave", "como vao as coisas",
+            "tudo bem", "tudo bom", "como vai", "como voce esta", "como esta");
+    private static final Pattern WHO = words("qual seu nome", "qual o seu nome", "quem e tu",
+            "quem e voce", "quem voce e", "seu nome", "como voce se chama");
+    private static final Pattern STOCK = words("o que que tem", "quero ver", "me mostra", "ta vendendo o que", "vende o que", "o que tem pra vender", "as ofertas",
+            "o que voce vende", "o que vende", "o que tem", "tem o que",
             "quais produtos", "o que voce tem", "mostra as coisas");
-    private static final Pattern PRICE = words("quanto custa", "quanto e", "qual o preco", "quanto que e",
+    private static final Pattern PRICE = words("quanto que ta", "quanto fica", "quanto ce cobra", "quanto voce cobra", "qual o valor",
+            "quanto custa", "quanto e", "qual o preco", "quanto que e",
             "quanto ta", "quanto sai");
 
     private static final Pattern SORRY = words("desculpa", "desculpe", "desculpas", "foi mal", "perdao",
@@ -84,6 +94,7 @@ public final class IntentClassifier {
                     "que gato voce", "coisa linda", "solteiro", "solteira")},
             {Topic.CASADO, words("casado", "casada", "tem esposa", "tem marido", "tem namorada", "tem namorado",
                     "tem filhos", "voce tem familia")},
+            {Topic.AMIZADE, words("ser meu amigo", "ser minha amiga", "somos amigos", "quer ser amigo")},
             {Topic.IDADE, words("quantos anos", "sua idade", "que idade")},
             {Topic.NARIZ, words("nariz", "narigao")},
             {Topic.BRACOS, words("bracos cruzados", "braco cruzado", "descruza", "seus bracos")},
@@ -98,7 +109,22 @@ public final class IntentClassifier {
             {Topic.POLITICA, words("politica", "eleicao", "presidente", "em quem voce vota")},
             {Topic.COMIDA, words("comida favorita", "gosta de comer", "o que voce come", "voce come")},
             {Topic.SONHO, words("seu sonho", "voce sonha", "quer ser quando")},
-            {Topic.MORADIA, words("onde voce mora", "onde mora", "sua casa")}};
+            {Topic.MORADIA, words("onde voce mora", "onde mora", "sua casa")},
+            {Topic.CLIMA, words("chuva", "chovendo", "vai chover", "o tempo ta", "o tempo esta", "que calor",
+                    "que frio", "sol forte")},
+            {Topic.DIA, words("como foi seu dia", "como ta o dia", "como esta o dia", "seu dia")},
+            {Topic.TRABALHO, words("seu trabalho", "voce trabalha", "o que voce faz", "sua profissao", "seu oficio")},
+            {Topic.NOVIDADE, words("novidade", "novidades", "o que conta", "fofoca", "aconteceu alguma coisa",
+                    "me conta uma historia")},
+            {Topic.LUGAR, words("onde estou", "que lugar e esse", "que vila e essa", "onde fica", "como chego")}};
+
+    private static final Pattern WANT_TRADE = words("(quero|queria|vou) (comprar|trocar|negociar|fazer (uma )?troca)");
+    private static final Pattern QUESTION = Pattern.compile("^(o que|oque|que|por que|porque|pq|onde|quando|quem|qual"
+            + "|quanto|como|sera que|voce (sabe|acha|gosta|tem|ja|conhece|pode|consegue|quer|viu))\\b.*");
+    /** Palavras que o reconhecimento costuma errar por uma letra. */
+    private static final String[] VOCABULARY = {"desconto", "barato", "abaixa", "desculpa", "piada", "casado",
+            "nariz", "esmeralda", "fiado", "tchau", "obrigado", "bonito", "golem", "vende", "custa", "solteiro",
+            "namorar", "comprar", "trocar", "novidade", "trabalho", "chover", "amigo", "preco"};
 
     /** Mercadoria em português e o trecho do nome interno que ela procura. */
     private static final String[][] ITEMS = {
@@ -131,10 +157,59 @@ public final class IntentClassifier {
         return classify(speech, results, askedWhichItem, false, repeated);
     }
 
+    /** Entendeu alguma coisa além de "disse algo"? */
+    public static boolean recognized(Intent intent) {
+        return intent.mood() != Mood.NEUTRO || intent.request() != Request.NENHUM
+                || intent.topic() != Topic.NENHUM && intent.topic() != Topic.NAO_ENTENDI
+                && intent.topic() != Topic.PERGUNTA;
+    }
+
+    /** Briga e crime não se deduzem de um palpite. */
+    public static boolean hostile(Intent intent) {
+        return intent.mood() == Mood.ASSALTO || intent.mood() == Mood.AMEACADO || intent.mood() == Mood.OFENDIDO
+                || intent.mood() == Mood.IRRITADO;
+    }
+
     /** @param askedToBuy o villager acabou de perguntar se o jogador quer comprar. */
     public static Intent classify(String speech, List<String> results, boolean askedWhichItem, boolean askedToBuy,
                                   boolean repeated) {
         String text = normalize(speech);
+        Intent exact = rules(text, results, askedWhichItem, askedToBuy, repeated);
+        if (recognized(exact) || text.isEmpty()) return exact;
+        Intent guess = rules(corrected(text), results, askedWhichItem, askedToBuy, false);
+        if (recognized(guess) && !hostile(guess)) return guess;
+        return QUESTION.matcher(text).matches() ? intent(Mood.NEUTRO, Topic.PERGUNTA) : exact;
+    }
+
+    /** Troca palavras a uma letra de distância de uma palavra conhecida. */
+    static String corrected(String text) {
+        String[] parts = text.split(" ");
+        for (int i = 0; i < parts.length; i++) {
+            if (parts[i].length() < 4 || List.of(VOCABULARY).contains(parts[i])) continue;
+            for (String known : VOCABULARY) {
+                if (oneLetterApart(parts[i], known)) {
+                    parts[i] = known;
+                    break;
+                }
+            }
+        }
+        return String.join(" ", parts);
+    }
+
+    private static boolean oneLetterApart(String a, String b) {
+        if (Math.abs(a.length() - b.length()) > 1) return false;
+        int start = 0;
+        while (start < a.length() && start < b.length() && a.charAt(start) == b.charAt(start)) start++;
+        int endA = a.length(), endB = b.length();
+        while (endA > start && endB > start && a.charAt(endA - 1) == b.charAt(endB - 1)) {
+            endA--;
+            endB--;
+        }
+        return endA - start <= 1 && endB - start <= 1;
+    }
+
+    private static Intent rules(String text, List<String> results, boolean askedWhichItem, boolean askedToBuy,
+                                boolean repeated) {
         if (text.isEmpty()) return intent(Mood.NEUTRO, Topic.NAO_ENTENDI);
         if (has(ROBBERY, text) && !has(NOT_ROBBERY, text)) return intent(Mood.ASSALTO, Topic.NENHUM);
         if (has(THREAT, text)) return intent(Mood.AMEACADO, Topic.NENHUM);
@@ -161,6 +236,7 @@ public final class IntentClassifier {
         for (Object[] chat : CHAT) {
             if (has((Pattern) chat[1], text)) return intent(Mood.NEUTRO, (Topic) chat[0]);
         }
+        if (has(WANT_TRADE, text) && !text.startsWith("nao")) return new Intent(Mood.NEUTRO, Request.QUER, 0, Topic.NENHUM);
         if (has(EXPENSIVE, text)) return intent(Mood.NEUTRO, Topic.RECLAMACAO);
         if (has(STOCK, text)) return intent(Mood.NEUTRO, Topic.ESTOQUE);
         if (has(PRICE, text)) return intent(Mood.NEUTRO, Topic.PRECO);

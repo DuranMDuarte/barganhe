@@ -6,7 +6,7 @@ public enum Topic {
     COMPRA_GRANDE, HISTORIA, RECLAMACAO, REPETIDO, NAO_ENTENDI,
     // papo que não mexe no preço; cada um tem uma Lines.Situation de mesmo nome
     DESCULPA, PORQUE_BRAVO, PAQUERA, ORIENTACAO, CASADO, IDADE, NARIZ, BRACOS, ROBO, PIADA, ESMERALDA, MEDO,
-    GOLEM, FUTEBOL, POLITICA, COMIDA, SONHO, MORADIA;
+    GOLEM, FUTEBOL, POLITICA, COMIDA, SONHO, MORADIA, CLIMA, DIA, TRABALHO, NOVIDADE, LUGAR, AMIZADE, PERGUNTA;
 
     public boolean isChat() {
         return ordinal() >= DESCULPA.ordinal();

@@ -213,6 +213,7 @@ public final class ConversationManager {
             tell(player, "O que você falar durante a conversa é enviado ao Google (Gemini)"
                     + (fishVoice ? " e a resposta em voz ao Fish Audio." : "."));
         }
+        preferRecordedLines();
         greet(player, ACTIVE.get(player.getUUID()));
     }
 
@@ -230,6 +231,13 @@ public final class ConversationManager {
     }
 
     /** Só um "oi" curto, para não atropelar quem já chega falando. */
+    /** No modo offline sem chave de voz (ou sem permissão de gerar) só dá para ouvir o que está gravado. */
+    private static void preferRecordedLines() {
+        boolean onlyRecorded = Config.offline() && defaultVoice()
+                && (Config.fishApiKey().isEmpty() || !Config.OFFLINE_MAKE_VOICE.get());
+        Lines.onlyVoiced(onlyRecorded ? Recorder::has : text -> true);
+    }
+
     private static void greet(ServerPlayer player, Conversation conversation) {
         Villager villager = conversation.villager;
         CreditService.penalizeIfOverdue(player, villager);
@@ -288,6 +296,7 @@ public final class ConversationManager {
         }
         conversation.thinking = true;
         conversation.turn++;
+        preferRecordedLines();
         SpeechBubbles.thinking(conversation.villager);
         if (!Config.offline()) hum(conversation);
         conversation.lastActivity = System.currentTimeMillis();
@@ -338,7 +347,10 @@ public final class ConversationManager {
                 String why = offline ? "Não entendi sua voz agora; o reconhecimento ainda não está pronto."
                         : explain(error);
                 tell(player, why);
-                if (Config.CLEAN_CHAT.get()) SpeechBubbles.show(villager, "(" + why + ")");
+                // Mesmo com erro o villager diz alguma coisa.
+                say(player, conversation, line(villager, Lines.isJobless(professionId(villager))
+                        ? Lines.Situation.SEM_OFICIO_NAO_ENTENDI : Lines.Situation.NAO_ENTENDI), true, brain,
+                        Kind.RESPOSTA);
                 return;
             }
             conversation.lastActivity = System.currentTimeMillis();
@@ -370,8 +382,17 @@ public final class ConversationManager {
                                Weapon weapon, int robberyRoll, boolean canGive) {
         Villager villager = conversation.villager;
         String heard = line.text() != null ? line.text() : reply.heard();
-        // Só ruído: não responde nem gasta rodada.
-        if (heard.isBlank()) return;
+        // Só ruído: não gasta rodada. Se o "hmmm" já tocou, o villager pede para repetir (uma vez só).
+        if (heard.isBlank()) {
+            if (conversation.humUntil > 0 && !conversation.missed) {
+                conversation.missed = true;
+                say(player, conversation, line(villager, Lines.isJobless(professionId(villager))
+                        ? Lines.Situation.SEM_OFICIO_NAO_ENTENDI : Lines.Situation.NAO_ENTENDI), true, brain,
+                        Kind.RESPOSTA);
+            }
+            return;
+        }
+        conversation.missed = false;
         conversation.playerSpoke = true;
         LAST_HEARD.put(player.getUUID(), heard);
         Barganhe.LOG.debug("Fala entendida: {} ({}, {})", heard, reply.mood(), reply.request());
@@ -441,6 +462,8 @@ public final class ConversationManager {
         boolean upset = angry || lowHonor || hasGrudge(player, villager);
         if (chatting && (reply.speech().isBlank() || reply.topic() == Topic.PORQUE_BRAVO && Config.CANNED_LINES.get())) {
             situation = Lines.chat(reply.topic(), upset);
+            // Fala nova ainda sem gravação: melhor um "e o que mais?" ouvido do que uma resposta muda.
+            if (!Lines.hasVoice(situation)) situation = Lines.Situation.NEUTRO;
         } else if (jobless) {
             if (reply.speech().isBlank() || Config.CANNED_LINES.get() && intimidation) {
                 situation = joblessSituation(reply);

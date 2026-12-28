@@ -224,6 +224,47 @@ class CoreTest {
     }
 
     @Test
+    void offlineUnderstandsMoreWaysOfSaying() {
+        var expected = java.util.Map.ofEntries(
+                java.util.Map.entry("faz mais em conta", Topic.PEDIDO_DESCONTO),
+                java.util.Map.entry("me dá um descunto", Topic.PEDIDO_DESCONTO),
+                java.util.Map.entry("conta uma piado", Topic.PIADA),
+                java.util.Map.entry("será que vai chover", Topic.CLIMA),
+                java.util.Map.entry("qual a novidade", Topic.NOVIDADE),
+                java.util.Map.entry("quer ser meu amigo", Topic.AMIZADE),
+                java.util.Map.entry("onde fica o rio", Topic.LUGAR),
+                java.util.Map.entry("quem inventou a roda", Topic.PERGUNTA),
+                java.util.Map.entry("azul elefante janela", Topic.NENHUM));
+        expected.forEach((speech, topic) -> assertEquals(topic,
+                IntentClassifier.classify(speech, List.of(), false, false).topic(), speech));
+        assertEquals(Request.QUER,
+                IntentClassifier.classify("quero comprar", List.of(), false, false).request());
+        assertEquals(Request.NAO_QUER,
+                IntentClassifier.classify("não quero comprar", List.of(), false, false).request());
+    }
+
+    @Test
+    void otherVoskGuessesAreUsedOnlyWhenHarmless() {
+        assertEquals(List.of("um", "dois"), VoiceModel.texts(
+                "{\"alternatives\":[{\"text\":\" um\"},{\"text\":\"\"},{\"text\":\"dois\"}]}"));
+        assertEquals(List.of("um"), VoiceModel.texts("{\"text\":\"um\"}"));
+    }
+
+    @Test
+    void withoutGenerationOnlyRecordedLinesArePicked() {
+        var random = new java.util.Random(5);
+        String only = Lines.Situation.NEUTRO.variants.get(2);
+        try {
+            Lines.onlyVoiced(only::equals);
+            for (int i = 0; i < 20; i++) assertEquals(only, Lines.pick(Lines.Situation.NEUTRO, null, random));
+            assertTrue(!Lines.hasVoice(Lines.Situation.PERGUNTA));
+            assertTrue(Lines.Situation.PERGUNTA.variants.contains(Lines.pick(Lines.Situation.PERGUNTA, null, random)));
+        } finally {
+            Lines.onlyVoiced(line -> true);
+        }
+    }
+
+    @Test
     void cheapTradesStillGetDiscount() {
         assertEquals(-1, HaggleRules.priceDiff(3, -5));
         assertEquals(0, HaggleRules.priceDiff(1, 5));

@@ -54,7 +54,8 @@ public final class GeminiJson {
                 Em "assunto": o que melhor descreve a fala, para o jogo escolher uma resposta pronta. Use DESCULPA para
                 pedido de desculpas, PORQUE_BRAVO quando ele pergunta por que você está xingando ou nervoso,
                 PAQUERA para cantadas, e os assuntos pessoais (ORIENTACAO, CASADO, IDADE, NARIZ, PIADA etc.)
-                para perguntas desse tipo.
+                para perguntas desse tipo, CLIMA, DIA, TRABALHO, NOVIDADE, LUGAR ou AMIZADE para papo sobre esses
+                temas e PERGUNTA para outras perguntas.
                 Em "item": o número da troca que ele quer fiado, ou 0 se não disse qual. Quem decide se há
                 fiado é o jogo, não você.
                 %s

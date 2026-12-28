@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.17.0] - 2026-12-28
+
+### Adicionado
+
+- Novos assuntos no modo offline: clima, seu dia, trabalho, novidades, lugar, amizade e perguntas sem resposta.
+- Mais jeitos de pedir desconto, cumprimentar, perguntar preço e se despedir.
+- Gravações das 102 falas da 0.16.0 dentro do `.jar`.
+
+### Mudado
+
+- O reconhecimento considera outras hipóteses do que foi dito e palavras erradas por uma letra.
+- Sem como gerar voz, só são sorteadas falas gravadas.
+- Se a IA falhar ou só ouvir ruído depois do "hmmm", o villager pede para repetir em vez de ficar calado.
+
 ## [0.16.0] - 2026-12-27
 
 ### Adicionado
