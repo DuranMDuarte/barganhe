@@ -1,0 +1,339 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.14.3/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+
+> Configure project :
+Creating Minecraft artifacts without recompilation.
+
+> Task :createMinecraftArtifacts
+Performing periodic cache maintenance on /home/runner/.gradle/caches/neoformruntime
+Cleaning intermediate results cache in /home/runner/.gradle/caches/neoformruntime/intermediate_results
+ Maximum age: 744h
+ Maximum cache size: 10 GiB
+ [0;2;3m22 files found[0m
+ [0;2;3m155 MiB overall size[0m
+ [0;2;3m0 expired keys found[0m
+[0;2;3m Deleted 14 outdated lock files
+Loaded 131 artifacts from /home/runner/work/barganhe/barganhe/build/tmp/createMinecraftArtifacts/nfrt_artifact_manifest.properties
+[1m*** Started working on [4mdownloadJson[0m[0m
+ [1m[92m✓[0m Completed [4mdownloadJson[0m in 0.02s
+[1m*** Started working on [4mdownloadServer[0m[0m
+[1m*** Started working on [4mdownloadClientMappings[0m[0m
+[1m*** Started working on [4mdownloadClient[0m[0m
+ [1m[92m✓[0m Completed [4mdownloadServer[0m in 0.04s
+ [1m[92m✓[0m Completed [4mdownloadClientMappings[0m in 0.04s
+ [1m[92m✓[0m Completed [4mdownloadClient[0m in 0.04s
+[1m*** Started working on [4mmergeMappings[0m[0m
+ [1m[92m♻[0m Used cache of [4mmergeMappings[0m in 0.00s
+[1m*** Started working on [4mstripClient[0m[0m
+ [1m[92m♻[0m Used cache of [4mstripClient[0m in 0.00s
+[1m*** Started working on [4mextractServer[0m[0m
+ [1m[92m♻[0m Used cache of [4mextractServer[0m in 0.00s
+[1m*** Started working on [4mstripServer[0m[0m
+ [1m[92m♻[0m Used cache of [4mstripServer[0m in 0.00s
+[1m*** Started working on [4mmerge[0m[0m
+ [1m[92m♻[0m Used cache of [4mmerge[0m in 0.00s
+[1m*** Started working on [4mrename[0m[0m
+ [1m[92m♻[0m Used cache of [4mrename[0m in 0.00s
+[1m*** Started working on [4mbinaryPatch[0m[0m
+ [1m[92m♻[0m Used cache of [4mbinaryPatch[0m in 0.00s
+[1m*** Started working on [4mcopyUnpatchedClasses[0m[0m
+ [1m[92m♻[0m Used cache of [4mcopyUnpatchedClasses[0m in 0.00s
+[1m*** Started working on [4mapplyDevTransforms[0m[0m
+ [1m[92m♻[0m Used cache of [4mapplyDevTransforms[0m in 0.00s
+[1m*** Started working on [4mbinaryWithNeoForge[0m[0m
+ [1m[92m♻[0m Used cache of [4mbinaryWithNeoForge[0m in 0.00s
+Total runtime: 1.08s
+
+
+> Task :compileJava
+Note: /home/runner/work/barganhe/barganhe/src/main/java/com/barganhe/haggle/GolemAlarm.java uses or overrides a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :processResources
+> Task :classes
+> Task :jarJar
+> Task :jar
+> Task :assemble
+> Task :compileTestJava
+> Task :processTestResources NO-SOURCE
+> Task :testClasses
+
+> Task :test
+
+CoreTest > offlineSpeechRecognitionRuns() STANDARD_OUT
+    WARN StatusConsoleListener Advanced terminal features are not available in this environment
+    VOZ-TESTE ok   pode fazer um desconto => pode fazer um desconto
+    VOZ-TESTE ok   está muito caro => está muito caro
+    VOZ-TESTE ok   me vende um pão fiado => vem de um pão fiado
+    VOZ-TESTE ok   vim pagar o fiado => em pagar o fiado
+    VOZ-TESTE ok   isso é um assalto => isso é um assalto
+    VOZ-TESTE erro abaixa o preço senão eu te mato => a baixo preço senão ultimato
+    VOZ-TESTE ok   seu idiota => seu idiota
+    VOZ-TESTE ok   vou levar vários, sou cliente fiel => vários o cliente fiel
+    VOZ-TESTE ok   eu sou pobre, me ajuda => eu sou pobre me ajuda
+    VOZ-TESTE ok   bom dia => bom dia
+    VOZ-TESTE ok   o que você vende => o que você vende
+    VOZ-TESTE ok   tchau, até mais => shaw até mais
+    VOZ-TESTE entendidas 11 de 12
+
+> Task :check
+> Task :build
+
+> Task :downloadAssets
+Loaded 131 artifacts from /home/runner/work/barganhe/barganhe/build/tmp/downloadAssets/nfrt_artifact_manifest.properties
+Downloading asset index 17
+Using Minecraft asset root: /home/runner/.gradle/caches/neoformruntime/assets
+  ↓ https://piston-meta.mojang.com/v1/packages/c1feca4b523888876f22164a64feb377e463085f/17.json
+
+> Task :writeGameTestServerLegacyClasspath
+> Task :prepareGameTestServerRun
+
+> Task :runGameTestServer
+WARN StatusConsoleListener Advanced terminal features are not available in this environment
+[14:47:58] [main/INFO] [cp.mo.mo.Launcher/MODLAUNCHER]: ModLauncher running: args [--launchTarget, forgeserverdev, --gameDir, ., --fml.fmlVersion, 4.0.45, --fml.mcVersion, 1.21.1, --fml.neoForgeVersion, 21.1.268, --fml.neoFormVersion, 20240808.144430]
+[14:47:58] [main/INFO] [cp.mo.mo.Launcher/MODLAUNCHER]: JVM identified as Eclipse Adoptium OpenJDK 64-Bit Server VM 21.0.13.1+2-LTS
+[14:47:58] [main/INFO] [cp.mo.mo.Launcher/MODLAUNCHER]: ModLauncher 11.0.5+main.901c6ea8 starting: java version 21.0.13.1 by Eclipse Adoptium; OS Linux arch amd64 version 7.0.0-1024-azure
+[14:47:58] [main/INFO] [ne.ne.fm.lo.ImmediateWindowHandler/]: ImmediateWindowProvider not loading because launch target is forgeserverdev
+[14:47:58] [main/INFO] [mixin/]: SpongePowered MIXIN Subsystem Version=0.8.7 Source=union:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc/sponge-mixin/0.16.4+mixin.0.8.7/26d01f0567ab46e9ca0d2ed89d0ecc11aadbd433/sponge-mixin-0.16.4+mixin.0.8.7.jar%2396!/ Service=ModLauncher Env=SERVER
+[14:47:58] [main/INFO] [ne.ne.fm.lo.mo.lo.JarInJarDependencyLocator/]: Found 2 dependencies adding them to mods collection
+[14:47:58] [main/INFO] [ne.ne.fm.lo.mo.ModDiscoverer/]: 
+     Mod List:
+		Name Version (Mod Id)
+
+		Barganhe 0.19.0 (barganhe)
+		Minecraft 1.21.1 (minecraft)
+		NeoForge 21.1.268 (neoforge)
+		Simple Voice Chat 1.21.1-2.6.20 (voicechat)
+[14:47:59] [main/INFO] [cp.mo.mo.LaunchServiceHandler/MODLAUNCHER]: Launching target 'forgeserverdev' with arguments [--gameDir, .]
+[14:48:00] [main/INFO] [MixinExtras|Service/]: Initializing MixinExtras via com.llamalad7.mixinextras.service.MixinExtrasServiceImpl(version=0.5.5).
+[14:48:06] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, location] and [teleport, destination] with inputs: [0.1 -0.5 .9, 0 0 0]
+[14:48:06] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, location] and [teleport, targets] with inputs: [0.1 -0.5 .9, 0 0 0]
+[14:48:06] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, destination] and [teleport, targets] with inputs: [Player, 0123, @e, dd12be42-52a9-4a91-a8a1-11c01849e498]
+[14:48:06] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, targets] and [teleport, destination] with inputs: [Player, 0123, dd12be42-52a9-4a91-a8a1-11c01849e498]
+[14:48:06] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, targets, location] and [teleport, targets, destination] with inputs: [0.1 -0.5 .9, 0 0 0]
+[14:48:06] [modloading-worker-0/INFO] [ne.ne.ne.co.NeoForgeMod/NEOFORGE-MOD]: NeoForge mod loading, version 21.1.268, for MC 1.21.1
+[14:48:06] [modloading-worker-0/WARN] [voicechat/]: [voicechat/Voicechat] Running in debug mode - Don't leave this enabled in production!
+[14:48:06] [modloading-worker-0/INFO] [voicechat/]: [voicechat/Voicechat] Compatibility version 20
+[14:48:06] [modloading-worker-0/INFO] [voicechat/]: [voicechat/PluginManager] Loading plugins
+[14:48:07] [modloading-worker-0/INFO] [voicechat/]: [voicechat/PluginManager] Loaded 1 plugin(s)
+[14:48:07] [modloading-worker-0/INFO] [voicechat/]: [voicechat/PluginManager] Initializing plugins
+[14:48:07] [modloading-worker-0/INFO] [voicechat/]: [voicechat/PluginManager] Initialized 1 plugin(s)
+[14:48:07] [modloading-worker-0/INFO] [voicechat/]: [voicechat/PluginManager] Registering events for 'barganhe'
+[14:48:07] [main/ERROR] [minecraft/Settings]: Failed to load properties from file: server.properties
+java.nio.file.NoSuchFileException: server.properties
+	at java.base/sun.nio.fs.UnixException.translateToIOException(UnixException.java:92) ~[?:?] {}
+	at java.base/sun.nio.fs.UnixException.rethrowAsIOException(UnixException.java:106) ~[?:?] {}
+	at java.base/sun.nio.fs.UnixException.rethrowAsIOException(UnixException.java:111) ~[?:?] {}
+	at java.base/sun.nio.fs.UnixFileSystemProvider.newByteChannel(UnixFileSystemProvider.java:261) ~[?:?] {}
+	at java.base/java.nio.file.Files.newByteChannel(Files.java:380) ~[?:?] {}
+	at java.base/java.nio.file.Files.newByteChannel(Files.java:432) ~[?:?] {}
+	at java.base/java.nio.file.spi.FileSystemProvider.newInputStream(FileSystemProvider.java:420) ~[?:?] {}
+	at java.base/java.nio.file.Files.newInputStream(Files.java:160) ~[?:?] {}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.server.dedicated.Settings.loadFromFile(Settings.java:38) ~[neoforge-21.1.268.jar%23127!/:?] {re:classloading}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.server.dedicated.DedicatedServerProperties.fromFile(DedicatedServerProperties.java:132) ~[neoforge-21.1.268.jar%23127!/:?] {re:classloading}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.server.dedicated.DedicatedServerSettings.<init>(DedicatedServerSettings.java:12) ~[neoforge-21.1.268.jar%23127!/:?] {re:classloading}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.server.Main.main(Main.java:125) ~[neoforge-21.1.268.jar%23127!/:?] {re:classloading}
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[?:?] {}
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[?:?] {}
+	at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.targets.CommonLaunchHandler.runTarget(CommonLaunchHandler.java:136) ~[loader-4.0.45.jar%23104!/:4.0] {}
+	at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.targets.CommonLaunchHandler.serverService(CommonLaunchHandler.java:128) ~[loader-4.0.45.jar%23104!/:4.0] {}
+	at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.targets.NeoForgeServerDevLaunchHandler.runService(NeoForgeServerDevLaunchHandler.java:23) ~[loader-4.0.45.jar%23104!/:4.0] {}
+	at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.targets.CommonLaunchHandler.lambda$launchService$4(CommonLaunchHandler.java:118) ~[loader-4.0.45.jar%23104!/:4.0] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandlerDecorator.launch(LaunchServiceHandlerDecorator.java:30) [modlauncher-11.0.5.jar%2384!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandler.launch(LaunchServiceHandler.java:53) [modlauncher-11.0.5.jar%2384!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandler.launch(LaunchServiceHandler.java:71) [modlauncher-11.0.5.jar%2384!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.Launcher.run(Launcher.java:103) [modlauncher-11.0.5.jar%2384!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.Launcher.main(Launcher.java:74) [modlauncher-11.0.5.jar%2384!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.BootstrapLaunchConsumer.accept(BootstrapLaunchConsumer.java:26) [modlauncher-11.0.5.jar%2384!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.BootstrapLaunchConsumer.accept(BootstrapLaunchConsumer.java:23) [modlauncher-11.0.5.jar%2384!/:?] {}
+	at cpw.mods.bootstraplauncher@2.0.2/cpw.mods.bootstraplauncher.BootstrapLauncher.run(BootstrapLauncher.java:210) [bootstraplauncher-2.0.2.jar:?] {}
+	at cpw.mods.bootstraplauncher@2.0.2/cpw.mods.bootstraplauncher.BootstrapLauncher.main(BootstrapLauncher.java:69) [bootstraplauncher-2.0.2.jar:?] {}
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[?:?] {}
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[?:?] {}
+	at net.neoforged.devlaunch.Main.main(Main.java:57) [DevLaunch-1.0.2.jar:?] {}
+[14:48:07] [NeoForge Version Check/INFO] [ne.ne.fm.VersionChecker/]: [voicechat] Starting version check at https://update.maxhenkel.de/neoforge/voicechat
+[14:48:07] [main/INFO] [mojang/YggdrasilAuthenticationService]: Environment: Environment[sessionHost=https://sessionserver.mojang.com, servicesHost=https://api.minecraftservices.com, name=PROD]
+[14:48:07] [main/WARN] [minecraft/VanillaPackResourcesBuilder]: Assets URL 'union:/home/runner/work/barganhe/barganhe/build/moddev/artifacts/neoforge-21.1.268.jar%23127!/assets/.mcassetsroot' uses unexpected schema
+[14:48:07] [main/WARN] [minecraft/VanillaPackResourcesBuilder]: Assets URL 'union:/home/runner/work/barganhe/barganhe/build/moddev/artifacts/neoforge-21.1.268.jar%23127!/data/.mcassetsroot' uses unexpected schema
+[14:48:07] [main/INFO] [ne.ne.ne.ga.GameTestHooks/]: Enabled Gametest Namespaces: [barganhe]
+[14:48:08] [NeoForge Version Check/INFO] [ne.ne.fm.VersionChecker/]: [voicechat] Found status: OUTDATED Current: 1.21.1-2.6.20 Target: 1.21.1-2.6.28
+[14:48:08] [main/INFO] [minecraft/RecipeManager]: Loaded 1291 recipes
+[14:48:08] [main/INFO] [minecraft/AdvancementTree]: Loaded 1400 advancements
+[14:48:10] [Server thread/INFO] [minecraft/MinecraftServer]: Preparing start region for dimension minecraft:overworld
+[14:48:10] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 2%
+[14:48:10] [Server thread/INFO] [minecraft/LoggerChunkProgressListener]: Time elapsed: 340 ms
+[14:48:10] [Server thread/INFO] [minecraft/GameTestServer]: Started game test server
+[14:48:10] [Server thread/INFO] [ne.ne.ne.se.pe.PermissionAPI/]: Successfully initialized permission handler neoforge:default_handler
+[14:48:10] [Server thread/DEBUG] [voicechat/]: [voicechat/PluginManager] Using default voicechat socket implementation
+[14:48:10] [Server thread/DEBUG] [voicechat/]: [voicechat/ServerCategoryManager] Synchronizing volume category villagers with all players
+[14:48:10] [VoiceChatServerThread/INFO] [voicechat/]: [voicechat/Server] Voice chat server started at port 35308
+[14:48:10] [Server thread/INFO] [minecraft/GameTestServer]: 16 tests are now running at position 8300176, -59, 10616245!
+[14:48:10] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'offline:0' (1 tests)...
+[14:48:11] [Server thread/INFO] [minecraft/GameTestServer]: [                ]
+[14:48:11] [Server thread/INFO] [minecraft/PlayerList]: test-mock-player[embedded] logged in with entity id 2 at (-5.5, -60.0, 4.5)
+[14:48:11] [Server thread/INFO] [minecraft/MinecraftServer]: test-mock-player joined the game
+[14:48:11] [Server thread/DEBUG] [voicechat/]: [voicechat/PlayerStateManager] Setting default state of test-mock-player: {disabled=false, disconnected=true, uuid=a4500ca6-b15a-4cc9-9c2f-c42191f77a0d, name=test-mock-player, group=null}
+[14:48:11] [Server thread/ERROR] [minecraft/Display]: Display entityNot a string
+[14:48:12] [Server thread/INFO] [minecraft/GameTestServer]: [_               ]
+[14:48:12] [Server thread/INFO] [minecraft/GameTestServer]: [_               ]
+[14:48:12] [Server thread/INFO] [minecraft/MinecraftServer]: test-mock-player has made the advancement [Bring Home the Beacon]
+[14:48:12] [Server thread/INFO] [minecraft/GameTestServer]: [_               ]
+[14:48:12] [Server thread/INFO] [minecraft/GameTestServer]: [_               ]
+[14:48:12] [Server thread/INFO] [minecraft/GameTestServer]: [_               ]
+[14:48:12] [Server thread/INFO] [minecraft/GameTestServer]: [_               ]
+[14:48:12] [Server thread/INFO] [minecraft/GameTestServer]: [_               ]
+[14:48:12] [Server thread/INFO] [minecraft/GameTestServer]: [_               ]
+[14:48:12] [Server thread/INFO] [minecraft/GameTestServer]: [_               ]
+[14:48:12] [Server thread/INFO] [minecraft/GameTestServer]: [_               ]
+[14:48:12] [Server thread/INFO] [minecraft/GameTestServer]: [_               ]
+[14:48:12] [Server thread/INFO] [minecraft/GameTestServer]: [_               ]
+[14:48:12] [Server thread/INFO] [minecraft/GameTestServer]: [_               ]
+[14:48:12] [Server thread/INFO] [minecraft/GameTestServer]: [_               ]
+[14:48:12] [Server thread/INFO] [minecraft/GameTestServer]: [_               ]
+[14:48:12] [Server thread/INFO] [minecraft/GameTestServer]: [_               ]
+[14:48:12] [Server thread/INFO] [minecraft/GameTestServer]: [_               ]
+[14:48:12] [Server thread/INFO] [minecraft/GameTestServer]: [_               ]
+[14:48:12] [Server thread/INFO] [minecraft/GameTestServer]: [_               ]
+[14:48:12] [Server thread/INFO] [minecraft/GameTestServer]: [_               ]
+[14:48:12] [Server thread/INFO] [minecraft/GameTestServer]: [_               ]
+[14:48:12] [Server thread/INFO] [minecraft/GameTestServer]: [_               ]
+[14:48:12] [Server thread/INFO] [minecraft/GameTestServer]: [_               ]
+[14:48:12] [Server thread/INFO] [minecraft/GameTestServer]: [_               ]
+[14:48:12] [Server thread/INFO] [minecraft/GameTestServer]: [_               ]
+[14:48:12] [Server thread/INFO] [minecraft/GameTestServer]: [_               ]
+[14:48:12] [Server thread/INFO] [minecraft/GameTestServer]: [_               ]
+[14:48:12] [Server thread/INFO] [minecraft/GameTestServer]: [_               ]
+[14:48:12] [Server thread/INFO] [minecraft/GameTestServer]: [_               ]
+[14:48:12] [Server thread/INFO] [minecraft/GameTestServer]: [_               ]
+[14:48:12] [Server thread/INFO] [minecraft/GameTestServer]: [_               ]
+[14:48:12] [Server thread/INFO] [minecraft/GameTestServer]: [_               ]
+[14:48:12] [Server thread/INFO] [minecraft/GameTestServer]: [_               ]
+[14:48:12] [Server thread/INFO] [minecraft/GameTestServer]: [_               ]
+[14:48:12] [Server thread/INFO] [minecraft/GameTestServer]: [_               ]
+[14:48:12] [Server thread/INFO] [minecraft/GameTestServer]: [_               ]
+[14:48:12] [Server thread/INFO] [minecraft/GameTestServer]: [_               ]
+[14:48:12] [Server thread/INFO] [minecraft/GameTestServer]: [_               ]
+[14:48:12] [Server thread/INFO] [minecraft/GameTestServer]: [_               ]
+[14:48:12] [Server thread/INFO] [minecraft/GameTestServer]: [_               ]
+[14:48:12] [Server thread/INFO] [minecraft/GameTestServer]: [_               ]
+[14:48:12] [Server thread/INFO] [minecraft/GameTestServer]: [_               ]
+[14:48:12] [Server thread/INFO] [minecraft/GameTestServer]: [_               ]
+[14:48:12] [Server thread/INFO] [minecraft/GameTestServer]: [_               ]
+[14:48:12] [Server thread/INFO] [minecraft/GameTestServer]: [_               ]
+[14:48:12] [Server thread/INFO] [minecraft/GameTestServer]: [_               ]
+[14:48:12] [Server thread/INFO] [minecraft/GameTestServer]: [_               ]
+[14:48:12] [Server thread/INFO] [minecraft/GameTestServer]: [_               ]
+[14:48:12] [Server thread/INFO] [minecraft/GameTestServer]: [_               ]
+[14:48:12] [Server thread/INFO] [minecraft/GameTestServer]: [_               ]
+[14:48:12] [Server thread/INFO] [minecraft/GameTestServer]: [_               ]
+[14:48:12] [Server thread/INFO] [minecraft/GameTestServer]: [_               ]
+[14:48:12] [Server thread/INFO] [minecraft/GameTestServer]: [_               ]
+[14:48:12] [Server thread/INFO] [minecraft/GameTestServer]: [_               ]
+[14:48:12] [Server thread/INFO] [minecraft/GameTestServer]: [_               ]
+[14:48:12] [Server thread/INFO] [minecraft/GameTestServer]: [_               ]
+[14:48:12] [Server thread/INFO] [minecraft/GameTestServer]: [_               ]
+[14:48:12] [Server thread/INFO] [minecraft/GameTestServer]: [_               ]
+[14:48:12] [Server thread/INFO] [minecraft/GameTestServer]: [_               ]
+[14:48:12] [Server thread/INFO] [minecraft/GameTestServer]: [_               ]
+[14:48:12] [Server thread/INFO] [minecraft/GameTestServer]: [_               ]
+[14:48:13] [Server thread/ERROR] [minecraft/Display]: Display entityNot a string
+[14:48:13] [Server thread/DEBUG] [voicechat/]: [voicechat/PlayerStateManager] Removing state of test-mock-player
+[14:48:13] [Server thread/INFO] [voicechat/]: [voicechat/ServerVoiceEvents] Disconnecting client test-mock-player
+[14:48:13] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'defaultBatch:0' (15 tests)...
+[14:48:13] [Server thread/INFO] [minecraft/GameTestServer]: [+               ]
+[14:48:13] [Server thread/INFO] [minecraft/PlayerList]: test-mock-player[embedded] logged in with entity id 6 at (1.5, -60.0, -2.5)
+[14:48:13] [Server thread/INFO] [minecraft/MinecraftServer]: test-mock-player joined the game
+[14:48:13] [Server thread/DEBUG] [voicechat/]: [voicechat/PlayerStateManager] Setting default state of test-mock-player: {disabled=false, disconnected=true, uuid=ab3ad241-2d71-442f-b314-203611755833, name=test-mock-player, group=null}
+[14:48:13] [Server thread/DEBUG] [voicechat/]: [voicechat/PlayerStateManager] Removing state of test-mock-player
+[14:48:13] [Server thread/INFO] [voicechat/]: [voicechat/ServerVoiceEvents] Disconnecting client test-mock-player
+[14:48:13] [Server thread/INFO] [minecraft/PlayerList]: test-mock-player[embedded] logged in with entity id 9 at (-1.5, -60.0, 4.5)
+[14:48:13] [Server thread/INFO] [minecraft/MinecraftServer]: test-mock-player joined the game
+[14:48:13] [Server thread/DEBUG] [voicechat/]: [voicechat/PlayerStateManager] Setting default state of test-mock-player: {disabled=false, disconnected=true, uuid=4b4db2db-9eb0-451c-86d0-c093e5499c79, name=test-mock-player, group=null}
+[14:48:13] [Server thread/DEBUG] [voicechat/]: [voicechat/PlayerStateManager] Removing state of test-mock-player
+[14:48:13] [Server thread/INFO] [voicechat/]: [voicechat/ServerVoiceEvents] Disconnecting client test-mock-player
+[14:48:13] [Server thread/INFO] [minecraft/PlayerList]: test-mock-player[embedded] logged in with entity id 12 at (9.5, -60.0, 7.5)
+[14:48:13] [Server thread/INFO] [minecraft/MinecraftServer]: test-mock-player joined the game
+[14:48:13] [Server thread/DEBUG] [voicechat/]: [voicechat/PlayerStateManager] Setting default state of test-mock-player: {disabled=false, disconnected=true, uuid=831e30e2-fcec-442e-b956-61493ab4c7b7, name=test-mock-player, group=null}
+[14:48:13] [Server thread/INFO] [minecraft/MinecraftServer]: test-mock-player has made the advancement [Monster Hunter]
+[14:48:13] [Server thread/DEBUG] [voicechat/]: [voicechat/PlayerStateManager] Removing state of test-mock-player
+[14:48:13] [Server thread/INFO] [voicechat/]: [voicechat/ServerVoiceEvents] Disconnecting client test-mock-player
+[14:48:13] [Server thread/INFO] [minecraft/PlayerList]: test-mock-player[embedded] logged in with entity id 17 at (-6.5, -60.0, 2.5)
+[14:48:13] [Server thread/INFO] [minecraft/MinecraftServer]: test-mock-player joined the game
+[14:48:13] [Server thread/DEBUG] [voicechat/]: [voicechat/PlayerStateManager] Setting default state of test-mock-player: {disabled=false, disconnected=true, uuid=26f41914-6445-4dd8-bb83-ffc5d392afcd, name=test-mock-player, group=null}
+[14:48:13] [Server thread/DEBUG] [voicechat/]: [voicechat/PlayerStateManager] Removing state of test-mock-player
+[14:48:13] [Server thread/INFO] [voicechat/]: [voicechat/ServerVoiceEvents] Disconnecting client test-mock-player
+[14:48:13] [Server thread/INFO] [minecraft/PlayerList]: test-mock-player[embedded] logged in with entity id 19 at (-5.5, -60.0, 9.5)
+[14:48:13] [Server thread/INFO] [minecraft/MinecraftServer]: test-mock-player joined the game
+[14:48:13] [Server thread/DEBUG] [voicechat/]: [voicechat/PlayerStateManager] Setting default state of test-mock-player: {disabled=false, disconnected=true, uuid=9b8c2433-e96a-4ba4-bed4-10186a12a01f, name=test-mock-player, group=null}
+[14:48:13] [Server thread/DEBUG] [voicechat/]: [voicechat/PlayerStateManager] Removing state of test-mock-player
+[14:48:13] [Server thread/INFO] [voicechat/]: [voicechat/ServerVoiceEvents] Disconnecting client test-mock-player
+[14:48:13] [Server thread/INFO] [minecraft/PlayerList]: test-mock-player[embedded] logged in with entity id 21 at (10.5, -60.0, 9.5)
+[14:48:13] [Server thread/INFO] [minecraft/MinecraftServer]: test-mock-player joined the game
+[14:48:13] [Server thread/DEBUG] [voicechat/]: [voicechat/PlayerStateManager] Setting default state of test-mock-player: {disabled=false, disconnected=true, uuid=0605c2a5-73a8-445e-be19-2eb33a1c03ac, name=test-mock-player, group=null}
+[14:48:13] [Server thread/INFO] [minecraft/PlayerList]: test-mock-player[embedded] logged in with entity id 24 at (-5.5, -60.0, -2.5)
+[14:48:13] [Server thread/INFO] [minecraft/MinecraftServer]: test-mock-player joined the game
+[14:48:13] [Server thread/DEBUG] [voicechat/]: [voicechat/PlayerStateManager] Setting default state of test-mock-player: {disabled=false, disconnected=true, uuid=c7754dae-7677-4107-9c8e-40b955169f09, name=test-mock-player, group=null}
+[14:48:13] [Server thread/DEBUG] [voicechat/]: [voicechat/PlayerStateManager] Removing state of test-mock-player
+[14:48:13] [Server thread/INFO] [voicechat/]: [voicechat/ServerVoiceEvents] Disconnecting client test-mock-player
+[14:48:13] [Server thread/INFO] [minecraft/PlayerList]: test-mock-player[embedded] logged in with entity id 27 at (2.5, -60.0, -4.5)
+[14:48:13] [Server thread/INFO] [minecraft/MinecraftServer]: test-mock-player joined the game
+[14:48:13] [Server thread/DEBUG] [voicechat/]: [voicechat/PlayerStateManager] Setting default state of test-mock-player: {disabled=false, disconnected=true, uuid=df966e6e-4819-44a0-b933-4188ba3ebf52, name=test-mock-player, group=null}
+[14:48:13] [Server thread/DEBUG] [voicechat/]: [voicechat/PlayerStateManager] Removing state of test-mock-player
+[14:48:13] [Server thread/INFO] [voicechat/]: [voicechat/ServerVoiceEvents] Disconnecting client test-mock-player
+[14:48:13] [Server thread/INFO] [minecraft/PlayerList]: test-mock-player[embedded] logged in with entity id 30 at (1.5, -60.0, 2.5)
+[14:48:13] [Server thread/INFO] [minecraft/MinecraftServer]: test-mock-player joined the game
+[14:48:13] [Server thread/DEBUG] [voicechat/]: [voicechat/PlayerStateManager] Setting default state of test-mock-player: {disabled=false, disconnected=true, uuid=74cd5a6e-751b-468a-887c-3b2a6bd95801, name=test-mock-player, group=null}
+[14:48:13] [Server thread/DEBUG] [voicechat/]: [voicechat/PlayerStateManager] Removing state of test-mock-player
+[14:48:13] [Server thread/INFO] [voicechat/]: [voicechat/ServerVoiceEvents] Disconnecting client test-mock-player
+[14:48:13] [Server thread/INFO] [minecraft/PlayerList]: test-mock-player[embedded] logged in with entity id 32 at (3.5, -60.0, 9.5)
+[14:48:13] [Server thread/INFO] [minecraft/MinecraftServer]: test-mock-player joined the game
+[14:48:13] [Server thread/DEBUG] [voicechat/]: [voicechat/PlayerStateManager] Setting default state of test-mock-player: {disabled=false, disconnected=true, uuid=84cc218f-2475-4248-bd8a-f2930c72dcf6, name=test-mock-player, group=null}
+[14:48:13] [Server thread/DEBUG] [voicechat/]: [voicechat/PlayerStateManager] Removing state of test-mock-player
+[14:48:13] [Server thread/INFO] [voicechat/]: [voicechat/ServerVoiceEvents] Disconnecting client test-mock-player
+[14:48:13] [Server thread/INFO] [minecraft/PlayerList]: test-mock-player[embedded] logged in with entity id 34 at (-8.5, -60.0, -2.5)
+[14:48:13] [Server thread/INFO] [minecraft/MinecraftServer]: test-mock-player joined the game
+[14:48:13] [Server thread/DEBUG] [voicechat/]: [voicechat/PlayerStateManager] Setting default state of test-mock-player: {disabled=false, disconnected=true, uuid=2a7a26a5-64eb-4f90-ac1f-9435fbd597d5, name=test-mock-player, group=null}
+[14:48:13] [Server thread/DEBUG] [voicechat/]: [voicechat/PlayerStateManager] Removing state of test-mock-player
+[14:48:13] [Server thread/INFO] [voicechat/]: [voicechat/ServerVoiceEvents] Disconnecting client test-mock-player
+[14:48:13] [Server thread/INFO] [minecraft/PlayerList]: test-mock-player[embedded] logged in with entity id 36 at (0.5, -60.0, 6.5)
+[14:48:13] [Server thread/INFO] [minecraft/MinecraftServer]: test-mock-player joined the game
+[14:48:13] [Server thread/DEBUG] [voicechat/]: [voicechat/PlayerStateManager] Setting default state of test-mock-player: {disabled=false, disconnected=true, uuid=701e6f5c-5833-4737-b1f5-c7b054d02d2e, name=test-mock-player, group=null}
+[14:48:13] [Server thread/DEBUG] [voicechat/]: [voicechat/PlayerStateManager] Removing state of test-mock-player
+[14:48:13] [Server thread/INFO] [voicechat/]: [voicechat/ServerVoiceEvents] Disconnecting client test-mock-player
+[14:48:13] [Server thread/INFO] [minecraft/PlayerList]: test-mock-player[embedded] logged in with entity id 38 at (9.5, -60.0, 7.5)
+[14:48:13] [Server thread/INFO] [minecraft/MinecraftServer]: test-mock-player joined the game
+[14:48:13] [Server thread/DEBUG] [voicechat/]: [voicechat/PlayerStateManager] Setting default state of test-mock-player: {disabled=false, disconnected=true, uuid=c6150e38-b008-4939-a1e5-07129a8d9404, name=test-mock-player, group=null}
+[14:48:13] [Server thread/DEBUG] [voicechat/]: [voicechat/PlayerStateManager] Removing state of test-mock-player
+[14:48:13] [Server thread/INFO] [voicechat/]: [voicechat/ServerVoiceEvents] Disconnecting client test-mock-player
+[14:48:13] [Server thread/INFO] [minecraft/MinecraftServer]: test-mock-player has made the advancement [Bring Home the Beacon]
+[14:48:13] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++_++++++++]
+[14:48:14] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++_++++++++]
+[14:48:14] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++_++++++++]
+[14:48:14] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++_++++++++]
+[14:48:14] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++_++++++++]
+[14:48:14] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++_++++++++]
+[14:48:14] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++_++++++++]
+[14:48:14] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++_++++++++]
+[14:48:14] [Server thread/DEBUG] [voicechat/]: [voicechat/PlayerStateManager] Removing state of test-mock-player
+[14:48:14] [Server thread/INFO] [voicechat/]: [voicechat/ServerVoiceEvents] Disconnecting client test-mock-player
+[14:48:14] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++++++++]
+[14:48:14] [Server thread/INFO] [minecraft/GameTestServer]: ========= 16 GAME TESTS COMPLETE IN 3.676 s ======================
+[14:48:14] [Server thread/INFO] [minecraft/GameTestServer]: All 16 required tests passed :)
+[14:48:14] [Server thread/INFO] [minecraft/GameTestServer]: ====================================================
+[14:48:14] [Server thread/INFO] [minecraft/MinecraftServer]: Stopping server
+[14:48:14] [Server thread/INFO] [minecraft/MinecraftServer]: Saving players
+[14:48:14] [Server thread/INFO] [minecraft/MinecraftServer]: Saving worlds
+[14:48:15] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[Test Level]'/minecraft:overworld
+[14:48:15] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[Test Level]'/minecraft:the_end
+[14:48:15] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[Test Level]'/minecraft:the_nether
+[14:48:15] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (world): All chunks are saved
+[14:48:15] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[14:48:15] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[14:48:15] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage: All dimensions are saved
+[14:48:15] [Server thread/INFO] [minecraft/GameTestServer]: Game test server shutting down
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1798469241741.json
+
+[Incubating] Problems report is available at: file:///home/runner/work/barganhe/barganhe/build/reports/problems/problems-report.html
+
+BUILD SUCCESSFUL in 59s
+11 actionable tasks: 11 executed

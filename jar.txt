@@ -1,0 +1,755 @@
+Archive:  build/libs/barganhe-neoforge-1.21.1-0.19.0.jar
+  Length      Date    Time    Name
+---------  ---------- -----   ----
+        0  2026-12-28 14:47   META-INF/
+       25  2026-12-28 14:47   META-INF/MANIFEST.MF
+        0  2026-12-28 14:47   com/
+        0  2026-12-28 14:47   com/barganhe/
+    10965  2026-12-28 14:47   com/barganhe/Config.class
+        0  2026-12-28 14:47   com/barganhe/honor/
+     4049  2026-12-28 14:47   com/barganhe/honor/CreditStore.class
+     2078  2026-12-28 14:47   com/barganhe/honor/CreditService$Result.class
+     2907  2026-12-28 14:47   com/barganhe/honor/HonorStore.class
+     4634  2026-12-28 14:47   com/barganhe/honor/HonorService.class
+     3060  2026-12-28 14:47   com/barganhe/honor/Honor.class
+    12091  2026-12-28 14:47   com/barganhe/honor/CreditService.class
+     7669  2026-12-28 14:47   com/barganhe/honor/HonorEvents.class
+     1752  2026-12-28 14:47   com/barganhe/honor/Honor$Tier.class
+     2146  2026-12-28 14:47   com/barganhe/honor/CreditStore$Debt.class
+     9186  2026-12-28 14:47   com/barganhe/honor/HonorHostility.class
+        0  2026-12-28 14:47   com/barganhe/config/
+     1637  2026-12-28 14:47   com/barganhe/config/ConfigSync$Result.class
+    10580  2026-12-28 14:47   com/barganhe/config/ConfigSync.class
+        0  2026-12-28 14:47   com/barganhe/haggle/
+     1419  2026-12-28 14:47   com/barganhe/haggle/Weapon.class
+     1660  2026-12-28 14:47   com/barganhe/haggle/Request.class
+     1266  2026-12-28 14:47   com/barganhe/haggle/Currency$Coin.class
+     1864  2026-12-28 14:47   com/barganhe/haggle/HaggleRules$Deal.class
+     3299  2026-12-28 14:47   com/barganhe/haggle/Robbery.class
+      849  2026-12-28 14:47   com/barganhe/haggle/OtherCoins$1.class
+     1835  2026-12-28 14:47   com/barganhe/haggle/Mood.class
+     2241  2026-12-28 14:47   com/barganhe/haggle/HaggleStore.class
+     5660  2026-12-28 14:47   com/barganhe/haggle/OtherCoins.class
+      783  2026-12-28 14:47   com/barganhe/haggle/GolemAlarm$Alarm.class
+     3201  2026-12-28 14:47   com/barganhe/haggle/Intimidation.class
+     7155  2026-12-28 14:47   com/barganhe/haggle/Insults.class
+     3681  2026-12-28 14:47   com/barganhe/haggle/HaggleRules.class
+     2104  2026-12-28 14:47   com/barganhe/haggle/Charm.class
+     2326  2026-12-28 14:47   com/barganhe/haggle/Currency.class
+     1460  2026-12-28 14:47   com/barganhe/haggle/Weapons.class
+     1013  2026-12-28 14:47   com/barganhe/haggle/Insults$1.class
+      810  2026-12-28 14:47   com/barganhe/haggle/Intimidation$1.class
+     7127  2026-12-28 14:47   com/barganhe/haggle/GolemAlarm.class
+        0  2026-12-28 14:47   com/barganhe/ai/
+     1678  2026-12-28 14:47   com/barganhe/ai/NegotiationBrain$PlayerLine.class
+     1002  2026-12-28 14:47   com/barganhe/ai/FishAudio$ApiException.class
+      738  2026-12-28 14:47   com/barganhe/ai/GeminiJson$1.class
+     6395  2026-12-28 14:47   com/barganhe/ai/GeminiBrain.class
+     1378  2026-12-28 14:47   com/barganhe/ai/NegotiationBrain.class
+    14652  2026-12-28 14:47   com/barganhe/ai/GeminiJson.class
+     6031  2026-12-28 14:47   com/barganhe/ai/NegotiationBrain$VillagerContext.class
+     2434  2026-12-28 14:47   com/barganhe/ai/NegotiationBrain$Reply.class
+     5715  2026-12-28 14:47   com/barganhe/ai/FishAudio.class
+     1006  2026-12-28 14:47   com/barganhe/ai/GeminiBrain$ApiException.class
+     1860  2026-12-28 14:47   com/barganhe/ai/AiLevel.class
+        0  2026-12-28 14:47   com/barganhe/audio/
+     1551  2026-12-28 14:47   com/barganhe/audio/Audio$Pcm.class
+     2840  2026-12-28 14:47   com/barganhe/audio/Audio.class
+     2304  2026-12-28 14:47   com/barganhe/audio/SpeechBuffer.class
+        0  2026-12-28 14:47   com/barganhe/voice/
+      632  2026-12-28 14:47   com/barganhe/voice/BarganheVoicePlugin$Recording.class
+     9631  2026-12-28 14:47   com/barganhe/voice/BarganheVoicePlugin.class
+        0  2026-12-28 14:47   com/barganhe/region/
+     1362  2026-12-28 14:47   com/barganhe/region/RegionalDialect.class
+     5523  2026-12-28 14:47   com/barganhe/region/RegionalDialect$Region.class
+     1264  2026-12-28 14:47   com/barganhe/region/Disguise$Event.class
+     1919  2026-12-28 14:47   com/barganhe/region/Disguise$Result.class
+     3308  2026-12-28 14:47   com/barganhe/region/Disguise$State.class
+     2836  2026-12-28 14:47   com/barganhe/region/Disguise.class
+        0  2026-12-28 14:47   com/barganhe/conversation/
+    15557  2026-12-28 14:47   com/barganhe/conversation/RaidAlarm.class
+      648  2026-12-28 14:47   com/barganhe/conversation/ConversationManager$Trading.class
+      978  2026-12-28 14:47   com/barganhe/conversation/Routines$State.class
+      903  2026-12-28 14:47   com/barganhe/conversation/Routines$1.class
+    27694  2026-12-28 14:47   com/barganhe/conversation/Routines.class
+     1436  2026-12-28 14:47   com/barganhe/conversation/ConversationManager$Kind.class
+     1380  2026-12-28 14:47   com/barganhe/conversation/Conversation.class
+      871  2026-12-28 14:47   com/barganhe/conversation/RaidAlarm$1.class
+     1008  2026-12-28 14:47   com/barganhe/conversation/ConversationManager$Caption.class
+     6431  2026-12-28 14:47   com/barganhe/conversation/SpeechBubbles.class
+     1593  2026-12-28 14:47   com/barganhe/conversation/ConversationManager$1.class
+     2061  2026-12-28 14:47   com/barganhe/conversation/ConversationManager$Leaving.class
+    90010  2026-12-28 14:47   com/barganhe/conversation/ConversationManager.class
+     1136  2026-12-28 14:47   com/barganhe/conversation/Personality.class
+     1923  2026-12-28 14:47   com/barganhe/conversation/Routines$Village.class
+    12686  2026-12-28 14:47   com/barganhe/conversation/Recorder.class
+     2330  2026-12-28 14:47   com/barganhe/conversation/SpeechBubbles$Bubble.class
+      550  2026-12-28 14:47   com/barganhe/conversation/RaidAlarm$State.class
+        0  2026-12-28 14:47   com/barganhe/speech/
+      748  2026-12-28 14:47   com/barganhe/speech/Lines$1.class
+    29724  2026-12-28 14:47   com/barganhe/speech/Lines$Situation.class
+     5111  2026-12-28 14:47   com/barganhe/speech/VoiceCache.class
+    14116  2026-12-28 14:47   com/barganhe/speech/Lines.class
+     1561  2026-12-28 14:47   com/barganhe/speech/Recent.class
+     9035  2026-12-28 14:47   com/barganhe/speech/Recorded.class
+     3521  2026-12-28 14:47   com/barganhe/speech/Topic.class
+     2811  2026-12-28 14:47   com/barganhe/speech/Subtitles.class
+        0  2026-12-28 14:47   com/barganhe/offline/
+     5605  2026-12-28 14:47   com/barganhe/offline/Autoteste.class
+     2161  2026-12-28 14:47   com/barganhe/offline/IntentClassifier$Intent.class
+    13261  2026-12-28 14:47   com/barganhe/offline/VoiceModel.class
+     1335  2026-12-28 14:47   com/barganhe/offline/VoiceModel$State.class
+     7994  2026-12-28 14:47   com/barganhe/offline/OfflineBrain.class
+    23697  2026-12-28 14:47   com/barganhe/offline/IntentClassifier.class
+        0  2026-12-28 14:47   com/barganhe/client/
+     1438  2026-12-28 14:47   com/barganhe/client/BarganheConfigScreen$Kind.class
+      837  2026-12-28 14:47   com/barganhe/client/NotificationHud$Notice.class
+     2138  2026-12-28 14:47   com/barganhe/client/BarganheConfigScreen$Tab.class
+     6431  2026-12-28 14:47   com/barganhe/client/NotificationHud.class
+     7209  2026-12-28 14:47   com/barganhe/client/BarganheClient.class
+     3857  2026-12-28 14:47   com/barganhe/client/BarganheConfigScreen$FieldDef.class
+    21347  2026-12-28 14:47   com/barganhe/client/BarganheConfigScreen.class
+        0  2026-12-28 14:47   com/barganhe/gametest/
+    25719  2026-12-28 14:47   com/barganhe/gametest/BarganheGameTests.class
+        0  2026-12-28 14:47   com/barganhe/routine/
+     1286  2026-12-28 14:47   com/barganhe/routine/Stalls$Cell.class
+     1662  2026-12-28 14:47   com/barganhe/routine/Stalls$Spot.class
+     1422  2026-12-28 14:47   com/barganhe/routine/RoutinePlan$Job.class
+     6066  2026-12-28 14:47   com/barganhe/routine/Stalls.class
+     1537  2026-12-28 14:47   com/barganhe/routine/RoutinePlan.class
+      317  2026-12-28 14:47   com/barganhe/routine/Stalls$Grid.class
+        0  2026-12-28 14:47   com/barganhe/network/
+     4059  2026-12-28 14:47   com/barganhe/network/ConfigUpdatePayload.class
+     4974  2026-12-28 14:47   com/barganhe/network/HonorNotificationPayload.class
+     4037  2026-12-28 14:47   com/barganhe/network/ConfigSyncPayload.class
+     2670  2026-12-28 14:47   com/barganhe/network/OpenConfigPayload.class
+     7254  2026-12-28 14:47   com/barganhe/network/BarganheNetwork.class
+     4371  2026-12-28 14:47   com/barganhe/network/ConfigSaveResultPayload.class
+     2697  2026-12-28 14:47   com/barganhe/network/ConfigRequestPayload.class
+     2610  2026-12-28 14:47   com/barganhe/Barganhe.class
+        0  2026-12-28 14:47   com/barganhe/sound/
+     2867  2026-12-28 14:47   com/barganhe/sound/BarganheSounds.class
+      593  2026-12-28 14:47   META-INF/neoforge.mods.toml
+       61  2026-12-28 14:47   pack.mcmeta
+        0  2026-12-28 14:47   assets/
+        0  2026-12-28 14:47   assets/barganhe/
+        0  2026-12-28 14:47   assets/barganhe/falas/
+   109822  2026-12-28 14:47   assets/barganhe/falas/Mermão, você é muito folgado.wav
+    99804  2026-12-28 14:47   assets/barganhe/falas/Não tenho nada que você possa levar.wav
+   116664  2026-12-28 14:47   assets/barganhe/falas/Inté, sô Volta pra tomar um café.wav
+   130814  2026-12-28 14:47   assets/barganhe/falas/Fale de novo, que meu ouvido não é dos melhores.wav
+   125876  2026-12-28 14:47   assets/barganhe/falas/E aí, parceiro Tô só de boa na praça.wav
+   112408  2026-12-28 14:47   assets/barganhe/falas/Moro ali, na casa que ainda tem porta.wav
+    84932  2026-12-28 14:47   assets/barganhe/falas/Encosta de novo pra você ver.wav
+   119136  2026-12-28 14:47   assets/barganhe/falas/Picareta, machado, o que vai ser.wav
+    73698  2026-12-28 14:47   assets/barganhe/falas/Entendi E então.wav
+   100200  2026-12-28 14:47   assets/barganhe/falas/É assim que um villager pensa melhor.wav
+   124418  2026-12-28 14:47   assets/barganhe/falas/Ofendeu, pagou Ficou mais caro.wav
+    26360  2026-12-28 14:47   assets/barganhe/falas/E aí.wav
+    65210  2026-12-28 14:47   assets/barganhe/falas/Filho da puta.wav
+    91112  2026-12-28 14:47   assets/barganhe/falas/Tudo na paz O que vai levar.wav
+   112832  2026-12-28 14:47   assets/barganhe/falas/Ótimo Abra as trocas e escolha.wav
+    84388  2026-12-28 14:47   assets/barganhe/falas/Por hoje o preço está fechado.wav
+   125844  2026-12-28 14:47   assets/barganhe/falas/Vou levando Ainda procuro um ofício.wav
+   123636  2026-12-28 14:47   assets/barganhe/falas/Isso não paga a dívida Volte com o resto.wav
+   154428  2026-12-28 14:47   assets/barganhe/falas/O esqueleto não briga com ninguém Falta estômago.wav
+    91284  2026-12-28 14:47   assets/barganhe/falas/Boa compra Até a próxima.wav
+   125172  2026-12-28 14:47   assets/barganhe/falas/Faça coisa boa por aqui e eu mudo o tom.wav
+   104548  2026-12-28 14:47   assets/barganhe/falas/O preço está na tela, sem segredo.wav
+   109576  2026-12-28 14:47   assets/barganhe/falas/Tchau Vou voltar a olhar as nuvens.wav
+    77408  2026-12-28 14:47   assets/barganhe/falas/Acabei de tirar da bigorna.wav
+   105314  2026-12-28 14:47   assets/barganhe/falas/A safra foi boa Chegue mais.wav
+    89728  2026-12-28 14:47   assets/barganhe/falas/Gente educada é outra coisa.wav
+   100796  2026-12-28 14:47   assets/barganhe/falas/Compre o que precisa e não demore.wav
+   109006  2026-12-28 14:47   assets/barganhe/falas/E aí, parceiro, vai querer alguma coisa.wav
+    79262  2026-12-28 14:47   assets/barganhe/falas/Seu sem-vergonha.wav
+   164464  2026-12-28 14:47   assets/barganhe/falas/Porque confiança se perde rápido e volta devagar.wav
+    82202  2026-12-28 14:47   assets/barganhe/falas/Não mexo mais no preço hoje.wav
+    82030  2026-12-28 14:47   assets/barganhe/falas/Vai lá Eu fico por aqui.wav
+   106886  2026-12-28 14:47   assets/barganhe/falas/Acabou Volte depois que eu repor.wav
+    65914  2026-12-28 14:47   assets/barganhe/falas/Lá vem a praga.wav
+   105400  2026-12-28 14:47   assets/barganhe/falas/Calma lá, a gente mal se conhece.wav
+    78046  2026-12-28 14:47   assets/barganhe/falas/Obrigado pela preferência.wav
+   105934  2026-12-28 14:47   assets/barganhe/falas/Invasão Corram para dentro.wav
+    88968  2026-12-28 14:47   assets/barganhe/falas/Vai se lascar, seu corno.wav
+   109794  2026-12-28 14:47   assets/barganhe/falas/Pode repetir Eu estava distraído.wav
+    88944  2026-12-28 14:47   assets/barganhe/falas/Precisa de couro ou de sela.wav
+    25384  2026-12-28 14:47   assets/barganhe/falas/Bão.wav
+    58616  2026-12-28 14:47   assets/barganhe/falas/Fala, vivente.wav
+    50014  2026-12-28 14:47   assets/barganhe/falas/Falou, tio.wav
+   134276  2026-12-28 14:47   assets/barganhe/falas/Depois do que você fez, queria um abraço.wav
+   142548  2026-12-28 14:47   assets/barganhe/falas/Por aqui a gente não gosta de surpresa O que quer.wav
+   138772  2026-12-28 14:47   assets/barganhe/falas/Armadura boa salva a pele O que precisa.wav
+    91676  2026-12-28 14:47   assets/barganhe/falas/Vá lá, hoje estou de bom humor.wav
+    92508  2026-12-28 14:47   assets/barganhe/falas/Não tinha ninguém melhor para aparecer.wav
+    93840  2026-12-28 14:47   assets/barganhe/falas/Carne da boa Quanto vai levar.wav
+    29684  2026-12-28 14:47   assets/barganhe/falas/Oxente.wav
+   105334  2026-12-28 14:47   assets/barganhe/falas/Até mais Aparece para conversar.wav
+   108278  2026-12-28 14:47   assets/barganhe/falas/Então dá licença, que eu tenho o que fazer.wav
+   107768  2026-12-28 14:47   assets/barganhe/falas/Porque sua fama chegou antes de você.wav
+   127104  2026-12-28 14:47   assets/barganhe/falas/Gosto de cenoura, batata e beterraba.wav
+    58128  2026-12-28 14:47   assets/barganhe/falas/Que merda você quer.wav
+   183698  2026-12-28 14:47   assets/barganhe/falas/Disso cuido eu Na vila, cada um ama quem quiser.wav
+   102910  2026-12-28 14:47   assets/barganhe/falas/Não tem nada seu no meu caderninho.wav
+    99900  2026-12-28 14:47   assets/barganhe/falas/Fiado Para você, não.wav
+    90392  2026-12-28 14:47   assets/barganhe/falas/Sei lá O que você acha.wav
+   144182  2026-12-28 14:47   assets/barganhe/falas/Oxente, chegue mais, meu rei Vai querer o quê.wav
+   143140  2026-12-28 14:47   assets/barganhe/falas/Peguei a farsa, tchê Agora ficou mais caro.wav
+    81954  2026-12-28 14:47   assets/barganhe/falas/Assim eu até fico animado.wav
+    44118  2026-12-28 14:47   assets/barganhe/falas/Viu, parceiro.wav
+   128070  2026-12-28 14:47   assets/barganhe/falas/Grande Proporcional à sabedoria.wav
+   141714  2026-12-28 14:47   assets/barganhe/falas/Que ousadia Nem me pagou um bolo ainda.wav
+   118756  2026-12-28 14:47   assets/barganhe/falas/Impressão sua Está tudo tranquilo.wav
+   126426  2026-12-28 14:47   assets/barganhe/falas/Preço justo, pode conferir nas trocas.wav
+   154382  2026-12-28 14:47   assets/barganhe/falas/Bah, esse sotaque não é daqui Mentiroso.wav
+   129834  2026-12-28 14:47   assets/barganhe/falas/Eles fugiram A vila está salva.wav
+   103090  2026-12-28 14:47   assets/barganhe/falas/Tudo bem Vou cuidar da minha vida.wav
+   106988  2026-12-28 14:47   assets/barganhe/falas/Negócio bom para os dois Feito.wav
+   137016  2026-12-28 14:47   assets/barganhe/falas/Só um villager honesto tentando ganhar a vida.wav
+    97536  2026-12-28 14:47   assets/barganhe/falas/Acabou de sair do defumador.wav
+   102256  2026-12-28 14:47   assets/barganhe/falas/Pode crer, parceiro Manda o resto.wav
+    82890  2026-12-28 14:47   assets/barganhe/falas/Primeiro pague o que já deve.wav
+    71440  2026-12-28 14:47   assets/barganhe/falas/Não tenho medo de você.wav
+    95344  2026-12-28 14:47   assets/barganhe/falas/Ei, calma Eu só estava aqui.wav
+    84260  2026-12-28 14:47   assets/barganhe/falas/Vai catar coquinho, porra.wav
+   111488  2026-12-28 14:47   assets/barganhe/falas/Continue assim que o preço sobe mais.wav
+   126982  2026-12-28 14:47   assets/barganhe/falas/Conhecimento tem preço Qual você quer.wav
+    89832  2026-12-28 14:47   assets/barganhe/falas/Fechado, dou um descontinho.wav
+   111986  2026-12-28 14:47   assets/barganhe/falas/Lã macia de todas as cores.wav
+    33290  2026-12-28 14:47   assets/barganhe/falas/Opa.wav
+    76198  2026-12-28 14:47   assets/barganhe/falas/Bateu por quê, infeliz.wav
+   105780  2026-12-28 14:47   assets/barganhe/falas/Está procurando alguma coisa em especial.wav
+   102060  2026-12-28 14:47   assets/barganhe/falas/Chegou em boa hora, tem novidade.wav
+   113844  2026-12-28 14:47   assets/barganhe/falas/É nóis, tio Aparece aí, tá ligado.wav
+   109910  2026-12-28 14:47   assets/barganhe/falas/Não tenho nada, e de você não corro.wav
+   129032  2026-12-28 14:47   assets/barganhe/falas/Não está caro, sua bolsa é que está leve.wav
+    59740  2026-12-28 14:47   assets/barganhe/falas/Opa, sô.wav
+    77942  2026-12-28 14:47   assets/barganhe/falas/Não enche, seu trouxa.wav
+    91632  2026-12-28 14:47   assets/barganhe/falas/Estou sem estoque para fiado.wav
+    55600  2026-12-28 14:47   assets/barganhe/falas/Seu folgado.wav
+    98600  2026-12-28 14:47   assets/barganhe/falas/Falou, parceiro Vai na fé.wav
+    42462  2026-12-28 14:47   assets/barganhe/falas/Rensga.wav
+   133668  2026-12-28 14:47   assets/barganhe/falas/Não tenho como discordar Ficou mais barato.wav
+   126198  2026-12-28 14:47   assets/barganhe/falas/A banca da conversa fechou Só compra.wav
+   109706  2026-12-28 14:47   assets/barganhe/falas/Seu desgraçado, vai se foder.wav
+   125384  2026-12-28 14:47   assets/barganhe/falas/Também já passei por isso Fica mais barato.wav
+   125670  2026-12-28 14:47   assets/barganhe/falas/É isso, tio Negócio feito, tá ligado.wav
+   104230  2026-12-28 14:47   assets/barganhe/falas/Desembucha, que meu dia estava bom.wav
+   128472  2026-12-28 14:47   assets/barganhe/falas/Elogio desses merece um abatimento.wav
+   106636  2026-12-28 14:47   assets/barganhe/falas/Moro aqui desde que me entendo por gente.wav
+    96522  2026-12-28 14:47   assets/barganhe/falas/Bom te ver Vamos negociar.wav
+   116274  2026-12-28 14:47   assets/barganhe/falas/Pagou direitinho Pode voltar sempre.wav
+    86374  2026-12-28 14:47   assets/barganhe/falas/Meio à toa, para ser sincero.wav
+   126550  2026-12-28 14:47   assets/barganhe/falas/Pelo amor de tudo, ajudem a gente.wav
+   133238  2026-12-28 14:47   assets/barganhe/falas/Toma, leva tudo Só não me machuque.wav
+    94254  2026-12-28 14:47   assets/barganhe/falas/Boa Veja as ofertas.wav
+   111528  2026-12-28 14:47   assets/barganhe/falas/Toquem o sino Toquem o sino.wav
+   120884  2026-12-28 14:47   assets/barganhe/falas/Cadê o meu pagamento O prazo já passou.wav
+    44690  2026-12-28 14:47   assets/barganhe/falas/Huuum.wav
+   112204  2026-12-28 14:47   assets/barganhe/falas/Te cuida, piá Capaz que neve.wav
+   146838  2026-12-28 14:47   assets/barganhe/falas/Se eu fosse programado, saberia contar piada.wav
+    50316  2026-12-28 14:47   assets/barganhe/falas/Oxe, oi.wav
+    75506  2026-12-28 14:47   assets/barganhe/falas/Vá pela sombra, meu rei.wav
+    73238  2026-12-28 14:47   assets/barganhe/falas/Oi Fique à vontade.wav
+    38592  2026-12-28 14:47   assets/barganhe/falas/Égua.wav
+   155270  2026-12-28 14:47   assets/barganhe/falas/Fico lisonjeado O golem está com ciúmes.wav
+    96378  2026-12-28 14:47   assets/barganhe/falas/Primeiro mostre que é de confiança.wav
+   134080  2026-12-28 14:47   assets/barganhe/falas/Curioso, hein Gosto de quem me trata bem.wav
+   124648  2026-12-28 14:47   assets/barganhe/falas/É para sentir cheiro de encrenca de longe.wav
+    96402  2026-12-28 14:47   assets/barganhe/falas/Porque você não é flor que se cheire.wav
+   107768  2026-12-28 14:47   assets/barganhe/falas/Alguém me ajude Ladrão.wav
+   147688  2026-12-28 14:47   assets/barganhe/falas/Velho o bastante para lembrar da primeira esmeralda.wav
+   104888  2026-12-28 14:47   assets/barganhe/falas/Meu coração já é das esmeraldas.wav
+   109508  2026-12-28 14:47   assets/barganhe/falas/Oi, vizinho Que dia comprido, hein.wav
+    62986  2026-12-28 14:47   assets/barganhe/falas/Seu pilantra.wav
+   144888  2026-12-28 14:47   assets/barganhe/falas/Você ainda está no meu caderninho Pague antes.wav
+   185510  2026-12-28 14:47   assets/barganhe/falas/Por que o creeper não faz amigos Ele explode de ciúmes.wav
+    81816  2026-12-28 14:47   assets/barganhe/falas/Salve Em que posso ajudar.wav
+    71212  2026-12-28 14:47   assets/barganhe/falas/Daqui não desce mais.wav
+    72856  2026-12-28 14:47   assets/barganhe/falas/Sai para lá com esse papo.wav
+   113970  2026-12-28 14:47   assets/barganhe/falas/Não peguei essa Diga de outro jeito.wav
+   118252  2026-12-28 14:47   assets/barganhe/falas/Desculpa é fácil Quero ver melhorar.wav
+   131234  2026-12-28 14:47   assets/barganhe/falas/Meu coração é reservado Próxima pergunta.wav
+    77362  2026-12-28 14:47   assets/barganhe/falas/Seu filho de um creeper.wav
+    53832  2026-12-28 14:47   assets/barganhe/falas/Vai se foder.wav
+    93728  2026-12-28 14:47   assets/barganhe/falas/Que bom um freguês Diga lá.wav
+   159708  2026-12-28 14:47   assets/barganhe/falas/O golem é nosso guardião Não mexa com ele.wav
+   111068  2026-12-28 14:47   assets/barganhe/falas/Ninguém importante Moro por aqui.wav
+    85912  2026-12-28 14:47   assets/barganhe/falas/Amanhã a gente negocia de novo.wav
+    78382  2026-12-28 14:47   assets/barganhe/falas/Levou Já vai tarde.wav
+    40360  2026-12-28 14:47   assets/barganhe/falas/Hmmm.wav
+    74112  2026-12-28 14:47   assets/barganhe/falas/Ai Vai se foder.wav
+   117302  2026-12-28 14:47   assets/barganhe/falas/Bravo, eu Estou na paz.wav
+    82972  2026-12-28 14:47   assets/barganhe/falas/Comida crua não é comigo.wav
+   102914  2026-12-28 14:47   assets/barganhe/falas/Se achou caro, tente fabricar.wav
+   105602  2026-12-28 14:47   assets/barganhe/falas/O mundo é grande Leve um mapa.wav
+   106746  2026-12-28 14:47   assets/barganhe/falas/Desculpa não conserta o que você fez.wav
+   130088  2026-12-28 14:47   assets/barganhe/falas/Está marcado Mas conversando a gente vê.wav
+   129884  2026-12-28 14:47   assets/barganhe/falas/Você diz isso para todo villager, confessa.wav
+   101414  2026-12-28 14:47   assets/barganhe/falas/Bolo, mas só em dia de festa.wav
+    85974  2026-12-28 14:47   assets/barganhe/falas/Vai lamber sabão, caralho.wav
+   132420  2026-12-28 14:47   assets/barganhe/falas/Ouvi falar de você Coisa boa não foi.wav
+    92826  2026-12-28 14:47   assets/barganhe/falas/Sou comerciante da vila, ora.wav
+    67334  2026-12-28 14:47   assets/barganhe/falas/Gentil da sua parte.wav
+    47380  2026-12-28 14:47   assets/barganhe/falas/Capaz.wav
+   101210  2026-12-28 14:47   assets/barganhe/falas/Aquele grandão já me deu uma flor.wav
+   104012  2026-12-28 14:47   assets/barganhe/falas/Certo, mas qual coisa vai levar.wav
+    98646  2026-12-28 14:47   assets/barganhe/falas/Vai levar ou tu vai ficar só de bubuia.wav
+   106286  2026-12-28 14:47   assets/barganhe/falas/Guarde o charme Comigo não cola.wav
+    34868  2026-12-28 14:47   assets/barganhe/falas/Tá ligado.wav
+   117872  2026-12-28 14:47   assets/barganhe/falas/Só porque é você, fica mais em conta.wav
+   118732  2026-12-28 14:47   assets/barganhe/falas/Fala, tio Chegou na hora, tá ligado.wav
+    93644  2026-12-28 14:47   assets/barganhe/falas/De onde você saiu Seja breve.wav
+    54680  2026-12-28 14:47   assets/barganhe/falas/Seu mão-leve.wav
+    62966  2026-12-28 14:47   assets/barganhe/falas/Pode olhar sem pressa.wav
+   132950  2026-12-28 14:47   assets/barganhe/falas/Fechou, parceiro Trem bão esse, viu.wav
+    80464  2026-12-28 14:47   assets/barganhe/falas/Ameaça comigo não cola.wav
+    71920  2026-12-28 14:47   assets/barganhe/falas/Uai, e que mais, sô.wav
+    99892  2026-12-28 14:47   assets/barganhe/falas/Continue, não tenho pressa nenhuma.wav
+   139818  2026-12-28 14:47   assets/barganhe/falas/Você me amoleceu o coração Abaixei.wav
+    97366  2026-12-28 14:47   assets/barganhe/falas/Opa Veio puxar conversa.wav
+    59272  2026-12-28 14:47   assets/barganhe/falas/Bom te ver por aqui.wav
+    51000  2026-12-28 14:47   assets/barganhe/falas/Cuidado por aí.wav
+   128844  2026-12-28 14:47   assets/barganhe/falas/Assim você me irrita O preço subiu.wav
+    90646  2026-12-28 14:47   assets/barganhe/falas/Tira a mão das minhas coisas e fala.wav
+   137438  2026-12-28 14:47   assets/barganhe/falas/Se quiser, a gente pode conversar sobre o preço.wav
+    91258  2026-12-28 14:47   assets/barganhe/falas/Conte de novo, está faltando.wav
+    95404  2026-12-28 14:47   assets/barganhe/falas/Assim que eu gosto Pode escolher.wav
+    79964  2026-12-28 14:47   assets/barganhe/falas/De nada Volte sempre.wav
+    74234  2026-12-28 14:47   assets/barganhe/falas/Cacete, que ódio.wav
+    56156  2026-12-28 14:47   assets/barganhe/falas/Seu merda.wav
+   110454  2026-12-28 14:47   assets/barganhe/falas/Você viu o gato preto perto do poço.wav
+    88456  2026-12-28 14:47   assets/barganhe/falas/Minha cama é meu reino.wav
+    82776  2026-12-28 14:47   assets/barganhe/falas/Eu que agradeço a preferência.wav
+   103956  2026-12-28 14:47   assets/barganhe/falas/Mais barato que isso eu pago para vender.wav
+    42104  2026-12-28 14:47   assets/barganhe/falas/Te mete.wav
+   102704  2026-12-28 14:47   assets/barganhe/falas/Já está no menor preço que consigo.wav
+    98764  2026-12-28 14:47   assets/barganhe/falas/Se abaixar mais, fecho a banca.wav
+   103762  2026-12-28 14:47   assets/barganhe/falas/Arriégua, seu sem-vergonha.wav
+    22902  2026-12-28 14:47   assets/barganhe/falas/Ei.wav
+   137926  2026-12-28 14:47   assets/barganhe/falas/Ô, Zé, hoje tem trem bão na banca, sô.wav
+    22400  2026-12-28 14:47   assets/barganhe/falas/Oi.wav
+    40234  2026-12-28 14:47   assets/barganhe/falas/Fala, Zé.wav
+    79506  2026-12-28 14:47   assets/barganhe/falas/Ô criatura sem noção.wav
+   111248  2026-12-28 14:47   assets/barganhe/falas/Tudo bem Todo mundo tem um dia ruim.wav
+    93486  2026-12-28 14:47   assets/barganhe/falas/Vai explorar Tenho mapas.wav
+   125722  2026-12-28 14:47   assets/barganhe/falas/Nasci ontem Às vezes parece.wav
+   127914  2026-12-28 14:47   assets/barganhe/falas/Pedra talhada a mão O que vai construir.wav
+   112466  2026-12-28 14:47   assets/barganhe/falas/Sem compra, sem papo Vou indo.wav
+    88092  2026-12-28 14:47   assets/barganhe/falas/Casado com o serviço, dizem.wav
+   102326  2026-12-28 14:47   assets/barganhe/falas/Nunca perguntei Nasci assim.wav
+    58930  2026-12-28 14:47   assets/barganhe/falas/Isso você já falou.wav
+   119926  2026-12-28 14:47   assets/barganhe/falas/Ferramenta que não quebra à toa Veja.wav
+    96354  2026-12-28 14:47   assets/barganhe/falas/Capaz, seu piá folgado.wav
+    79744  2026-12-28 14:47   assets/barganhe/falas/Volte antes de escurecer.wav
+   148902  2026-12-28 14:47   assets/barganhe/falas/Égua, chega mais Tem coisa de rocha hoje.wav
+    98980  2026-12-28 14:47   assets/barganhe/falas/Leva o que quiser Eu vou embora.wav
+   160050  2026-12-28 14:47   assets/barganhe/falas/Filhos Só se aparecer cama e pão sobrando.wav
+    64754  2026-12-28 14:47   assets/barganhe/falas/Moço do céu.wav
+   118306  2026-12-28 14:47   assets/barganhe/falas/Opa, chegue mais O que vai querer hoje.wav
+   116210  2026-12-28 14:47   assets/barganhe/falas/Sério Ninguém nunca me diz isso.wav
+    64200  2026-12-28 14:47   assets/barganhe/falas/Tá maluco, porra.wav
+   101424  2026-12-28 14:47   assets/barganhe/falas/Pedindo assim, não tem como negar.wav
+    56028  2026-12-28 14:47   assets/barganhe/falas/Égua, mano.wav
+   166130  2026-12-28 14:47   assets/barganhe/falas/Vou confiar em você Leve agora e pague depois.wav
+    92414  2026-12-28 14:47   assets/barganhe/falas/Entre, entre Do que precisa.wav
+    61422  2026-12-28 14:47   assets/barganhe/falas/Seu arrombado.wav
+   116234  2026-12-28 14:47   assets/barganhe/falas/Ih, é você Não quero confusão.wav
+   141674  2026-12-28 14:47   assets/barganhe/falas/Mercadoria fresca Veja as ofertas.wav
+   145456  2026-12-28 14:47   assets/barganhe/falas/Pressa e grosseria custam caro Aumentei.wav
+   106740  2026-12-28 14:47   assets/barganhe/falas/Nervoso fico quando vejo creeper.wav
+    76232  2026-12-28 14:47   assets/barganhe/falas/Eita preula.wav
+    47392  2026-12-28 14:47   assets/barganhe/falas/Bah, tchê.wav
+    86312  2026-12-28 14:47   assets/barganhe/falas/Arrecho, seu abestado.wav
+   120286  2026-12-28 14:47   assets/barganhe/falas/Está bem Mas estou de olho em você.wav
+    81170  2026-12-28 14:47   assets/barganhe/falas/Uma dívida de cada vez.wav
+    42322  2026-12-28 14:47   assets/barganhe/falas/E aí, tio.wav
+   112276  2026-12-28 14:47   assets/barganhe/falas/Minhas esmeraldas Escondam tudo.wav
+   136920  2026-12-28 14:47   assets/barganhe/falas/Freguês de quantidade tem tratamento especial.wav
+    76864  2026-12-28 14:47   assets/barganhe/falas/Seja bem-vindo à minha banca.wav
+    28320  2026-12-28 14:47   assets/barganhe/falas/Ara.wav
+    84440  2026-12-28 14:47   assets/barganhe/falas/Até mais Volte sempre.wav
+    45220  2026-12-28 14:47   assets/barganhe/falas/Meu rei.wav
+   114402  2026-12-28 14:47   assets/barganhe/falas/Tenho do bom e do melhor Dê uma olhada.wav
+   104322  2026-12-28 14:47   assets/barganhe/falas/Se vai comprar muito, eu abaixo.wav
+   119258  2026-12-28 14:47   assets/barganhe/falas/Com o golem por perto, durmo tranquilo.wav
+    98752  2026-12-28 14:47   assets/barganhe/falas/De novo Tá bom, ouvi.wav
+   116076  2026-12-28 14:47   assets/barganhe/falas/Vai comprar alguma coisa ou só veio matear, tchê.wav
+   101796  2026-12-28 14:47   assets/barganhe/falas/Vai carcar uma comprinha hoje, moço.wav
+   145038  2026-12-28 14:47   assets/barganhe/falas/Por que o enderman some Não gosta que encarem.wav
+    35692  2026-12-28 14:47   assets/barganhe/falas/O que foi.wav
+    77374  2026-12-28 14:47   assets/barganhe/falas/Uai, sei não, sô.wav
+    48482  2026-12-28 14:47   assets/barganhe/falas/Bah, oi.wav
+    79164  2026-12-28 14:47   assets/barganhe/falas/Agora pede desculpa, né.wav
+    88348  2026-12-28 14:47   assets/barganhe/falas/Que isso, está tudo certo.wav
+   120918  2026-12-28 14:47   assets/barganhe/falas/Eu confiei em você Pague o atrasado.wav
+    73936  2026-12-28 14:47   assets/barganhe/falas/Prefiro namorar um zumbi.wav
+    94994  2026-12-28 14:47   assets/barganhe/falas/Pegou Então some, porra.wav
+   136706  2026-12-28 14:47   assets/barganhe/falas/Sou um villager sério Mas pode continuar.wav
+   129776  2026-12-28 14:47   assets/barganhe/falas/Gostei da conversa Você ganhou um desconto.wav
+    90270  2026-12-28 14:47   assets/barganhe/falas/Sou quem tem o que você precisa.wav
+   146002  2026-12-28 14:47   assets/barganhe/falas/Namorar Minha mãe quer me apresentar primeiro.wav
+   134494  2026-12-28 14:47   assets/barganhe/falas/Minha mãe não me criou para ouvir isso Aumentei.wav
+   168838  2026-12-28 14:47   assets/barganhe/falas/Esmeralda brilha, não apodrece e cabe no bolso.wav
+    97634  2026-12-28 14:47   assets/barganhe/falas/Fiado feito Olhe o prazo.wav
+    67918  2026-12-28 14:47   assets/barganhe/falas/Assim eu vou para casa.wav
+    65938  2026-12-28 14:47   assets/barganhe/falas/Você não presta, viu.wav
+    95160  2026-12-28 14:47   assets/barganhe/falas/Nem pensar Socorro.wav
+   107618  2026-12-28 14:47   assets/barganhe/falas/O que tenho está na banca, pode conferir.wav
+    74834  2026-12-28 14:47   assets/barganhe/falas/Fica aí que eu escuto daqui.wav
+   128960  2026-12-28 14:47   assets/barganhe/falas/Bem Dormi até o sol ficar alto.wav
+   109382  2026-12-28 14:47   assets/barganhe/falas/Olá, olá Vamos aos negócios.wav
+    78958  2026-12-28 14:47   assets/barganhe/falas/Some, porra, some.wav
+    34960  2026-12-28 14:47   assets/barganhe/falas/Ô, tio.wav
+   134968  2026-12-28 14:47   assets/barganhe/falas/Me respeite Agora vai pagar mais caro.wav
+   131276  2026-12-28 14:47   assets/barganhe/falas/Se eu tivesse um ofício, a gente conversava.wav
+   126802  2026-12-28 14:47   assets/barganhe/falas/Meu negócio é vender Meu nome é o de menos.wav
+   105536  2026-12-28 14:47   assets/barganhe/falas/Isso não é ofensa nem da sua conta.wav
+   132330  2026-12-28 14:47   assets/barganhe/falas/Abaixei Minha família vai brigar comigo.wav
+    79802  2026-12-28 14:47   assets/barganhe/falas/Tá certo, tiro um pouquinho.wav
+    74684  2026-12-28 14:47   assets/barganhe/falas/Hein Não entendi nada.wav
+   127412  2026-12-28 14:47   assets/barganhe/falas/Bondade sua Vou caprichar no preço.wav
+   106934  2026-12-28 14:47   assets/barganhe/falas/Para você, agora é outro preço.wav
+    94740  2026-12-28 14:47   assets/barganhe/falas/Está bem, não vou te deixar na mão.wav
+    99602  2026-12-28 14:47   assets/barganhe/falas/Caralho, que sujeito chato.wav
+    77836  2026-12-28 14:47   assets/barganhe/falas/Seu bocó de fivela.wav
+    96600  2026-12-28 14:47   assets/barganhe/falas/Que nada Hoje acordei bem.wav
+    96760  2026-12-28 14:47   assets/barganhe/falas/Pronto, agora some da minha frente.wav
+   119258  2026-12-28 14:47   assets/barganhe/falas/Essa me convenceu Abaixo o preço.wav
+    85932  2026-12-28 14:47   assets/barganhe/falas/Sem problema Já passou.wav
+   110794  2026-12-28 14:47   assets/barganhe/falas/Olhe a tela de trocas, está tudo lá.wav
+   118838  2026-12-28 14:47   assets/barganhe/falas/Saqueador com estandarte é o pior.wav
+    86680  2026-12-28 14:47   assets/barganhe/falas/Ih, o encosto voltou.wav
+   116208  2026-12-28 14:47   assets/barganhe/falas/Tudo certo, só o joelho que reclama.wav
+    84384  2026-12-28 14:47   assets/barganhe/falas/Que porra de freguês.wav
+   133298  2026-12-28 14:47   assets/barganhe/falas/Depois de tudo que você fez Nem vem.wav
+    30950  2026-12-28 14:47   assets/barganhe/falas/Visse.wav
+   170016  2026-12-28 14:47   assets/barganhe/falas/Assalto Eu não tenho um tostão Socorro.wav
+   114204  2026-12-28 14:47   assets/barganhe/falas/Já conversamos demais Volte amanhã.wav
+   113884  2026-12-28 14:47   assets/barganhe/falas/Você é um baita de um cafajeste.wav
+   123146  2026-12-28 14:47   assets/barganhe/falas/Nem caro, nem barato Na medida.wav
+   161078  2026-12-28 14:47   assets/barganhe/falas/Ouviu falar Andam vendo creepers perto da vila.wav
+    75504  2026-12-28 14:47   assets/barganhe/falas/Oxente, seu abestado.wav
+   149930  2026-12-28 14:47   assets/barganhe/falas/Encosta em mim e a vila inteira fica sabendo.wav
+    90520  2026-12-28 14:47   assets/barganhe/falas/Fechado Cuide bem disso.wav
+    88454  2026-12-28 14:47   assets/barganhe/falas/Ai, meu nariz, seu animal.wav
+    99120  2026-12-28 14:47   assets/barganhe/falas/Já ouvi Tem argumento novo.wav
+    97264  2026-12-28 14:47   assets/barganhe/falas/Puta merda, que encosto.wav
+    73260  2026-12-28 14:47   assets/barganhe/falas/Vai querer alguma coisa hoje.wav
+    81018  2026-12-28 14:47   assets/barganhe/falas/Seu cabeça de bagre.wav
+   151084  2026-12-28 14:47   assets/barganhe/falas/Sem desconto para caloteiro Pague o que deve.wav
+   102642  2026-12-28 14:47   assets/barganhe/falas/Gente que pede desculpa eu respeito.wav
+   132438  2026-12-28 14:47   assets/barganhe/falas/Ih, assim eu fico vermelho até o nariz.wav
+    84318  2026-12-28 14:47   assets/barganhe/falas/Sou da Vila Esmeralda, claro.wav
+   129840  2026-12-28 14:47   assets/barganhe/falas/Caro Qualidade custa esmeralda.wav
+   134880  2026-12-28 14:47   assets/barganhe/falas/E aí, meu rei, vai levar alguma coisinha, visse.wav
+    56886  2026-12-28 14:47   assets/barganhe/falas/Quer fazer uma troca.wav
+    87206  2026-12-28 14:47   assets/barganhe/falas/Abaixa essa bola, forasteiro.wav
+   117510  2026-12-28 14:47   assets/barganhe/falas/Posso fiar Qual mercadoria você quer.wav
+    72464  2026-12-28 14:47   assets/barganhe/falas/Vem, então Quero ver 2.wav
+    80038  2026-12-28 14:47   assets/barganhe/falas/Mano, não enche o saco.wav
+    52074  2026-12-28 14:47   assets/barganhe/falas/Égua, oi.wav
+   101080  2026-12-28 14:47   assets/barganhe/falas/Ainda estou descobrindo o que quero ser.wav
+   149902  2026-12-28 14:47   assets/barganhe/falas/Estou pensando em arrumar o que fazer Alguma ideia.wav
+    48954  2026-12-28 14:47   assets/barganhe/falas/Vai à merda.wav
+   148492  2026-12-28 14:47   assets/barganhe/falas/Vencemos Toquem o sino de alegria.wav
+   115100  2026-12-28 14:47   assets/barganhe/falas/Desculpas aceitas Vamos em frente.wav
+   132068  2026-12-28 14:47   assets/barganhe/falas/Se o golem se candidatar, a gente conversa.wav
+   139728  2026-12-28 14:47   assets/barganhe/falas/Sem esmeralda a vila para É tradição.wav
+    60782  2026-12-28 14:47   assets/barganhe/falas/Vai tomar no cu.wav
+   143424  2026-12-28 14:47   assets/barganhe/falas/Socorro Estão assaltando um desocupado.wav
+    96332  2026-12-28 14:47   assets/barganhe/falas/E aí, viajante, veio comprar.wav
+   110128  2026-12-28 14:47   assets/barganhe/falas/Tudo em paz, sem zumbi na porta.wav
+   133488  2026-12-28 14:47   assets/barganhe/falas/Olá Dê uma olhada nas minhas mercadorias.wav
+   125040  2026-12-28 14:47   assets/barganhe/falas/Tá ligado que o pão daqui é o melhor, né, parceiro.wav
+   154708  2026-12-28 14:47   assets/barganhe/falas/Amor é amor, vizinho Mas minha vida é particular.wav
+   135050  2026-12-28 14:47   assets/barganhe/falas/Dormi bem e nenhum zumbi bateu na porta.wav
+   130830  2026-12-28 14:47   assets/barganhe/falas/Bah, tchê, tu é um baita de um tanso.wav
+    91904  2026-12-28 14:47   assets/barganhe/falas/Ainda não confio tanto em você.wav
+   125320  2026-12-28 14:47   assets/barganhe/falas/Se eu descruzar, a vila se assusta.wav
+   115234  2026-12-28 14:47   assets/barganhe/falas/Sabia que o sino tocou sozinho ontem.wav
+   121266  2026-12-28 14:47   assets/barganhe/falas/Pois é A vida na vila é assim.wav
+    97636  2026-12-28 14:47   assets/barganhe/falas/Toma e não me aparece tão cedo.wav
+   115746  2026-12-28 14:47   assets/barganhe/falas/Arco novo e flecha afiada.wav
+    62640  2026-12-28 14:47   assets/barganhe/falas/Vou contar para o golem.wav
+    74756  2026-12-28 14:47   assets/barganhe/falas/Aqui quem manda é o sino.wav
+    87922  2026-12-28 14:47   assets/barganhe/falas/Gente de fora paga na hora.wav
+    58546  2026-12-28 14:47   assets/barganhe/falas/Opa, moço.wav
+    75282  2026-12-28 14:47   assets/barganhe/falas/Meu preço é honesto, viu.wav
+   138784  2026-12-28 14:47   assets/barganhe/falas/Você acha que me assusta Não abaixo nada.wav
+    45084  2026-12-28 14:47   assets/barganhe/falas/Estou ouvindo.wav
+   129654  2026-12-28 14:47   assets/barganhe/falas/Eu não vendo nada, não Estou sem ofício.wav
+   183906  2026-12-28 14:47   assets/barganhe/falas/Que conversa estranha Hmm é coisa de gente.wav
+   109736  2026-12-28 14:47   assets/barganhe/falas/Já encarei saqueador pior que você.wav
+   111236  2026-12-28 14:47   assets/barganhe/falas/Fique à vontade, está tudo na banca.wav
+   108734  2026-12-28 14:47   assets/barganhe/falas/Vai encher o saco do diabo, porra.wav
+    98064  2026-12-28 14:47   assets/barganhe/falas/Filho da puta, isso dói.wav
+   113374  2026-12-28 14:47   assets/barganhe/falas/Você de novo Fala logo e vaza.wav
+    63402  2026-12-28 14:47   assets/barganhe/falas/Fala logo, porra.wav
+    76088  2026-12-28 14:47   assets/barganhe/falas/Repetindo assim eu decoro.wav
+   136988  2026-12-28 14:47   assets/barganhe/falas/Pode crer, parceiro A vida é um trem doido.wav
+    78726  2026-12-28 14:47   assets/barganhe/falas/Esse é meu limite, freguês.wav
+    94616  2026-12-28 14:47   assets/barganhe/falas/Sei Vai levar alguma coisa.wav
+   134970  2026-12-28 14:47   assets/barganhe/falas/Precisa se defender Veio ao lugar certo.wav
+   110916  2026-12-28 14:47   assets/barganhe/falas/Fechem as portas Estão vindo.wav
+   114758  2026-12-28 14:47   assets/barganhe/falas/Aceito, mas não esqueço tão cedo.wav
+   192436  2026-12-28 14:47   assets/barganhe/falas/Seu fiado está atrasado Pague antes de pedir qualquer coisa.wav
+    27658  2026-12-28 14:47   assets/barganhe/falas/Tchê.wav
+   107156  2026-12-28 14:47   assets/barganhe/falas/Levando bastante, o preço cai.wav
+    68446  2026-12-28 14:47   assets/barganhe/falas/De novo essa conversa.wav
+    66214  2026-12-28 14:47   assets/barganhe/falas/Vai caçar o que fazer.wav
+   111138  2026-12-28 14:47   assets/barganhe/falas/Se veio causar problema, pode ir embora.wav
+    89284  2026-12-28 14:47   assets/barganhe/falas/Pois é Vamos negociar.wav
+    91152  2026-12-28 14:47   assets/barganhe/falas/Pagar o quê Está tudo em dia.wav
+   102644  2026-12-28 14:47   assets/barganhe/falas/Estou de olho em você O que quer.wav
+   109754  2026-12-28 14:47   assets/barganhe/falas/Depende Você é bom de conversa.wav
+   112904  2026-12-28 14:47   assets/barganhe/falas/Não estou nervoso, não É o meu jeito.wav
+    66162  2026-12-28 14:47   assets/barganhe/falas/Fiado só amanhã.wav
+   100090  2026-12-28 14:47   assets/barganhe/falas/Leva Confio na sua palavra.wav
+    86652  2026-12-28 14:47   assets/barganhe/falas/Vai pastar, seu trouxa.wav
+    38794  2026-12-28 14:47   assets/barganhe/falas/Olha já.wav
+    63080  2026-12-28 14:47   assets/barganhe/falas/Hein Repete aí.wav
+   119330  2026-12-28 14:47   assets/barganhe/falas/Que grosseria Eu não te fiz nada.wav
+    90948  2026-12-28 14:47   assets/barganhe/falas/Ontem um gato me olhou torto.wav
+   142114  2026-12-28 14:47   assets/barganhe/falas/Bão demais Chega pra cá, que tem coisa boa.wav
+   107062  2026-12-28 14:47   assets/barganhe/falas/Não tenho mercadoria, só conversa.wav
+   110620  2026-12-28 14:47   assets/barganhe/falas/Gente de fora paga o preço de fora.wav
+   125404  2026-12-28 14:47   assets/barganhe/falas/Reclamar é de graça, a mercadoria não.wav
+   105362  2026-12-28 14:47   assets/barganhe/falas/Que história Toma um desconto.wav
+   117432  2026-12-28 14:47   assets/barganhe/falas/Está faltando coisa aí Traga tudo.wav
+   129780  2026-12-28 14:47   assets/barganhe/falas/Uai, chega mais, parceiro Vai querer o quê.wav
+   159636  2026-12-28 14:47   assets/barganhe/falas/Gaúcho coisa nenhuma Tentou me enganar, seu tanso.wav
+    39888  2026-12-28 14:47   assets/barganhe/falas/Hmmmm.wav
+   109978  2026-12-28 14:47   assets/barganhe/falas/Cuidado com o que fala do meu nariz.wav
+   125326  2026-12-28 14:47   assets/barganhe/falas/Você sabe negociar, hein Fechado.wav
+    99512  2026-12-28 14:47   assets/barganhe/falas/Posso separar alguma coisa para você.wav
+   107510  2026-12-28 14:47   assets/barganhe/falas/Pão quentinho ganha de qualquer coisa.wav
+   195716  2026-12-28 14:47   assets/barganhe/falas/Capaz Um gaúcho por aqui Então a conversa é outra.wav
+    24628  2026-12-28 14:47   assets/barganhe/falas/Uai.wav
+   107218  2026-12-28 14:47   assets/barganhe/falas/O sino tocou cedo hoje, reparou.wav
+    93730  2026-12-28 14:47   assets/barganhe/falas/Não espalhe, mas vou baratear.wav
+   118444  2026-12-28 14:47   assets/barganhe/falas/Pega Pega tudo Socorro.wav
+    78060  2026-12-28 14:47   assets/barganhe/falas/Hum E o que mais.wav
+    80920  2026-12-28 14:47   assets/barganhe/falas/Imagina, foi um prazer.wav
+    93342  2026-12-28 14:47   assets/barganhe/falas/Eu sou novo demais para isso.wav
+   100482  2026-12-28 14:47   assets/barganhe/falas/Está bem, faço um precinho melhor.wav
+    71440  2026-12-28 14:47   assets/barganhe/falas/Queria ver o mar um dia.wav
+    75344  2026-12-28 14:47   assets/barganhe/falas/Ah, é Continue.wav
+   123840  2026-12-28 14:47   assets/barganhe/falas/Faz tempo que não aparece gente nova por aqui.wav
+   142420  2026-12-28 14:47   assets/barganhe/falas/Tchê, é dos nossos Chega mais, piá.wav
+   133528  2026-12-28 14:47   assets/barganhe/falas/Vai ficar aí parado Tenho coisa boa hoje.wav
+   115122  2026-12-28 14:47   assets/barganhe/falas/Uai, vai levar um trem ou não vai, sô.wav
+    89004  2026-12-28 14:47   assets/barganhe/falas/Por aqui mesmo, perto do sino.wav
+   112072  2026-12-28 14:47   assets/barganhe/falas/Acabou Ainda estou tremendo.wav
+   112152  2026-12-28 14:47   assets/barganhe/falas/Meu sonho é uma noite sem zumbi.wav
+   104556  2026-12-28 14:47   assets/barganhe/falas/Ah, não, esse filho da puta.wav
+    70088  2026-12-28 14:47   assets/barganhe/falas/Alguém chame o golem.wav
+   127818  2026-12-28 14:47   assets/barganhe/falas/Anotei no caderninho Não demore a pagar.wav
+   145282  2026-12-28 14:47   assets/barganhe/falas/Argumento forte Preço novo para você.wav
+   107918  2026-12-28 14:47   assets/barganhe/falas/Verde é a cor da felicidade, ora.wav
+   118976  2026-12-28 14:47   assets/barganhe/falas/Golem Cadê você quando eu preciso.wav
+    23854  2026-12-28 14:47   assets/barganhe/falas/Fala.wav
+    37128  2026-12-28 14:47   assets/barganhe/falas/Uai, sô.wav
+    89080  2026-12-28 14:47   assets/barganhe/falas/Se vender hoje, fico ótimo.wav
+    66432  2026-12-28 14:47   assets/barganhe/falas/Só à vista, meu caro.wav
+   134758  2026-12-28 14:47   assets/barganhe/falas/Ainda pergunta Lembra do que você aprontou.wav
+    89960  2026-12-28 14:47   assets/barganhe/falas/Uai, sô, tô aqui de bobeira.wav
+    50312  2026-12-28 14:47   assets/barganhe/falas/Fala, mana.wav
+    71012  2026-12-28 14:47   assets/barganhe/falas/Não tenho medo de você 2.wav
+    96960  2026-12-28 14:47   assets/barganhe/falas/Nem pense em gracinha Diga.wav
+   133910  2026-12-28 14:47   assets/barganhe/falas/Comigo não tem negócio Procure quem trabalha.wav
+   129308  2026-12-28 14:47   assets/barganhe/falas/Idade eu não conto Conto dias de jogo.wav
+   135178  2026-12-28 14:47   assets/barganhe/falas/Zumbi de noite, admito que dá um frio.wav
+    45112  2026-12-28 14:47   assets/barganhe/falas/Aí, mano.wav
+   105794  2026-12-28 14:47   assets/barganhe/falas/Pois não Hoje tem coisa boa.wav
+   112022  2026-12-28 14:47   assets/barganhe/falas/Peixe fresco, pescado agora.wav
+   121502  2026-12-28 14:47   assets/barganhe/falas/Vou indo Vendendo pouco, mas vivo.wav
+    97900  2026-12-28 14:47   assets/barganhe/falas/Melhor agora que apareceu freguês.wav
+   131300  2026-12-28 14:47   assets/barganhe/falas/Que a sorte te acompanhe Busca algo raro.wav
+   139512  2026-12-28 14:47   assets/barganhe/falas/Cliente é cliente, mas eu não confio em você.wav
+    55472  2026-12-28 14:47   assets/barganhe/falas/Oxe, meu rei.wav
+    81528  2026-12-28 14:47   assets/barganhe/falas/Sou só um morador da vila.wav
+    46364  2026-12-28 14:47   assets/barganhe/falas/Uai, oi.wav
+   106714  2026-12-28 14:47   assets/barganhe/falas/Negócio fechado Volte sempre.wav
+    80820  2026-12-28 14:47   assets/barganhe/falas/Vai se foder O que é.wav
+   120892  2026-12-28 14:47   assets/barganhe/falas/Essa vila precisa de mais gente como você.wav
+   144552  2026-12-28 14:47   assets/barganhe/falas/Aí sim Para volume eu faço mais barato.wav
+   101210  2026-12-28 14:47   assets/barganhe/falas/Cuidado com os creepers no caminho.wav
+    94282  2026-12-28 14:47   assets/barganhe/falas/Braço cruzado é elegância.wav
+    93404  2026-12-28 14:47   assets/barganhe/falas/De nada Não fiz nada mesmo.wav
+   140292  2026-12-28 14:47   assets/barganhe/falas/Como você pediu com jeito, eu abaixo um pouco.wav
+   122466  2026-12-28 14:47   assets/barganhe/falas/Fiado de quê Diga o que você quer levar.wav
+    94840  2026-12-28 14:47   assets/barganhe/falas/Rápido, antes que eu chame o golem.wav
+    91114  2026-12-28 14:47   assets/barganhe/falas/E então, vai levar algo ou não.wav
+    86126  2026-12-28 14:47   assets/barganhe/falas/Minhas ovelhas capricharam.wav
+    27366  2026-12-28 14:47   assets/barganhe/falas/Sô.wav
+    77160  2026-12-28 14:47   assets/barganhe/falas/Para casa, todo mundo.wav
+    68334  2026-12-28 14:47   assets/barganhe/falas/Ô, trem bão.wav
+   132536  2026-12-28 14:47   assets/barganhe/falas/Política eu não discuto, dá briga na vila.wav
+   107958  2026-12-28 14:47   assets/barganhe/falas/Ele fala pouco e bate muito.wav
+   141672  2026-12-28 14:47   assets/barganhe/falas/O dia está fraco de freguês Aproveite.wav
+    80028  2026-12-28 14:47   assets/barganhe/falas/Bão demais da conta.wav
+    98292  2026-12-28 14:47   assets/barganhe/falas/Égua, seu moleque folgado.wav
+   103020  2026-12-28 14:47   assets/barganhe/falas/Colhido hoje cedo O que vai querer.wav
+    34542  2026-12-28 14:47   assets/barganhe/falas/Como é que é.wav
+    76462  2026-12-28 14:47   assets/barganhe/falas/Para com isso, seu doido.wav
+    97960  2026-12-28 14:47   assets/barganhe/falas/Meu nariz é um charme de família.wav
+    34718  2026-12-28 14:47   assets/barganhe/falas/Olá.wav
+    60546  2026-12-28 14:47   assets/barganhe/falas/Passe bem, freguês.wav
+    78726  2026-12-28 14:47   assets/barganhe/falas/Leva essa merda e não volta.wav
+   116756  2026-12-28 14:47   assets/barganhe/falas/Ufa Pensei que era o nosso fim.wav
+    56728  2026-12-28 14:47   assets/barganhe/falas/Que pressa é essa.wav
+    66428  2026-12-28 14:47   assets/barganhe/falas/Vai com calma por aí.wav
+    95108  2026-12-28 14:47   assets/barganhe/falas/Repetir não abaixa preço.wav
+   151018  2026-12-28 14:47   assets/barganhe/falas/Forasteiro Diga o que quer e siga caminho.wav
+   110014  2026-12-28 14:47   assets/barganhe/falas/Hum Nunca tinha pensado nisso.wav
+    72080  2026-12-28 14:47   assets/barganhe/falas/Você não me deve nada.wav
+   132638  2026-12-28 14:47   assets/barganhe/falas/Ah, oi Estava só olhando as nuvens.wav
+    45878  2026-12-28 14:47   assets/barganhe/falas/Arretado.wav
+   137702  2026-12-28 14:47   assets/barganhe/falas/Puxa, que aperto Vou te ajudar no preço.wav
+    97298  2026-12-28 14:47   assets/barganhe/falas/Fica para a próxima Até mais.wav
+   110578  2026-12-28 14:47   assets/barganhe/falas/Saudações Tem esmeralda aí.wav
+    44300  2026-12-28 14:47   assets/barganhe/falas/Que trem.wav
+    97036  2026-12-28 14:47   assets/barganhe/falas/Aqui a gente só joga bola de neve.wav
+    93770  2026-12-28 14:47   assets/barganhe/falas/Pode latir, o preço é o mesmo.wav
+   120980  2026-12-28 14:47   assets/barganhe/falas/Socorro Os saqueadores chegaram.wav
+   104522  2026-12-28 14:47   assets/barganhe/falas/Hum Vou pensar se acredito.wav
+    40822  2026-12-28 14:47   assets/barganhe/falas/Imagina.wav
+    89836  2026-12-28 14:47   assets/barganhe/falas/Couro curtido no capricho.wav
+   135898  2026-12-28 14:47   assets/barganhe/falas/O que o zumbi disse Nada que se entenda.wav
+    83622  2026-12-28 14:47   assets/barganhe/falas/Melhor mudar de assunto, vizinho.wav
+   127632  2026-12-28 14:47   assets/barganhe/falas/É tudo o que eu tenho Socorro.wav
+    87684  2026-12-28 14:47   assets/barganhe/falas/Mais velho que aquele poço ali.wav
+   108422  2026-12-28 14:47   assets/barganhe/falas/Vai ameaçar outro, que aqui não cola.wav
+    85708  2026-12-28 14:47   assets/barganhe/falas/Já vi galinha mais brava.wav
+   101676  2026-12-28 14:47   assets/barganhe/falas/Recebido Risquei do caderninho.wav
+   115204  2026-12-28 14:47   assets/barganhe/falas/Negócio grande, desconto na hora.wav
+    74110  2026-12-28 14:47   assets/barganhe/falas/Não te conheço Fala.wav
+    83816  2026-12-28 14:47   assets/barganhe/falas/Não dou endereço para qualquer um.wav
+   150246  2026-12-28 14:47   assets/barganhe/falas/Ah, assim você me deixa sem graça Toma um desconto.wav
+   124028  2026-12-28 14:47   assets/barganhe/falas/Isso é história longa e envolve um pão.wav
+   142218  2026-12-28 14:47   assets/barganhe/falas/Meus bolsos estão vazios Socorro.wav
+    65754  2026-12-28 14:47   assets/barganhe/falas/Disponha, freguês.wav
+   110948  2026-12-28 14:47   assets/barganhe/falas/Flechas retinhas, é só escolher.wav
+   120016  2026-12-28 14:47   assets/barganhe/falas/Toda a vila sabe o que você andou fazendo.wav
+   153590  2026-12-28 14:47   assets/barganhe/falas/Solteiro Meu nariz assusta os pretendentes.wav
+    68992  2026-12-28 14:47   assets/barganhe/falas/Que sujeitinho, hein.wav
+   114686  2026-12-28 14:47   assets/barganhe/falas/Sou tão real quanto a sua picareta.wav
+   155798  2026-12-28 14:47   assets/barganhe/falas/Futebol Meus braços cruzados não ajudam.wav
+   110132  2026-12-28 14:47   assets/barganhe/falas/Dizem que vem chuva Você acha.wav
+   119052  2026-12-28 14:47   assets/barganhe/falas/Medo Só quando a tocha apaga.wav
+    24126  2026-12-28 14:47   assets/barganhe/falas/Bah.wav
+    96538  2026-12-28 14:47   assets/barganhe/falas/Como é Não entendi direito.wav
+   115694  2026-12-28 14:47   assets/barganhe/falas/Pode levar fiado, mas não me esqueça.wav
+   121738  2026-12-28 14:47   assets/barganhe/falas/Porque pão vence e esmeralda não.wav
+   130582  2026-12-28 14:47   assets/barganhe/falas/Uai, sô, ficou mudo Proseia comigo.wav
+    67440  2026-12-28 14:47   assets/barganhe/falas/Vem, então Quero ver.wav
+   149774  2026-12-28 14:47   assets/barganhe/falas/Olá Se procura alguém ocupado, não sou eu.wav
+    91362  2026-12-28 14:47   assets/barganhe/falas/Não abusa da minha paciência.wav
+    74836  2026-12-28 14:47   assets/barganhe/falas/Vai querer comprar alguma coisa.wav
+   111674  2026-12-28 14:47   assets/barganhe/falas/Juntar um bloco inteiro de esmeralda.wav
+   117196  2026-12-28 14:47   assets/barganhe/falas/Bah, chega mais, vivente O que tu quer.wav
+    78586  2026-12-28 14:47   assets/barganhe/falas/Falou Até a próxima.wav
+   121106  2026-12-28 14:47   assets/barganhe/falas/Fiado para forasteiro Nunca.wav
+    79372  2026-12-28 14:47   assets/barganhe/falas/Com isso aí Nem vem.wav
+   118440  2026-12-28 14:47   assets/barganhe/falas/Torço para o time que não perde esmeralda.wav
+    97082  2026-12-28 14:47   assets/barganhe/falas/Obrigado por cumprir a palavra.wav
+   149746  2026-12-28 14:47   assets/barganhe/falas/Gentileza gera desconto Ficou mais barato.wav
+    84078  2026-12-28 14:47   assets/barganhe/falas/Vai pra puta que pariu.wav
+   111140  2026-12-28 14:47   assets/barganhe/falas/Minhas poções e pós são puros.wav
+   153916  2026-12-28 14:47   assets/barganhe/falas/Olá Hoje não tenho nada para fazer, pode falar.wav
+    90382  2026-12-28 14:47   assets/barganhe/falas/Obrigado Ganhei o dia.wav
+   112028  2026-12-28 14:47   assets/barganhe/falas/Ai, minha nossa, eles têm machado.wav
+   103502  2026-12-28 14:47   assets/barganhe/falas/Socorro É um assalto.wav
+   118720  2026-12-28 14:47   assets/barganhe/falas/Que boca suja O preço subiu.wav
+   109980  2026-12-28 14:47   assets/barganhe/falas/Vai com Deus, moço Vou pegar o beco.wav
+    95656  2026-12-28 14:47   assets/barganhe/falas/Disponha, tempo eu tenho.wav
+   122916  2026-12-28 14:47   assets/barganhe/falas/Silêncio, por favor Procura um livro.wav
+   124940  2026-12-28 14:47   assets/barganhe/falas/Cê viu o trem que apareceu perto do poço, Zé.wav
+   135864  2026-12-28 14:47   assets/barganhe/falas/Daqui você não leva nada Socorro.wav
+    63946  2026-12-28 14:47   assets/barganhe/falas/Não precisava disso.wav
+   179060  2026-12-28 14:47   assets/barganhe/falas/Sabe o que eu notei Ninguém pede desconto com educação.wav
+   100442  2026-12-28 14:47   assets/barganhe/falas/Dizem que vem chuva Ou não.wav
+    85902  2026-12-28 14:47   assets/barganhe/falas/O rio foi generoso hoje.wav
+    53606  2026-12-28 14:47   assets/barganhe/falas/Tu é doido.wav
+    38780  2026-12-28 14:47   assets/barganhe/falas/Mas bah.wav
+   113158  2026-12-28 14:47   assets/barganhe/falas/E aí Eu estava contando as galinhas.wav
+    95572  2026-12-28 14:47   assets/barganhe/falas/Tá pago Agora vai à merda.wav
+   105778  2026-12-28 14:47   assets/barganhe/falas/Sonho com uma casa sem goteira.wav
+    67884  2026-12-28 14:47   assets/barganhe/falas/Certo Pode falar.wav
+    71056  2026-12-28 14:47   assets/barganhe/falas/Parece papagaio, hein.wav
+   101212  2026-12-28 14:47   assets/barganhe/falas/Vamos negociar ou você só veio olhar.wav
+   115794  2026-12-28 14:47   assets/barganhe/falas/Tijolo bom segura casa por anos.wav
+    24880  2026-12-28 14:47   assets/barganhe/falas/Hum.wav
+   121950  2026-12-28 14:47   assets/barganhe/falas/Vai pela sombra, que o sol tá de rachar.wav
+    94820  2026-12-28 14:47   assets/barganhe/falas/Não te conheço para vender fiado.wav
+   126616  2026-12-28 14:47   assets/barganhe/falas/Lâmina afiada é o que não falta Diga.wav
+   214996  2026-12-28 14:47   assets/barganhe/falas/Bah, por que não disse antes Conterrâneo tem preço de conterrâneo.wav
+   128724  2026-12-28 14:47   assets/barganhe/falas/Opa, meu parceiro Bora fazer um rolo.wav
+    90640  2026-12-28 14:47   assets/barganhe/falas/Disso eu não tenho para fiar agora.wav
+    64428  2026-12-28 14:47   assets/barganhe/falas/Você já disse isso.wav
+   102030  2026-12-28 14:47   assets/barganhe/falas/Está tudo aí Me deixa ir.wav
+   133206  2026-12-28 14:47   assets/barganhe/falas/Você tem bom gosto Faço um preço melhor.wav
+   118192  2026-12-28 14:47   assets/barganhe/falas/Abra as trocas e veja com seus olhos.wav
+    33736  2026-12-28 14:47   assets/barganhe/falas/Ô, Zé.wav
+    83088  2026-12-28 14:47   assets/barganhe/falas/Sei como é, Zé E aí.wav
+   117926  2026-12-28 14:47   assets/barganhe/falas/Ouvi falar de você O que quer comigo.wav
+   144170  2026-12-28 14:47   assets/barganhe/falas/Conta paga Gente honesta assim dá gosto.wav
+   139772  2026-12-28 14:47   assets/barganhe/falas/Creeper Aquele silêncio me arrepia.wav
+   117436  2026-12-28 14:47   assets/barganhe/falas/Só olhando Então olhe sozinho.wav
+   125512  2026-12-28 14:47   assets/barganhe/falas/Ô, tio, bora fechar um negócio, tá ligado.wav
+    70682  2026-12-28 14:47   assets/barganhe/falas/Seu boca-aberta.wav
+    66654  2026-12-28 14:47   assets/barganhe/falas/Some daqui, porra.wav
+   119940  2026-12-28 14:47   assets/barganhe/falas/Seu desgraçado, sai de perto de mim.wav
+    88356  2026-12-28 14:47   assets/barganhe/falas/Feito Faça bom proveito.wav
+   141104  2026-12-28 14:47   assets/barganhe/falas/Na correria de sempre E você, vai comprar.wav
+    55020  2026-12-28 14:47   assets/barganhe/falas/Ô, parceiro.wav
+   130944  2026-12-28 14:47   assets/barganhe/falas/O galo cantou bem na hora Pode repetir.wav
+   101036  2026-12-28 14:47   assets/barganhe/falas/Sou o que cuida de olhar o movimento.wav
+    84890  2026-12-28 14:47   assets/barganhe/falas/Some daqui, seu pé-rapado.wav
+    49266  2026-12-28 14:47   assets/barganhe/falas/Diga, meu rei.wav
+   143196  2026-12-28 14:47   assets/barganhe/falas/Robô Eu sou de carne, osso e nariz.wav
+   106944  2026-12-28 14:47   assets/barganhe/falas/Chega de insistir Ficou mais caro.wav
+        0  2026-12-28 14:47   assets/barganhe/sounds/
+    36297  2026-12-28 14:47   assets/barganhe/sounds/low_honor.ogg
+    36727  2026-12-28 14:47   assets/barganhe/sounds/high_honor.ogg
+      147  2026-12-28 14:47   assets/barganhe/sounds.json
+        0  2026-12-28 14:47   assets/barganhe/lang/
+      106  2026-12-28 14:47   assets/barganhe/lang/pt_br.json
+       95  2026-12-28 14:47   assets/barganhe/lang/en_us.json
+        0  2026-12-28 14:47   data/
+        0  2026-12-28 14:47   data/barganhe/
+        0  2026-12-28 14:47   data/barganhe/structure/
+      155  2026-12-28 14:47   data/barganhe/structure/empty.nbt
+        0  2026-12-28 14:47   META-INF/jarjar/
+      300  2026-12-28 14:47   META-INF/jarjar/metadata.json
+ 25861916  2026-12-28 14:47   META-INF/jarjar/vosk-0.3.45.jar
+---------                     -------
+ 84532822                     723 files
+Archive:  /tmp/v.jar
+  Length      Date    Time    Name
+---------  ---------- -----   ----
+        0  2022-12-18 21:06   META-INF/
+       25  2022-05-24 17:21   META-INF/MANIFEST.MF
+        0  2022-05-24 17:21   org/
+        0  2022-12-18 21:06   org/vosk/
+     1144  2022-05-24 17:21   org/vosk/LogLevel.class
+      926  2022-12-18 21:06   org/vosk/SpeakerModel.class
+      889  2022-12-18 21:06   org/vosk/Model.class
+     3547  2022-12-18 21:06   org/vosk/LibVosk.class
+     3529  2022-12-18 21:06   org/vosk/Recognizer.class
+        0  2022-12-18 21:06   linux-x86-64/
+ 25986496  2022-12-18 21:06   linux-x86-64/libvosk.so
+        0  2022-12-18 21:06   linux-x86-64/.keep-me
+        0  2022-12-18 21:06   darwin/
+ 12533472  2022-12-18 21:06   darwin/libvosk.dylib
+        0  2022-12-18 21:06   darwin/.keep-me
+        0  2022-12-18 21:06   win32-x86-64/
+ 26447872  2022-12-18 21:06   win32-x86-64/libvosk.dll
+       31  2022-12-18 21:06   win32-x86-64/empty
+ 26619146  2022-12-18 21:06   win32-x86-64/libstdc++-6.dll
+   366907  2022-12-18 21:06   win32-x86-64/libwinpthread-1.dll
+        0  2022-12-18 21:06   win32-x86-64/.keep-me
+   606425  2022-12-18 21:06   win32-x86-64/libgcc_s_seh-1.dll
+---------                     -------
+ 92570409                     22 files

@@ -1,0 +1,13 @@
+    VOZ-TESTE ok   pode fazer um desconto => pode fazer um desconto
+    VOZ-TESTE ok   está muito caro => está muito caro
+    VOZ-TESTE ok   me vende um pão fiado => vem de um pão fiado
+    VOZ-TESTE ok   vim pagar o fiado => em pagar o fiado
+    VOZ-TESTE ok   isso é um assalto => isso é um assalto
+    VOZ-TESTE erro abaixa o preço senão eu te mato => a baixo preço senão ultimato
+    VOZ-TESTE ok   seu idiota => seu idiota
+    VOZ-TESTE ok   vou levar vários, sou cliente fiel => vários o cliente fiel
+    VOZ-TESTE ok   eu sou pobre, me ajuda => eu sou pobre me ajuda
+    VOZ-TESTE ok   bom dia => bom dia
+    VOZ-TESTE ok   o que você vende => o que você vende
+    VOZ-TESTE ok   tchau, até mais => shaw até mais
+    VOZ-TESTE entendidas 11 de 12
