@@ -1,0 +1,50 @@
+[m[32m[14:49:20.571] [main/INFO] [mixin/]: SpongePowered MIXIN Subsystem Version=0.8.7 Source=union:/home/runner/work/barganhe/barganhe/srv/libraries/net/fabricmc/sponge-mixin/0.16.4+mixin.0.8.7/sponge-mixin-0.16.4+mixin.0.8.7.jar%2373!/ Service=ModLauncher Env=SERVER 
+[m[32m[14:49:20.840] [main/INFO] [loading.moddiscovery.ModDiscoverer/SCAN]: Found mod file "barganhe-neoforge-1.21.1-0.19.0.jar" [locator: {mods folder locator at /home/runner/work/barganhe/barganhe/srv/mods}, reader: mod manifest] 
+[m[32m[14:49:20.843] [main/INFO] [loading.moddiscovery.ModDiscoverer/SCAN]: Found mod file "voicechat.jar" [locator: {mods folder locator at /home/runner/work/barganhe/barganhe/srv/mods}, reader: mod manifest] 
+[m[32m[14:49:21.132] [main/INFO] [loading.moddiscovery.ModDiscoverer/SCAN]: Found library file "vosk-0.3.45.jar" [parent: barganhe-neoforge-1.21.1-0.19.0.jar, locator: jarinjar] 
+		Barganhe 0.19.0 (barganhe)
+[14:49:26] [modloading-worker-0/INFO] [voicechat/]: [voicechat] Registering events for 'barganhe'
+java.nio.file.NoSuchFileException: server.properties
+	at java.base/sun.nio.fs.UnixException.translateToIOException(UnixException.java:92) ~[?:?] {}
+	at java.base/sun.nio.fs.UnixException.rethrowAsIOException(UnixException.java:106) ~[?:?] {}
+	at java.base/sun.nio.fs.UnixException.rethrowAsIOException(UnixException.java:111) ~[?:?] {}
+	at java.base/sun.nio.fs.UnixFileSystemProvider.newByteChannel(UnixFileSystemProvider.java:261) ~[?:?] {}
+	at java.base/java.nio.file.Files.newByteChannel(Files.java:380) ~[?:?] {}
+	at java.base/java.nio.file.Files.newByteChannel(Files.java:432) ~[?:?] {}
+	at java.base/java.nio.file.spi.FileSystemProvider.newInputStream(FileSystemProvider.java:420) ~[?:?] {}
+	at java.base/java.nio.file.Files.newInputStream(Files.java:160) ~[?:?] {}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.server.dedicated.Settings.loadFromFile(Settings.java:38) ~[server-1.21.1-20240808.144430-srg.jar%23119!/:?] {re:classloading}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.server.dedicated.DedicatedServerProperties.fromFile(DedicatedServerProperties.java:132) ~[server-1.21.1-20240808.144430-srg.jar%23119!/:?] {re:classloading}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.server.dedicated.DedicatedServerSettings.<init>(DedicatedServerSettings.java:12) ~[server-1.21.1-20240808.144430-srg.jar%23119!/:?] {re:classloading}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.server.Main.main(Main.java:125) ~[server-1.21.1-20240808.144430-srg.jar%23119!/:?] {re:classloading}
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[?:?] {}
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[?:?] {}
+	at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.targets.CommonLaunchHandler.runTarget(CommonLaunchHandler.java:136) ~[loader-4.0.45.jar%2359!/:4.0] {}
+	at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.targets.CommonLaunchHandler.serverService(CommonLaunchHandler.java:128) ~[loader-4.0.45.jar%2359!/:4.0] {}
+	at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.targets.CommonServerLaunchHandler.runService(CommonServerLaunchHandler.java:32) ~[loader-4.0.45.jar%2359!/:4.0] {}
+	at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.loading.targets.CommonLaunchHandler.lambda$launchService$4(CommonLaunchHandler.java:118) ~[loader-4.0.45.jar%2359!/:4.0] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandlerDecorator.launch(LaunchServiceHandlerDecorator.java:30) [modlauncher-11.0.5.jar%2364!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandler.launch(LaunchServiceHandler.java:53) [modlauncher-11.0.5.jar%2364!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.LaunchServiceHandler.launch(LaunchServiceHandler.java:71) [modlauncher-11.0.5.jar%2364!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.Launcher.run(Launcher.java:103) [modlauncher-11.0.5.jar%2364!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.Launcher.main(Launcher.java:74) [modlauncher-11.0.5.jar%2364!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.BootstrapLaunchConsumer.accept(BootstrapLaunchConsumer.java:26) [modlauncher-11.0.5.jar%2364!/:?] {}
+	at MC-BOOTSTRAP/cpw.mods.modlauncher@11.0.5/cpw.mods.modlauncher.BootstrapLaunchConsumer.accept(BootstrapLaunchConsumer.java:23) [modlauncher-11.0.5.jar%2364!/:?] {}
+	at cpw.mods.bootstraplauncher@2.0.2/cpw.mods.bootstraplauncher.BootstrapLauncher.run(BootstrapLauncher.java:210) [bootstraplauncher-2.0.2.jar:?] {}
+	at cpw.mods.bootstraplauncher@2.0.2/cpw.mods.bootstraplauncher.BootstrapLauncher.main(BootstrapLauncher.java:69) [bootstraplauncher-2.0.2.jar:?] {}
+[14:49:26] [main/WARN] [minecraft/VanillaPackResourcesBuilder]: Assets URL 'union:/home/runner/work/barganhe/barganhe/srv/libraries/net/minecraft/server/1.21.1-20240808.144430/server-1.21.1-20240808.144430-srg.jar%23119!/assets/.mcassetsroot' uses unexpected schema
+[14:49:26] [main/WARN] [minecraft/VanillaPackResourcesBuilder]: Assets URL 'union:/home/runner/work/barganhe/barganhe/srv/libraries/net/minecraft/server/1.21.1-20240808.144430/server-1.21.1-20240808.144430-srg.jar%23119!/data/.mcassetsroot' uses unexpected schema
+[14:50:01] [barganhe-reconhecimento/INFO] [barganhe/]: AUTOTESTE modelo pronto: true
+[14:50:01] [barganhe-reconhecimento/INFO] [barganhe/]: AUTOTESTE 1 => pode fazer um desconto 
+[14:50:01] [barganhe-reconhecimento/INFO] [barganhe/]: AUTOTESTE 2 => está muito caro 
+[14:50:02] [barganhe-reconhecimento/INFO] [barganhe/]: AUTOTESTE 3 => vem de um pão fiado 
+[14:50:02] [barganhe-reconhecimento/INFO] [barganhe/]: AUTOTESTE 4 => em pagar o fiado 
+[14:50:03] [barganhe-reconhecimento/INFO] [barganhe/]: AUTOTESTE 5 => isso é um assalto 
+[14:50:04] [barganhe-reconhecimento/INFO] [barganhe/]: AUTOTESTE 6 => abaixo você não é ultimato 
+[14:50:04] [barganhe-reconhecimento/INFO] [barganhe/]: AUTOTESTE 7 => seu idiota 
+[14:50:05] [barganhe-reconhecimento/INFO] [barganhe/]: AUTOTESTE 8 => vários sou cliente fiel 
+[14:50:05] [barganhe-reconhecimento/INFO] [barganhe/]: AUTOTESTE 9 => eu sou pobre me ajuda 
+[14:50:05] [barganhe-reconhecimento/INFO] [barganhe/]: AUTOTESTE 10 => bom dia 
+[14:50:06] [barganhe-reconhecimento/INFO] [barganhe/]: AUTOTESTE 11 => o que você vende 
+[14:50:06] [barganhe-reconhecimento/INFO] [barganhe/]: AUTOTESTE 12 => até mais 
+[14:50:06] [barganhe-reconhecimento/INFO] [barganhe/]: AUTOTESTE fim
