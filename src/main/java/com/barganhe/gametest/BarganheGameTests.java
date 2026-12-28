@@ -4,6 +4,7 @@ import com.barganhe.Barganhe;
 import com.barganhe.Config;
 import com.barganhe.audio.Audio;
 import com.barganhe.conversation.ConversationManager;
+import com.barganhe.conversation.Routines;
 import com.barganhe.offline.VoiceModel;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import com.barganhe.haggle.HaggleRules;
@@ -33,6 +34,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.trading.ItemCost;
 import net.minecraft.world.item.trading.MerchantOffer;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.CropBlock;
 import net.neoforged.neoforge.event.entity.player.TradeWithVillagerEvent;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
@@ -331,6 +334,19 @@ public final class BarganheGameTests {
         helper.assertTrue(villager.getOffers().size() == 1, "a troca extra ficou salva");
         Config.TALK_ON_TRADE.set(talk);
         helper.getLevel().getServer().getPlayerList().remove(player);
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void farmerHarvestsAndReplants(GameTestHelper helper) {
+        BlockPos crop = new BlockPos(1, 2, 1);
+        helper.setBlock(crop.below(), Blocks.FARMLAND);
+        helper.setBlock(crop, Blocks.WHEAT.defaultBlockState().setValue(CropBlock.AGE, 7));
+        Villager villager = helper.spawn(EntityType.VILLAGER, new BlockPos(2, 2, 2));
+        Routines.tendCrop(helper.getLevel(), villager, helper.absolutePos(crop));
+        var state = helper.getBlockState(crop);
+        helper.assertTrue(state.is(Blocks.WHEAT) && state.getValue(CropBlock.AGE) == 0, "não replantou: " + state);
+        helper.assertTrue(villager.getInventory().countItem(Items.WHEAT) > 0, "não guardou o trigo");
         helper.succeed();
     }
 

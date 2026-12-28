@@ -50,6 +50,7 @@ public final class Config {
     public static final ModConfigSpec.BooleanValue SHOW_ORIGIN;
     public static final ModConfigSpec.BooleanValue SWEARING;
     public static final ModConfigSpec.BooleanValue TALK_ON_TRADE;
+    public static final ModConfigSpec.BooleanValue ROUTINES;
     public static final ModConfigSpec.BooleanValue OTHER_COINS;
     public static final ModConfigSpec.BooleanValue MODEL_DOWNLOAD;
     public static final ModConfigSpec.BooleanValue OFFLINE_MAKE_VOICE;
@@ -68,6 +69,8 @@ public final class Config {
                 .define("palavroes", true);
         TALK_ON_TRADE = b.comment("Abrir a tela de trocas já inicia a conversa (o microfone passa a ser ouvido).")
                 .define("conversar_ao_trocar", true);
+        ROUTINES = b.comment("Villagers trabalham de verdade: lavoura, pesca, tosquia, barraca de vendas e ofício.")
+                .define("rotinas", true);
         b.pop().push("offline");
         MODEL_DOWNLOAD = b.comment("Baixa o modelo de reconhecimento de voz (cerca de 31 MB) no primeiro uso.",
                 "Para instalar à mão, extraia o modelo em config/barganhe/vosk.").define("baixar_modelo", true);

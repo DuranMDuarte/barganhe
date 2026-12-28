@@ -550,4 +550,40 @@ class CoreTest {
                     GeminiJson.systemPrompt(context.about("venda 100% feita")).contains("venda 100% feita"));
         }
     }
+
+    @Test
+    void routinesFollowTheProfession() {
+        var jobs = new java.util.HashSet<com.barganhe.routine.RoutinePlan.Job>();
+        for (long time = 2000; time < 9000; time += 1400) {
+            jobs.add(com.barganhe.routine.RoutinePlan.of("fisherman", time, 7));
+            assertEquals(com.barganhe.routine.RoutinePlan.Job.NADA,
+                    com.barganhe.routine.RoutinePlan.of("nitwit", time, 7));
+        }
+        assertTrue(jobs.contains(com.barganhe.routine.RoutinePlan.Job.PESCA));
+        assertTrue(jobs.contains(com.barganhe.routine.RoutinePlan.Job.BANCA));
+    }
+
+    @Test
+    void marketStallsAreFoundButNotLampPosts() {
+        var world = new java.util.HashMap<String, com.barganhe.routine.Stalls.Cell>();
+        for (int x = -10; x <= 10; x++) {
+            for (int z = -10; z <= 10; z++) world.put(x + ",0," + z, com.barganhe.routine.Stalls.Cell.CHAO);
+        }
+        for (int x = 0; x <= 2; x++) {
+            for (int z = 0; z <= 2; z++) world.put(x + ",3," + z, com.barganhe.routine.Stalls.Cell.TETO);
+        }
+        for (int x : new int[] {0, 2}) {
+            for (int z : new int[] {0, 2}) {
+                world.put(x + ",1," + z, com.barganhe.routine.Stalls.Cell.CERCA);
+                world.put(x + ",2," + z, com.barganhe.routine.Stalls.Cell.CERCA);
+            }
+        }
+        // Poste de luz: um bloco de lã sobre uma cerca.
+        world.put("-6,1,-6", com.barganhe.routine.Stalls.Cell.CERCA);
+        world.put("-6,2,-6", com.barganhe.routine.Stalls.Cell.CERCA);
+        world.put("-6,3,-6", com.barganhe.routine.Stalls.Cell.TETO);
+        var found = com.barganhe.routine.Stalls.find((x, y, z) -> world.getOrDefault(x + "," + y + "," + z,
+                com.barganhe.routine.Stalls.Cell.LIVRE), -10, 10, 0, 6, -10, 10);
+        assertEquals(List.of(new com.barganhe.routine.Stalls.Spot(1, 1, 1)), found);
+    }
 }

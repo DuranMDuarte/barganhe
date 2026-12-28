@@ -20,6 +20,10 @@ Em servidor, o Simple Voice Chat usa a porta UDP 24454, que precisa estar libera
 
 As chaves nunca são enviadas aos clientes nem aparecem no menu in-game; ficam somente no servidor (ou no seu próprio arquivo de configuração). Não compartilhe o `barganhe-common.toml`.
 
+## Rotinas dos villagers
+
+No horário de trabalho do jogo, fazendeiros cuidam da lavoura perto da composteira (precisa de `mobGriefing` ligado), pescadores pescam na água perto do barril, pastores tosquiam e os outros alternam entre o ofício e uma barraca de vendas a até 24 blocos do sino. A pesca é só encenação. Conversa, troca, sono, invasão e fuga interrompem a rotina. Desligue em `geral.rotinas`.
+
 ## Se o villager não responder
 
 Digite `/barganhe diagnostico`: ele mostra o modo em uso, o estado do reconhecimento offline, se alguma frase do microfone chegou, o que foi entendido e quais chaves existem.

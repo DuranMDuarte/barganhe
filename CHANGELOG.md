@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.19.0]
+
+- Rotinas no horário de trabalho: fazendeiros colhem, replantam e plantam; pescadores pescam; pastores tosquiam; os demais alternam entre o ofício e uma barraca de vendas perto do sino, mostrando as mercadorias.
+- Barracas são reconhecidas pelos blocos (teto de lã ou tapete sobre cercas), inclusive as construídas pelo jogador.
+- Opção `geral.rotinas` (menu, aba Geral); `/barganhe diagnostico` mostra quantas barracas foram achadas.
+
 ## [0.18.0]
 
 - Modo `ia_mais`: quase tudo é escrito pela IA; só o "oi", a despedida, o "hmmm" e os gritos de invasão vêm gravados.

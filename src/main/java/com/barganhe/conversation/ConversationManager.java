@@ -672,6 +672,13 @@ public final class ConversationManager {
         });
     }
 
+    /** Em conversa, nas trocas ou indo embora: a rotina de trabalho espera. */
+    static boolean busy(Villager villager) {
+        return LEAVING.containsKey(villager.getUUID())
+                || ACTIVE.values().stream().anyMatch(c -> c.villager == villager)
+                || TRADING.values().stream().anyMatch(t -> t.villager == villager);
+    }
+
     private static Lines.Situation joblessSituation(NegotiationBrain.Reply reply) {
         if (reply.mood() == Mood.AMEACADO) return Lines.Situation.SEM_OFICIO_AMEACA;
         if (reply.mood() == Mood.ASSALTO) return Lines.Situation.SEM_OFICIO_ASSALTO;
@@ -1065,6 +1072,7 @@ public final class ConversationManager {
         BarganheVoicePlugin.flushFinished(event.getServer());
         RaidAlarm.tick(event.getServer());
         tickLeaving();
+        Routines.tick(event.getServer());
         GolemAlarm.tick(event.getServer());
         HonorHostility.tick(event.getServer());
         collectDebts(event.getServer());
@@ -1215,6 +1223,12 @@ public final class ConversationManager {
         reply(player, "Última fala entendida: " + LAST_HEARD.getOrDefault(player.getUUID(), "nenhuma"));
         reply(player, "Voz: " + Config.voiceProvider() + " | chave Fish: " + (Config.fishApiKey().isEmpty() ? "não" : "sim")
                 + " | chave Gemini: " + (Config.apiKey().isEmpty() ? "não" : "sim"));
+        var bell = player.serverLevel().getEntitiesOfClass(Villager.class, player.getBoundingBox().inflate(48))
+                .stream().flatMap(v -> v.getBrain().getMemory(MemoryModuleType.MEETING_POINT).stream())
+                .filter(b -> b.dimension() == player.level().dimension()).findFirst();
+        reply(player, "Rotinas: " + (Config.ROUTINES.get() ? "ligadas" : "desligadas") + " | "
+                + bell.map(b -> "barracas perto do sino: " + Routines.stalls(player.serverLevel(), b).size())
+                        .orElse("nenhum villager com sino por perto"));
         if (offline) prepareVoiceModel(player);
     }
 
@@ -1223,6 +1237,8 @@ public final class ConversationManager {
     public static void onEntityJoin(EntityJoinLevelEvent event) {
         if (event.loadedFromDisk() && event.getEntity().getTags().contains(SpeechBubbles.TAG)) {
             event.setCanceled(true);
+        } else if (event.loadedFromDisk() && event.getEntity() instanceof Villager villager) {
+            Routines.emptyHands(villager);
         }
     }
 
@@ -1265,6 +1281,7 @@ public final class ConversationManager {
         HonorHostility.clear();
         SpeechBubbles.clear();
         RaidAlarm.clear();
+        Routines.clear();
         LEAVING.clear();
         CAPTIONS.clear();
         TRADING.clear();

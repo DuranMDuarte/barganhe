@@ -49,6 +49,7 @@ public final class BarganheConfigScreen extends Screen {
     private static final List<Tab> TABS = List.of(
             new Tab("Geral", List.of(
                     FieldDef.cycle("geral.modo", "Modo", List.of("auto", "ia", "ia_mais", "ia_total", "offline")),
+                    FieldDef.bool("geral.rotinas", "Rotinas dos villagers"),
                     FieldDef.bool("geral.chat_limpo", "Chat limpo"),
                     FieldDef.bool("geral.palavroes", "Palavrões"),
                     FieldDef.bool("geral.conversar_ao_trocar", "Conversar ao abrir trocas"),
