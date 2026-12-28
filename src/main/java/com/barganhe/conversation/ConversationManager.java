@@ -63,6 +63,8 @@ import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.memory.WalkTarget;
 import net.minecraft.world.entity.ai.util.LandRandomPos;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.entity.raid.Raider;
+import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.entity.npc.VillagerProfession;
@@ -193,7 +195,7 @@ public final class ConversationManager {
             return;
         }
         if (RaidAlarm.underAttack(villager)) {
-            RaidAlarm.shout(villager, Lines.Situation.INVASAO);
+            RaidAlarm.shout(villager, Lines.Situation.INVASAO_CALMA);
             tell(player, "O villager está em pânico com a invasão.");
             return;
         }
@@ -528,6 +530,11 @@ public final class ConversationManager {
         } else if (request == Request.TCHAU) {
             end(player, "Conversa encerrada.");
         }
+    }
+
+    @SubscribeEvent
+    public static void onRaiderDeath(LivingDeathEvent event) {
+        if (event.getEntity() instanceof Raider raider) RaidAlarm.onRaiderKilled(raider);
     }
 
     /** Sem negócio, o villager se afasta do jogador andando. */
