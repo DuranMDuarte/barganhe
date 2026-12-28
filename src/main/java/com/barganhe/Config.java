@@ -1,5 +1,6 @@
 package com.barganhe;
 
+import com.barganhe.ai.AiLevel;
 import com.barganhe.haggle.HaggleRules;
 import java.util.Locale;
 import net.neoforged.neoforge.common.ModConfigSpec;
@@ -56,7 +57,8 @@ public final class Config {
     static {
         ModConfigSpec.Builder b = new ModConfigSpec.Builder();
         b.push("geral");
-        MODE = b.comment("auto = usa a IA se houver chave do Gemini, senão offline; ia; offline.").define("modo", "auto");
+        MODE = b.comment("auto = usa a IA se houver chave do Gemini, senão offline; ia = IA com falas prontas para economizar;",
+                "ia_mais = quase tudo IA, só oi e despedida gravados; ia_total = 100% IA; offline.").define("modo", "auto");
         CLEAN_CHAT = b.comment("Nada do mod vai para o chat: só conversa iniciada e finalizada,",
                 "na barra de ação.").define("chat_limpo", false);
         SUBTITLES = b.comment("Legenda do villager na barra de ação, junto com a voz.").define("legendas", true);
@@ -159,8 +161,11 @@ public final class Config {
     }
 
     public static boolean offline() {
-        String mode = MODE.get().trim().toLowerCase(Locale.ROOT);
-        return mode.equals("offline") || !mode.equals("ia") && apiKey().isEmpty();
+        return AiLevel.offline(MODE.get(), !apiKey().isEmpty());
+    }
+
+    public static AiLevel aiLevel() {
+        return offline() ? AiLevel.ECONOMICA : AiLevel.of(MODE.get());
     }
 
     public static String fishApiKey() {

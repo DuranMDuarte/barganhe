@@ -1,6 +1,7 @@
 package com.barganhe.conversation;
 
 import com.barganhe.Config;
+import com.barganhe.ai.AiLevel;
 import com.barganhe.audio.Audio;
 import com.barganhe.speech.Lines;
 import com.barganhe.speech.Recorded;
@@ -13,6 +14,7 @@ import java.util.Map;
 import java.util.Random;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -32,6 +34,7 @@ final class RaidAlarm {
     private static final int PANIC_TICKS = 20 * 20;
     /** Intervalo mínimo entre dois gritos, para as vozes não virarem barulho. */
     private static final int GAP_TICKS = 8;
+    private static final int AI_GAP_TICKS = 4 * 20;
     /** Depois da gritaria, uma fala na vila inteira a cada 20 a 40 s. */
     private static final int QUIET_TICKS = 20 * 20;
     private static final int KILL_GAP_TICKS = 6 * 20;
@@ -93,7 +96,9 @@ final class RaidAlarm {
     private static void panic(List<Villager> villagers) {
         for (Villager villager : villagers) {
             long next = NEXT.computeIfAbsent(villager.getUUID(), v -> tick + RANDOM.nextInt(60));
-            if (tick >= next && tick - lastShout >= GAP_TICKS) {
+            // No 100% IA cada grito é um pedido ao Gemini e à voz: bem menos gritos.
+            int gap = Config.aiLevel() == AiLevel.TOTAL ? AI_GAP_TICKS : GAP_TICKS;
+            if (tick >= next && tick - lastShout >= gap) {
                 lastShout = tick;
                 NEXT.put(villager.getUUID(), tick + 140 + RANDOM.nextInt(160));
                 shout(villager, Lines.Situation.INVASAO);
@@ -129,24 +134,45 @@ final class RaidAlarm {
     }
 
     static void shout(Villager villager, Lines.Situation situation) {
-        String line = Lines.pick(situation, ConversationManager.region(villager), RANDOM);
-        long duration = 0;
-        if (Config.VOICE_REPLY.get() && !"nenhum".equals(Config.voiceProvider()) && !villager.isBaby()) {
-            Audio.Pcm pcm = Recorded.load(line, Recorder.folder());
-            if (pcm != null) duration = BarganheVoicePlugin.play(villager, pcm);
-        }
-        if (duration == 0) {
-            villager.playSound(switch (situation) {
-                case INVASAO -> SoundEvents.VILLAGER_HURT;
-                case INVASAO_VITORIA -> SoundEvents.VILLAGER_CELEBRATE;
-                case INVASAO_ABATE -> SoundEvents.VILLAGER_YES;
-                default -> SoundEvents.VILLAGER_AMBIENT;
-            }, 0.8f, villager.getVoicePitch());
-        }
+        boolean voice = Config.VOICE_REPLY.get() && !"nenhum".equals(Config.voiceProvider()) && !villager.isBaby();
         if (situation == Lines.Situation.INVASAO) {
             ((ServerLevel) villager.level()).sendParticles(ParticleTypes.SPLASH,
                     villager.getX(), villager.getY() + 2, villager.getZ(), 10, 0.3, 0.2, 0.3, 0);
         }
+        if (voice && Config.aiLevel() == AiLevel.TOTAL
+                && villager.level().getNearestPlayer(villager, RADIUS) instanceof ServerPlayer player) {
+            improvisedShout(player, villager, situation);
+            return;
+        }
+        Audio.Pcm pcm = voice
+                ? Recorded.load(Lines.pick(situation, ConversationManager.region(villager), RANDOM), Recorder.folder())
+                : null;
+        if (pcm == null || BarganheVoicePlugin.play(villager, pcm) == 0) murmur(villager, situation);
+    }
+
+    private static void improvisedShout(ServerPlayer player, Villager villager, Lines.Situation situation) {
+        String event = switch (situation) {
+            case INVASAO -> "Saqueadores estão invadindo a vila agora. Grite em pânico, bem curto.";
+            case INVASAO_ABATE -> "O jogador ou um golem acabou de abater um invasor. Comemore rapidinho.";
+            case INVASAO_VITORIA -> "A invasão acabou e a vila venceu. Comemore.";
+            default -> "A invasão continua. Cochiche pedindo silêncio ou comente baixinho, escondido.";
+        };
+        ConversationManager.improvise(villager, event)
+                .thenCompose(text -> text.isBlank() ? CompletableFuture.<Audio.Pcm>completedFuture(null)
+                        : ConversationManager.voiceOf(player, villager, text))
+                .whenComplete((pcm, error) -> player.server.execute(() -> {
+                    if (!villager.isAlive()) return;
+                    if (pcm == null || BarganheVoicePlugin.play(villager, pcm) == 0) murmur(villager, situation);
+                }));
+    }
+
+    private static void murmur(Villager villager, Lines.Situation situation) {
+        villager.playSound(switch (situation) {
+            case INVASAO -> SoundEvents.VILLAGER_HURT;
+            case INVASAO_VITORIA -> SoundEvents.VILLAGER_CELEBRATE;
+            case INVASAO_ABATE -> SoundEvents.VILLAGER_YES;
+            default -> SoundEvents.VILLAGER_AMBIENT;
+        }, 0.8f, villager.getVoicePitch());
     }
 
     static void clear() {

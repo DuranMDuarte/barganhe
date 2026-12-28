@@ -106,7 +106,7 @@ public final class ConfigSync {
         intVal(o, "honra.perda_assalto", 0, 100, Config.HONOR_ROBBERY_LOSS);
         intVal(o, "honra.perda_matar_villager", 0, 100, Config.HONOR_VILLAGER_KILL_LOSS);
 
-        choice(o, "geral.modo", List.of("auto", "ia", "offline"), Config.MODE);
+        choice(o, "geral.modo", List.of("auto", "ia", "ia_mais", "ia_total", "offline"), Config.MODE);
         applyBool(o, "geral.chat_limpo", Config.CLEAN_CHAT);
         applyBool(o, "geral.palavroes", Config.SWEARING);
         applyBool(o, "geral.conversar_ao_trocar", Config.TALK_ON_TRADE);

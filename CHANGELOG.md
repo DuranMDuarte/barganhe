@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.18.0]
+
+- Modo `ia_mais`: quase tudo é escrito pela IA; só o "oi", a despedida, o "hmmm" e os gritos de invasão vêm gravados.
+- Modo `ia_total`: nenhuma fala pronta (saudação, venda, agressão, invasão e resultados do fiado também são da IA). Gasta mais Gemini e Fish Audio. Na invasão há menos gritos.
+
 ## [0.17.0] - 2026-12-28
 
 ### Adicionado

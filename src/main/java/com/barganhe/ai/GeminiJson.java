@@ -15,6 +15,34 @@ import java.util.Base64;
 /** Montagem e leitura do JSON da API, separado para poder ser testado sem internet. */
 public final class GeminiJson {
 
+    private static final String CANNED = """
+            Para economizar, o jogo tem falas prontas. Deixe "resposta" vazia quando a fala do jogador for
+            corriqueira: cumprimento, pedido simples de desconto, elogio curto, insistência, insulto, ameaça,
+            assalto, fiado, pagamento, despedida, pedido de desculpas, cantada ou pergunta pessoal comum. Escreva "resposta" só quando ele fizer uma pergunta,
+            contar uma história ou der um argumento específico que mereça réplica.""";
+
+    private static String writing(NegotiationBrain.VillagerContext c) {
+        if (c.event() != null) return "";
+        return switch (c.level()) {
+            case ECONOMICA -> c.cannedLines() ? CANNED : "";
+            case MAIS -> """
+                    Deixe "resposta" vazia somente quando o jogador só estiver se despedindo ou dizendo que não quer
+                    comprar nada. Em todos os outros casos escreva a sua própria "resposta", variada e no personagem.""";
+            case TOTAL -> """
+                    Sempre escreva a sua própria "resposta", inclusive em cumprimentos e despedidas, variada e no
+                    personagem. Só deixe vazia se não houver fala do jogador no áudio.""";
+        };
+    }
+
+    private static String event(NegotiationBrain.VillagerContext c) {
+        return c.event() == null ? "" : """
+
+                AGORA é diferente: o jogador não disse nada. O jogo pede a sua fala sobre este acontecimento:
+                %s
+                Escreva só essa fala em "resposta" (curta, no personagem, sem repetir as anteriores), "ouvido" vazio,
+                "humor" NEUTRO, "pedido" NENHUM, "item" 0 e "assunto" PERGUNTA.""".formatted(c.event());
+    }
+
     public static String systemPrompt(NegotiationBrain.VillagerContext c) {
         String price = c.percent() < 0 ? "desconto de " + -c.percent() + "%"
                 : c.percent() > 0 ? "aumento de " + c.percent() + "%" : "preço normal";
@@ -66,12 +94,8 @@ public final class GeminiJson {
                 Honor.prompt(c.honor(), c.creditEligible()),
                 c.lowHonor() ? "\nHonra muito baixa: trate o jogador com desprezo; xingue só de vez em quando (no máximo uma fala em cada três), sem repetir o mesmo palavrão." : "",
                 c.region() == null ? "" : c.region().prompt(), c.language(), jobless(c), c.weaponScript(),
-                c.cannedLines() ? """
-                Para economizar, o jogo tem falas prontas. Deixe "resposta" vazia quando a fala do jogador for
-                corriqueira: cumprimento, pedido simples de desconto, elogio curto, insistência, insulto, ameaça,
-                assalto, fiado, pagamento, despedida, pedido de desculpas, cantada ou pergunta pessoal comum. Escreva "resposta" só quando ele fizer uma pergunta,
-                contar uma história ou der um argumento específico que mereça réplica.""" : "",
-                String.join("\n", c.history()));
+                writing(c),
+                String.join("\n", c.history())) + event(c);
     }
 
     private static String jobless(NegotiationBrain.VillagerContext c) {

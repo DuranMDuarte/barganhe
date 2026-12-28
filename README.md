@@ -32,7 +32,7 @@ Em **Geral → Chat limpo** (`geral.chat_limpo`), o mod não escreve nada no cha
 
 O villager funciona **sem IA**: entende sua voz no próprio computador (reconhecimento Vosk em português) e responde com falas prontas.
 
-- Em `geral.modo` (menu, aba Geral): `auto` (padrão) usa a IA se houver chave do Gemini e, se ela falhar, responde offline; `offline` nunca chama a IA; `ia` só IA.
+- Em `geral.modo` (menu, aba Geral): `auto` (padrão) usa a IA se houver chave do Gemini e, se ela falhar, responde offline; `offline` nunca chama a IA; `ia` só IA, ainda com falas prontas para economizar; `ia_mais` quase tudo escrito pela IA (só "oi", despedida, "hmmm" e gritos de invasão são gravados); `ia_total` 100% IA, sem nenhuma fala pronta (salvo se a IA falhar). Os dois últimos gastam mais Gemini e Fish Audio e ignoram `voz.falas_prontas`.
 - No primeiro uso o mod baixa o modelo de voz (cerca de 31 MB) de alphacephei.com para `config/barganhe/vosk`.
 - Offline ele entende pedidos de desconto, elogios, argumento de quantidade, histórias tristes, reclamação de preço, insultos, ameaças, assaltos, fiado, pagamento, cumprimentos e despedidas. Conversa livre só com a IA.
 - Voz: se houver chave do Fish Audio ou do Gemini, o áudio de cada fala pronta é gerado uma vez e guardado. Com `offline.gerar_voz = false`, ou sem chave, só toca o que já está guardado; o resto sai como legenda.

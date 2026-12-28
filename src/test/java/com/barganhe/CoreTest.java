@@ -532,4 +532,22 @@ class CoreTest {
             }
         }
     }
+
+    @Test
+    void aiLevelsDecideHowMuchTheGeminiWrites() {
+        org.junit.jupiter.api.Assertions.assertTrue(com.barganhe.ai.AiLevel.offline("auto", false));
+        org.junit.jupiter.api.Assertions.assertFalse(com.barganhe.ai.AiLevel.offline("ia_mais", false));
+        org.junit.jupiter.api.Assertions.assertFalse(com.barganhe.ai.AiLevel.offline("ia_total", false));
+        org.junit.jupiter.api.Assertions.assertTrue(com.barganhe.ai.AiLevel.offline("offline", true));
+        for (var level : com.barganhe.ai.AiLevel.values()) {
+            var context = new NegotiationBrain.VillagerContext("farmer", "alegre", List.of("x"), 0, 5, List.of(), "pt",
+                    false, "", 0, false, false, RegionalDialect.Region.PLAINS, true, level, null);
+            String prompt = GeminiJson.systemPrompt(context);
+            org.junit.jupiter.api.Assertions.assertEquals(level == com.barganhe.ai.AiLevel.ECONOMICA,
+                    prompt.contains("Para economizar"));
+            org.junit.jupiter.api.Assertions.assertFalse(prompt.contains("AGORA é diferente"));
+            org.junit.jupiter.api.Assertions.assertTrue(
+                    GeminiJson.systemPrompt(context.about("venda 100% feita")).contains("venda 100% feita"));
+        }
+    }
 }

@@ -3,6 +3,7 @@ package com.barganhe.conversation;
 import com.barganhe.Barganhe;
 import com.barganhe.Config;
 import com.barganhe.ai.FishAudio;
+import com.barganhe.ai.AiLevel;
 import com.barganhe.ai.GeminiBrain;
 import com.barganhe.ai.NegotiationBrain;
 import com.barganhe.haggle.Request;
@@ -249,8 +250,15 @@ public final class ConversationManager {
                 : cold ? Lines.Situation.OI_SECO : Lines.Situation.OI;
         String speech = Lines.pick(hello, region(villager, player), new java.util.Random());
         if (hello == Lines.Situation.OI_BRAVO) conversation.sinceSwear = 0;
-        conversation.remember("Villager: " + speech);
         conversation.promptAt = System.currentTimeMillis() + 2_000 + PROMPT_MILLIS;
+        if (Config.aiLevel() == AiLevel.TOTAL) {
+            String mood = hello == Lines.Situation.OI_BRAVO ? " Você está com raiva dele."
+                    : hello == Lines.Situation.OI_SECO ? " Seja seco e desconfiado." : "";
+            open(player, conversation, "O jogador chegou para conversar. Cumprimente com no máximo quatro palavras."
+                    + mood, speech, Kind.SAUDACAO);
+            return;
+        }
+        conversation.remember("Villager: " + speech);
         say(player, conversation, speech, true, brain(), Kind.SAUDACAO);
     }
 
@@ -277,6 +285,13 @@ public final class ConversationManager {
         }
         if (rude(player, villager) && conversation.maySwear(player.getRandom().nextInt(100))) {
             speech = Insults.curse(speech);
+        }
+        if (Config.aiLevel() != AiLevel.ECONOMICA) {
+            conversation.lastActivity = System.currentTimeMillis();
+            open(player, conversation, CreditService.isOverdue(player, villager)
+                    ? "O jogador ficou calado. Cobre o fiado atrasado que ele tem com você."
+                    : "O jogador ficou calado depois do cumprimento. Puxe um assunto.", speech, Kind.ASSUNTO);
+            return;
         }
         conversation.remember("Villager: " + speech);
         conversation.lastActivity = System.currentTimeMillis();
@@ -322,7 +337,7 @@ public final class ConversationManager {
                 profession(villager), Personality.trait(villager.getUUID()), trades(villager), deal.percent(),
                 rules.roundsPerDay() - deal.roundsUsed(), List.copyOf(conversation.history), Config.LANGUAGE.get(),
                 Robbery.robbedToday(villager), Intimidation.script(weapon, robberyRoll, canGive), honor, creditEligible,
-                lowHonor || hasGrudge(player, villager), region, Config.CANNED_LINES.get());
+                lowHonor || hasGrudge(player, villager), region, Config.CANNED_LINES.get(), Config.aiLevel(), null);
 
         MinecraftServer server = player.server;
         CompletableFuture<NegotiationBrain.Reply> answering = brain.reply(context, line);
@@ -356,7 +371,7 @@ public final class ConversationManager {
                 return;
             }
             conversation.lastActivity = System.currentTimeMillis();
-            answer(player, conversation, line, reply, brain, weapon, robberyRoll, canGive);
+            answer(player, conversation, context, line, reply, brain, weapon, robberyRoll, canGive);
         }));
     }
 
@@ -365,7 +380,7 @@ public final class ConversationManager {
         Villager villager = conversation.villager;
         if (!Config.VOICE_REPLY.get() || "nenhum".equals(Config.voiceProvider())) return;
         Audio.Pcm pcm = null;
-        if (defaultVoice()) {
+        if (defaultVoice() && Config.aiLevel() != AiLevel.TOTAL) {
             pcm = Recorded.load(line(villager, Lines.Situation.PENSANDO, null), Recorder.folder());
             if (pcm == null) pcm = Recorded.load("Hum.", Recorder.folder());
         }
@@ -379,7 +394,8 @@ public final class ConversationManager {
                 && Config.FISH_VOICE.get().trim().equals(Config.FISH_VOICE.getDefault());
     }
 
-    private static void answer(ServerPlayer player, Conversation conversation, NegotiationBrain.PlayerLine line,
+    private static void answer(ServerPlayer player, Conversation conversation,
+                               NegotiationBrain.VillagerContext context, NegotiationBrain.PlayerLine line,
                                NegotiationBrain.Reply reply, NegotiationBrain brain,
                                Weapon weapon, int robberyRoll, boolean canGive) {
         Villager villager = conversation.villager;
@@ -479,24 +495,63 @@ public final class ConversationManager {
         else if (Config.CANNED_LINES.get() && intimidation) situation = situationFor(reply, outcome, before, after, rules);
         else if (reply.speech().isBlank()) situation = situationFor(reply, outcome, before, after, rules);
 
-        boolean canned = situation != null;
-        String speech = canned ? line(villager, situation) : reply.speech();
-        // Assalto e insulto sempre têm troco; só a honra baixa xinga de vez em quando.
-        if (Config.SWEARING.get() && (reply.mood() == Mood.ASSALTO || angry && reply.mood() == Mood.OFENDIDO)) {
-            speech = Insults.curse(speech);
-            conversation.sinceSwear = 0;
-        } else if (reply.mood() == Mood.OFENDIDO) {
-            speech = Insults.ensure(speech, region);
-        } else if ((angry || lowHonor) && !chatting && conversation.maySwear(player.getRandom().nextInt(100))) {
-            speech = angry ? Insults.curse(speech) : Insults.ensure(speech, region);
-        }
-        conversation.remember("Jogador: " + heard);
-        conversation.remember("Villager: " + speech);
-
         if (!Config.CLEAN_CHAT.get()) {
             player.sendSystemMessage(Component.literal("Você: " + heard).withStyle(ChatFormatting.GRAY));
         }
-        say(player, conversation, speech, canned, brain, Kind.RESPOSTA);
+        // Nos modos com mais IA, a fala pronta vira só reserva.
+        AiLevel level = context.level();
+        String event = null;
+        if (level != AiLevel.ECONOMICA) {
+            boolean haggled = !jobless && !chatting && !intimidation && request == Request.NENHUM;
+            boolean closed = haggled && reply.mood() != Mood.NEUTRO && before.roundsUsed() >= rules.roundsPerDay();
+            boolean atLimit = haggled && wantsDiscount && after.percent() >= before.percent();
+            boolean goodbye = request == Request.TCHAU || request == Request.NAO_QUER;
+            event = decided(disguise, credit, overdue && wantsDiscount, closed, atLimit);
+            if (level == AiLevel.MAIS && goodbye) {
+                if (jobless) situation = Lines.Situation.SEM_OFICIO_DESPEDIDA;
+            } else if (event != null) {
+                if (situation == null) situation = closed ? Lines.Situation.FECHADO : Lines.Situation.NO_LIMITE;
+            } else if (!reply.speech().isBlank()) {
+                situation = null;
+            }
+        }
+
+        // Assalto e insulto sempre têm troco; só a honra baixa xinga de vez em quando.
+        boolean alwaysCurse = Config.SWEARING.get()
+                && (reply.mood() == Mood.ASSALTO || angry && reply.mood() == Mood.OFENDIDO);
+        boolean offended = reply.mood() == Mood.OFENDIDO;
+        boolean mayCurse = (angry || lowHonor) && !chatting;
+        Lines.Situation fallback = situation;
+        java.util.function.BiConsumer<String, Boolean> deliver = (text, canned) -> {
+            String speech = text;
+            // A IA já xinga sozinha nos modos com mais IA.
+            if (canned || level == AiLevel.ECONOMICA) {
+                if (alwaysCurse) {
+                    speech = Insults.curse(speech);
+                    conversation.sinceSwear = 0;
+                } else if (offended) {
+                    speech = Insults.ensure(speech, region);
+                } else if (mayCurse && conversation.maySwear(player.getRandom().nextInt(100))) {
+                    speech = angry ? Insults.curse(speech) : Insults.ensure(speech, region);
+                }
+            }
+            conversation.remember("Villager: " + speech);
+            say(player, conversation, speech, canned, brain, Kind.RESPOSTA);
+        };
+        conversation.remember("Jogador: " + heard);
+        if (event != null) {
+            conversation.thinking = true;
+            SpeechBubbles.thinking(villager);
+            improvise(player.server, brain, context.about(event)).thenAccept(text -> player.server.execute(() -> {
+                conversation.thinking = false;
+                if (!villager.isAlive()) return;
+                deliver.accept(text.isBlank() ? line(villager, fallback) : text, text.isBlank());
+            }));
+        } else if (fallback != null) {
+            deliver.accept(line(villager, fallback), true);
+        } else {
+            deliver.accept(reply.speech(), false);
+        }
         if (credit != null) tell(player, credit.message());
         if (after.percent() != before.percent()) {
             String total = after.percent() == 0 ? "preço normal"
@@ -530,6 +585,70 @@ public final class ConversationManager {
         } else if (request == Request.TCHAU) {
             end(player, "Conversa encerrada.");
         }
+    }
+
+    /** O que o jogo decidiu e a fala da IA, escrita antes, não tinha como saber; null = nada a corrigir. */
+    private static String decided(Lines.Situation disguise, CreditService.Result credit, boolean overdue,
+                                  boolean closed, boolean atLimit) {
+        if (disguise == Lines.Situation.DISFARCE_OK) {
+            return "O sotaque fingido do jogador te convenceu: trate-o como conterrâneo e conceda um preço melhor.";
+        }
+        if (disguise == Lines.Situation.DISFARCE_CAIU) {
+            return "Você percebeu que o sotaque do jogador é falso: fique ofendido, o preço subiu.";
+        }
+        if (credit != null) {
+            return "O jogador pediu fiado ou quis pagar o que deve. Resultado decidido pelo jogo ("
+                    + (credit.ok() ? "aceito" : "não concluído") + "): " + credit.message().getString();
+        }
+        if (overdue) return "O jogador pediu desconto, mas tem fiado atrasado com você: cobre e não dê desconto.";
+        if (closed) return "O jogador insiste, mas o preço está fechado por hoje.";
+        if (atLimit) return "O jogador pediu desconto, mas o preço não pode baixar mais: recuse sem prometer nada.";
+        return null;
+    }
+
+    /** Uma fala escrita pela IA para um acontecimento; texto vazio se a IA falhar. */
+    private static CompletableFuture<String> improvise(MinecraftServer server, NegotiationBrain brain,
+                                                       NegotiationBrain.VillagerContext context) {
+        return brain.reply(context, new NegotiationBrain.PlayerLine(null, "(acontecimento do jogo)"))
+                .thenApply(NegotiationBrain.Reply::speech)
+                .exceptionally(error -> {
+                    Barganhe.LOG.warn("Gemini falhou ao criar uma fala: {}", cause(error).getMessage());
+                    return "";
+                });
+    }
+
+    /** Fala sobre um villager fora de uma conversa (venda, agressão, invasão). */
+    static CompletableFuture<String> improvise(Villager villager, String event) {
+        NegotiationBrain.VillagerContext context = new NegotiationBrain.VillagerContext(
+                profession(villager), Personality.trait(villager.getUUID()), trades(villager), 0,
+                Config.rules().roundsPerDay(), List.of(), Config.LANGUAGE.get(), false, "", 0, false, false,
+                region(villager), false, AiLevel.TOTAL, event);
+        return improvise(villager.getServer(), brain(), context);
+    }
+
+    /** O mesmo, mas com o que o villager sabe deste jogador e desta conversa. */
+    private static NegotiationBrain.VillagerContext talking(ServerPlayer player, Conversation conversation) {
+        Villager villager = conversation.villager;
+        int honor = Config.HONOR_ENABLED.get() ? HonorStore.get(player) : 0;
+        boolean lowHonor = Config.HONOR_ENABLED.get() && (Honor.isLow(honor) || HonorHostility.isHostile(player));
+        return new NegotiationBrain.VillagerContext(profession(villager), Personality.trait(villager.getUUID()),
+                trades(villager), dealPercent(player, villager), Config.rules().roundsPerDay(),
+                List.copyOf(conversation.history), Config.LANGUAGE.get(), Robbery.robbedToday(villager), "", honor,
+                false, lowHonor || hasGrudge(player, villager), region(villager, player), false, Config.aiLevel(), null);
+    }
+
+    /** "Oi" ou assunto escrito pela IA; descartado se o jogador falar antes. */
+    private static void open(ServerPlayer player, Conversation conversation, String event, String fallback, Kind kind) {
+        int turn = conversation.turn;
+        improvise(player.server, brain(), talking(player, conversation).about(event))
+                .thenAccept(text -> player.server.execute(() -> {
+                    if (ACTIVE.get(player.getUUID()) != conversation || turn != conversation.turn
+                            || conversation.playerSpoke || conversation.thinking) return;
+                    String speech = text.isBlank() ? fallback : text;
+                    conversation.remember("Villager: " + speech);
+                    conversation.lastActivity = System.currentTimeMillis();
+                    say(player, conversation, speech, text.isBlank(), brain(), kind);
+                }));
     }
 
     @SubscribeEvent
@@ -759,6 +878,11 @@ public final class ConversationManager {
                 });
     }
 
+    /** Voz para uma fala de IA sem conversa (gritos de invasão). */
+    static CompletableFuture<Audio.Pcm> voiceOf(ServerPlayer player, Villager villager, String speech) {
+        return speak(player, speech, Personality.voice(villager.getUUID()), brain(), false);
+    }
+
     private static CompletableFuture<Audio.Pcm> cached(boolean canned, String voiceId, String text,
                                                        Supplier<CompletableFuture<Audio.Pcm>> generate) {
         if (!canned) return generate.get();
@@ -855,8 +979,24 @@ public final class ConversationManager {
             end(player, "Negócio fechado. Conversa encerrada.");
         }
         boolean angry = rude(player, villager);
-        String speech = line(villager, angry ? Lines.Situation.VENDA_BRAVO : Lines.Situation.VENDA);
-        say(player, new Conversation(villager), speech, true, brain(), Kind.AVULSA);
+        aside(player, villager, angry ? Lines.Situation.VENDA_BRAVO : Lines.Situation.VENDA,
+                "Você acabou de fechar uma venda com o jogador. Agradeça e se despeça."
+                        + (angry ? " Você está com raiva dele." : ""));
+    }
+
+    /** Fala solta, fora da conversa: pronta, ou escrita na hora no modo 100% IA. */
+    private static void aside(ServerPlayer player, Villager villager, Lines.Situation situation, String event) {
+        String fallback = line(villager, situation);
+        if (Config.aiLevel() != AiLevel.TOTAL) {
+            say(player, new Conversation(villager), fallback, true, brain(), Kind.AVULSA);
+            return;
+        }
+        improvise(villager, event).thenAccept(text -> player.server.execute(() -> {
+            if (villager.isAlive()) {
+                say(player, new Conversation(villager), text.isBlank() ? fallback : text, text.isBlank(), brain(),
+                        Kind.AVULSA);
+            }
+        }));
     }
 
     private static int dealPercent(ServerPlayer player, Villager villager) {
@@ -1066,7 +1206,8 @@ public final class ConversationManager {
         boolean offline = Config.offline();
         reply(player, "Versão " + net.neoforged.fml.ModList.get().getModContainerById(Barganhe.ID)
                 .map(mod -> mod.getModInfo().getVersion().toString()).orElse("?")
-                + " | modo " + Config.MODE.get() + " (agora: " + (offline ? "offline" : "IA") + ")");
+                + " | modo " + Config.MODE.get() + " (agora: " + (offline ? "offline"
+                : "IA " + Config.aiLevel().name().toLowerCase(java.util.Locale.ROOT)) + ")");
         reply(player, "Reconhecimento offline: " + VoiceModel.state().name().toLowerCase(java.util.Locale.ROOT));
         Long audio = LAST_AUDIO.get(player.getUUID());
         reply(player, audio == null ? "Microfone: nenhuma frase chegou ainda (converse com um villager e fale)."
@@ -1103,8 +1244,8 @@ public final class ConversationManager {
             long now = System.currentTimeMillis();
             if (Config.SWEARING.get() && now - LAST_HURT_LINE.getOrDefault(villager.getUUID(), 0L) > 4_000) {
                 LAST_HURT_LINE.put(villager.getUUID(), now);
-                say(player, new Conversation(villager), line(villager, Lines.Situation.XINGA_AGRESSAO), true,
-                        brain(), Kind.AVULSA);
+                aside(player, villager, Lines.Situation.XINGA_AGRESSAO,
+                        "O jogador acabou de bater em você. Reaja com raiva, xingando de leve.");
             }
         }
         Conversation conversation = ACTIVE.get(player.getUUID());

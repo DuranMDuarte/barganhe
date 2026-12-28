@@ -17,13 +17,27 @@ public interface NegotiationBrain {
     record VillagerContext(String profession, String personality, List<String> trades,
                            int percent, int roundsLeft, List<String> history, String language, boolean robbed,
                            String weaponScript, int honor, boolean creditEligible, boolean lowHonor,
-                           RegionalDialect.Region region, boolean cannedLines) {
+                           RegionalDialect.Region region, boolean cannedLines, AiLevel level, String event) {
+        public VillagerContext(String profession, String personality, List<String> trades,
+                               int percent, int roundsLeft, List<String> history, String language, boolean robbed,
+                               String weaponScript, int honor, boolean creditEligible, boolean lowHonor,
+                               RegionalDialect.Region region, boolean cannedLines) {
+            this(profession, personality, trades, percent, roundsLeft, history, language, robbed, weaponScript,
+                    honor, creditEligible, lowHonor, region, cannedLines, AiLevel.ECONOMICA, null);
+        }
+
         public VillagerContext(String profession, String personality, List<String> trades,
                                int percent, int roundsLeft, List<String> history, String language, boolean robbed,
                                String weaponScript, int honor, boolean creditEligible, boolean lowHonor,
                                RegionalDialect.Region region) {
             this(profession, personality, trades, percent, roundsLeft, history, language, robbed, weaponScript,
                     honor, creditEligible, lowHonor, region, false);
+        }
+
+        /** Pedido de uma fala sobre um acontecimento do jogo, sem o jogador ter falado. */
+        public VillagerContext about(String what) {
+            return new VillagerContext(profession, personality, trades, percent, roundsLeft, history, language,
+                    robbed, weaponScript, honor, creditEligible, lowHonor, region, cannedLines, level, what);
         }
     }
 
